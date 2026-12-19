@@ -6,7 +6,7 @@
   "symbol": "Regulator_Switching:LM2596S-ADJ",
   "footprint": "Package_TO_SOT_SMD:TO-263-5_TabPin3",
   "datasheet": {
-    "local_path": "ai_assets/datasheets/lm2596.pdf",
+    "local_path": "ai_assets/datasheets/ti-lm2596.pdf",
     "sha256": "c4cd25b7f4de7b1c98f117c47de28ae5e596a84fc54b1f6d24f9f5adde6fe8ae",
     "source_url": ""
   },
@@ -92,6 +92,14 @@
     "vin_max_v": 40.0,
     "vref_v": 1.23,
     "fsw_hz": 150000.0,
-    "iout_max_a": 3.0
+    "iout_max_a": 3.0,
+    "icc_max_a": 0.01,
+    "vin_min_v": 4.5,
+    "vsat_v": 1.5
+  },
+  "limit_sources": {
+    "icc_max_a": "SNVS124G p7, section 7.9 Electrical Characteristics, IQ operating quiescent current, typ 5 mA, max 10 mA, TJ 25 C, measured with FB pulled to 12 V (switch off) so excludes switching/load-related input current; standby ISTBY 80 uA typ, 200 uA max",
+    "vin_min_v": "SNVS124G p5, section 7.3 Operating Conditions: supply voltage 4.5 V min, 40 V max",
+    "vsat_v": "SNVS124G p6-7, section 7.9 Electrical Characteristics, VSAT switch saturation voltage IOUT=3 A: max 1.5 V over -40..125 C (1.4 V max, 1.16 V typ at TJ 25 C)"
   }
 }

@@ -138,6 +138,12 @@
   "limits": {
     "vcc_min_v": 1.8,
     "vcc_max_v": 5.5,
-    "iol_ma_at_3v": 5.0
+    "iol_ma_at_3v": 5.0,
+    "icc_max_a": 0.009,
+    "io_over_supply_v": 0.5
+  },
+  "limit_sources": {
+    "icc_max_a": "doc8006 (ATtiny24/44/84 datasheet) p175, Table 20-1 DC Characteristics, ICC Active 8 MHz VCC=5 V, max 9 mA (typ 5 mA); TA -40..85 C, note 7: power reduction PRR=0xFF, external clock, no I/O drive (I/O load current is extra)",
+    "io_over_supply_v": "doc8006 p174, Absolute Maximum Ratings: voltage on any pin except RESET -0.5 V to VCC+0.5 V (relative to VCC; no absolute 5 V-tolerant limit)"
   }
 }

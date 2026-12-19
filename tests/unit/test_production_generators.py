@@ -312,6 +312,14 @@ def test_ordinary_router_cannot_claim_foreign_engine_receipt(tmp_path):
     "change,accepted",
     [
         ({}, True),
+        ({"adapter_id": "pcbsmith.production_routing.freerouting_with_native_planes"}, True),
+        (
+            {
+                "adapter_id": "pcbsmith.production_routing.freerouting_with_native_planes",
+                "adapter_version": "2",
+            },
+            False,
+        ),
         ({"engine_version": "2.2.4"}, False),
         ({"executable_sha256": None}, False),
         ({"adapter_id": "foreign"}, False),

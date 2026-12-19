@@ -26,6 +26,10 @@ Sources:
   (Ampnics, KiCad 9.0.1) — the ubiquitous LM2596 module.
 - `SESSION`: review findings from generated boards in this repo (see
   `outputs/` revisions and git history).
+- `VIDEO-2026-12-13`: rule candidates from the user's 1,128-video corpus
+  (Phil's Lab, Robert Feranec and guests, Leonardo Marquez, Boris Woodward),
+  each checked against its Whisper transcript; reviews and timestamps in
+  `docs/reference/videos/corpus-2026-12-13/`.
 
 These rules are deliberately general: they came from one regulator's
 documentation, but each is stated as the transferable principle so it applies
@@ -188,6 +192,27 @@ grounding."
   0.15-0.2 mm mechanical), the exported `.kicad_pro` declares
   `min_through_hole_diameter` so kicad-cli judges against the design's
   real constraint set. Status: **implemented** (`_render_project`).
+- **5.7 A board rule is relaxed only by a named rule scoped to one footprint.**
+  When an official footprint cannot meet a board minimum inside its own land
+  pattern, the project ships a `<project>.kicad_dru` with one KiCad custom rule
+  whose condition requires BOTH items to be members of that footprint; foreign
+  copper keeps the full board rule. The floor sits just under the measured gap,
+  so a library change that shrinks it fails again. One exception exists: the GCT
+  USB4105 USB-C receptacle's own GND pads (A1/B12, A12/B1) are 0.1944 mm from
+  its own NPTH locating holes, against the 0.25 mm hole clearance; the rule
+  allows `hole_clearance` down to 0.19 mm inside that footprint. Source: KiCad
+  10.0.6 reports this pair (10.0.3 did not), found on the thermometer and on the
+  accepted R005 board; user decision 2026-12-14. Proven with kicad-cli on a copy
+  of R005: the four errors clear at 0.19 mm, return at 0.2 mm, and a foreign
+  track 0.22 mm from the same hole still fails at 0.25 mm. Every board that
+  relies on an exception says so in its board findings and asks for the
+  fabricator's acceptance of the gap, which PCBSmith has not verified. Status:
+  **implemented** (`kicad/project_rules.py`, written by the five exporters of
+  USB4105 boards; `tests/unit/kicad/test_project_rules.py` measures the gap from
+  the library file). The thermometer regenerates clean with it. Copies of the
+  retained Montenegro, Retro-Pad (R002, R003, 3x3) and AeroSense boards each
+  lose exactly these four errors under KiCad 10.0.6; the 2026-12-14 entry in
+  `docs/current-state.md` lists what else those boards show.
 
 ## 6. Verification ritual (applies to every design)
 
@@ -278,6 +303,142 @@ rules F4/F5: polarized parts must show polarity; pin 1 must be identifiable).
   can produce advisory guidance only. This rule does not infer dielectric or
   material properties, impedance, plane quality, multilayer coupling, or SI
   signoff; those remain separate analysis authorities.
+
+Rules 7.8-7.12 were promoted by the user on 2026-12-14 from the verified video
+corpus (`VIDEO-2026-12-13`: `docs/reference/videos/corpus-2026-12-13/`, each
+quote checked against its Whisper transcript). They read only the pin-level
+netlist (symbol pin names and KiCad electrical types, values, populated flag),
+so they run on every native project before any file is written: a blocker stops
+preparation, and every finding is saved to `netlist-rules.json`. Status for all
+five: **implemented** (`netlist_rules.py`, called from `prepare_native_project`;
+`tests/unit/test_netlist_rules.py` proves each fires). On introduction they
+found nothing in the 70 distinct retained specifications or in the accepted
+thermometer netlist, which has the USB-C and I2C circuits they target.
+
+- **7.8 A USB-C sink identifies itself on both CC lines.** Each of CC1 and CC2
+  has its own 5.1 kΩ Rd to GND (blocker if missing, tied together or
+  unconnected; warning outside ±10 % or with extra resistors), and the
+  receptacle's two D+ pins share a net, as do its two D- pins (blocker), or
+  one plug orientation loses data. Lines owned by a CC/PD controller or an Rp
+  pull-up are not judged. Never infer the available current from Rd: the
+  source's Rp sets it. (`VIDEO-2026-12-13`: Phil's Lab #90 [10:45]-[11:39],
+  #104 [3:56], #127 [91:14]-[91:43].)
+- **7.9 Every I2C line has a fitted pull-up to a rail, inside the bus limits.**
+  Lines are found by net name (SDA/SCL, I2C1_SDA) or by a device pin named
+  exactly SDA/SCL. No fitted pull-up is a blocker (a warning when the net
+  leaves through a connector, where an off-board pull-up must be declared).
+  The pull-up must not ask a device to sink more than 3 mA at V_OL 0.4 V, and
+  must not exceed 1.18 · 1000 ns / C_b (Standard mode) for an ESTIMATED C_b
+  of 10 pF per device pin plus 10 pF wiring; both are warnings. (NXP UM10204;
+  `VIDEO-2026-12-13`: Phil's Lab #132 [13:19]-[17:25], "Always Using 10K I2C
+  Pull-ups" [0:35].)
+- **7.10 An open-drain output net has something that pulls it high.** A net
+  whose only drivers are `open_collector` pins needs a pull-up to a rail, a
+  load (LED, coil) or another driver. Blocker when nothing could pull it up;
+  warning when a bidirectional pin could hold an internal pull-up the netlist
+  cannot show, or the net leaves the board. (`VIDEO-2026-12-13`: "How to Draw
+  Schematic, Part 2" [21:02]-[21:33]; EasyEDA USB-C PSU [42:10].)
+- **7.11 A passive crystal has matched load capacitors to GND, grounded case
+  pins and no probe stubs.** Warnings for no load caps (correct only with
+  internal load capacitance, which must then be declared), a cap on one side
+  only, totals differing by more than 5 %, a test point on a crystal net, or a
+  case pin on a non-ground net; an unconnected case pin is style. Sizing
+  C = 2 (C_L − C_stray) needs the crystal's C_L on a component card and is not
+  yet checked. (`VIDEO-2026-12-13`: Phil's Lab #41 [93:27], #65 [29:22]-[29:51],
+  #76 [17:03]-[18:52], #165 [52:26].)
+- **7.12 Bus roles meet their own kind.** No net joins SDA with SCL, D+ with
+  D-, or MOSI with MISO. Roles are read from pin names, including the
+  function part of multiplexed MCU names (`PA11/USB_DM` is D-). Blocker when
+  each side has a pin with a single bus role; warning when the conflict rests
+  only on pins that list several bus roles.
+
+Rules 7.13-7.20 (promoted with the same approval, implemented 2026-12-14 in the
+same module and test file) also need voltages and part ratings. **Net voltages**
+are nominal: 0 V for ground names; then the specification's declared
+`net_voltages`; then the net name (`+5V`, `3V3`, `3.3V`); then carried across
+fuses, polyfuses, ferrite beads, jumpers and 0 Ω links. Nothing else is
+inferred; a check with an unknown voltage makes no judgement. **Capacitor
+ratings and dielectrics** are read from the stated value and MPN text
+(`100n 50V`, the X7R inside `CC1206KRX7R9BB104`); findings say they are
+declared, not datasheet-verified. **Operating limits** come only from a
+component card whose MPN and symbol both match the part. On introduction these
+rules also found nothing in the 70 retained specifications, nor in the
+thermometer with VBUS 5 V and VCC 3.3 V declared.
+
+- **7.13 A capacitor's rating clears the DC across it, and a polarised one
+  faces the right way.** Blocker at or below the DC, or for a polarised
+  capacitor whose pin 1 (+) sits on the lower voltage; warning under 1.5x
+  (williams-cdc C2), and under 2x for a Class 2 ceramic, which loses most of
+  its capacitance under bias (#113 [20:24], #114 [17:39]-[18:04], #152
+  [8:56]); style under 2x otherwise.
+- **7.14 Frequency- and time-setting capacitors are not Class 2 ceramics.**
+  Capacitors in crystal-load position, or whose role says timing, filter,
+  low/high-pass, oscillator, audio or coupling, warn when X5R/X7R/Y5V-class
+  (#114 [19:00]-[21:54], #152 [6:49], williams-cdc C3).
+- **7.15 Every IC supply net, and every regulator output, has a capacitor to
+  ground** (warning); fewer capacitors than supply pins on the net is style
+  (#81 [8:11], #86 [9:48], 14 Tips [5:40]). The count is checked, never a
+  distance: the books rank loop area above distance.
+- **7.16 A MOSFET gate driven by an IC pin has a pull resistor** to source,
+  ground or a rail on either side of the gate resistor, so the load is defined
+  while the IC is in reset (warning; #76 [8:34], #81 [11:50]).
+- **7.17 An IC input reached only through capacitors has a DC path** (warning;
+  "Day 104" short, #101 [18:26]).
+- **7.18 One ground.** An IC whose ground pins (VSS, VSSA, AGND...) sit on
+  different nets is a warning; more than one ground net in a design is style,
+  until a split is declared (#65 [9:10], #101 [15:02]; Ott MX1).
+- **7.19 No signal is pulled or driven above the supply of an input it
+  reaches** by more than 0.3 V, or by more than the receiver card's
+  `io_over_supply_v` (NE555 and 74HC595: 0 V), unless the card records an
+  absolute tolerant-input limit (`io_max_v`); the clamp diode would back-feed its rail
+  (warning; "Do you check your schematic" [25:48], #86 [10:12]).
+- **7.20 Card limits hold.** A supply pin outside the card's `vcc/vdd/vin`
+  minimum or maximum, a regulator input below `vout_v + dropout_v`, or a TVS
+  whose net exceeds its `vrwm_v` is a blocker (#75 [5:38], [11:07]; #105).
+  A regulator whose input or output capacitance (nominal values, Class 2
+  DC-bias loss not counted) is below the card's `cin_min_f` / `cout_min_f`
+  is a warning.
+- **7.21 A linear regulator's declared load stays inside its card's current
+  and junction limits.** With a worst-case load declared for its output net
+  (`net_currents` in the specification), output current above `iout_max_a`
+  is a blocker; T_J = T_A + (V_in − V_out) · I · θ_JA above `tj_max_c` is a
+  blocker, and within 20 °C of it a warning, because θ_JA is the datasheet's
+  test-board figure. T_A is the declared `ambient_max_c`, else an ASSUMED
+  40 °C that the finding states. (#105 [10:49]-[17:02]; the 7 W short
+  `4031030884196089780`.) Status: **implemented** with 7.13-7.20.
+
+- **7.22 A buck stage's inductor and catch diode carry the computed peak.**
+  The stage is found by connection, not pin name: a `Regulator_Switching`
+  part's pin that shares a net with an inductor (the switch node), the
+  inductor's far net (the output), and a diode with K on the switch node and
+  A on ground. With V_in, V_out, the card's `fsw_hz` and `vsat_v`, the diode's
+  `vf_v` and the inductor's value less its tolerance:
+  D = (V_out + V_F)/(V_in − V_sat + V_F), ripple = (V_in − V_sat − V_out)·D/(L·f),
+  I_peak = I_out + ripple/2, where I_out is the declared load, else the
+  controller's rated output (stated in the finding). Blockers: inductor
+  `isat_a` below I_peak; diode `vrrm_v` below V_in; diode `if_avg_a` below
+  I_out(1 − D). Warnings: `irms_a` below I_out; diode current below the full
+  load (start-up and short circuit); ripple outside 20-40 % of the load.
+  An inductor without a card is noted (style). (#113 [13:44]; the 4033...
+  short [0:28]-[0:38].)
+- **7.23 The card supply currents on a regulated rail fit its regulator.**
+  For each regulator with `iout_max_a`, the loads on its output (power_out
+  net, or a buck's inductor output) are summed from their cards: `icc_peak_a`
+  (a burst the regulator must deliver, such as a radio), else `icc_max_a`,
+  else `icc_typ_a` labelled typical. Parts without a current fact are listed
+  and make the sum a lower bound. Above the rating is a blocker; within 1.5x
+  of it is style (#105 [11:38]: one speaker's margin). A declared load below
+  the card sum is a warning. LEDs and resistive loads are not yet counted.
+
+Cards written for these rules on 2026-12-14, each validated against its
+official KiCad symbol and footprint, datasheet sha256-pinned in
+`ai_assets/datasheets/`, every limit with a page locator:
+`AP2112K-3.3TRG1` (Diodes DS39724), `AMS1117-3.3` (AMS), `USBLC6-2SC6`
+(ST DS4260) and `ABM8-16.000MHZ-B2-T` (Abracon; crystal pinout read from the
+drawing, generic 3225 footprint shown to cover the datasheet land). The crystal
+card's `load_capacitance_f` also drives 7.11: its load capacitors must fall in
+C = 2 (C_L − C_stray) for C_stray 1-5 pF. (`VIDEO-2026-12-13`: "Do you check your schematic"
+  [10:50]-[11:26], [36:17]-[38:02].)
 
 - **8.1 Polarized two-terminal parts mark polarity on silkscreen.** Diodes
   and LEDs get a CATHODE BAR (a silk line beside the cathode terminal —
@@ -501,3 +662,183 @@ implementation plan are in
   domain. Relay coil/contact isolation and application safety remain distinct
   questions. Status: **conditional electrical rule; exact isolation authority
   remains governed by section 10**.
+
+## 13. Multilayer build-up and reference planes
+
+Origin: four-layer work started 2026-10-10; section added 2026-11-13. Sources:
+`HSDD` Johnson & Graham section 5.8 (PDF p219-222, distilled as HSDD-S1);
+`COOMBS` Printed Circuits Handbook 33.3.1.2 (distilled 5.1) and chapter 22
+(distilled 6.1); `IPC-2221B` section 6.2 and Tables 10-1/10-2; `TI-SCAA082A`
+High-Speed Layout Guidelines; the reconciled
+`docs/reference/current-materials-knowledge-base-2026-07-14.md`. Rules 13.1-13.6
+are enforced by `_check_layer_stack` in `design_checks.py` from the profile's
+declared `layer_stack`; each has a deliberate-violation test in
+`tests/unit/kicad/test_multilayer_design_checks.py`.
+
+- **13.1 A multilayer board declares its build-up.** A profile with more than
+  two copper layers must state every copper layer (thickness, role, plane net)
+  and every dielectric (core/prepreg, thickness). The declaration is the
+  design's request, not a fabricator confirmation. Status: **check** -
+  an undeclared stack is a warning naming exactly what was left unchecked.
+- **13.2 Balanced construction.** Dielectric type and thickness mirror about
+  the centre plane; copper weights mirror by construction (one outer and one
+  inner thickness in the profile). WHY: an unbalanced laminate bows and twists
+  in lamination and again in reflow (HSDD-S1). Status: **check, blocker**
+  (5 percent tolerance for rounding in published stack tables).
+- **13.3 The build-up closes on the finished thickness.** Copper plus
+  dielectric totals within 10 percent of `board_thickness_mm` (solder mask
+  excluded). WHY: aspect ratio, connector/edge fit and any later impedance
+  work all inherit this number. Status: **check, blocker**.
+- **13.4 Every routing layer faces a plane.** Each signal or mixed layer needs
+  a physically adjacent plane layer; four layers are signal / plane / plane /
+  signal. WHY: return current flows in the nearest plane directly under the
+  trace; without one the loop is undefined (HSDD-S1, TI-SCAA082A 1.2).
+  Status: **check, blocker**.
+- **13.5 Couple across the thin dielectric.** A routing layer must not see its
+  only reference across the thickest dielectric (the core) when a thinner one
+  exists. WHY: loop inductance and crosstalk grow with trace-to-plane height.
+  Status: **check, warning**.
+- **13.6 A reserved plane layer carries no foreign tracks.** A track on a
+  plane layer cuts a slot and breaks the return path of every signal crossing
+  it. Declare the layer `mixed` to route on it deliberately. Status:
+  **check, blocker**. The complementary post-fill proof - no trace over a
+  void in the actual filled copper - is `native_reference_continuity`.
+- **13.7 Plated-hole aspect ratio is a declared process limit.** Board
+  thickness over finished plated-hole diameter must not exceed the profile's
+  `maximum_plated_hole_aspect_ratio`. WHY: plating throwing power is about
+  100 percent at 3:1 and one third at 15:1 (COOMBS 33.3.1.2). The familiar
+  8:1/10:1 figures are process warnings, not universal limits, so no default
+  is assumed. Status: **check, blocker when declared**
+  (`fab.plated_hole_aspect_ratio`).
+- **13.8 Inner tracks are rated on their own foil.** Rule 5.3 evaluates each
+  layer with that layer's copper thickness; the limiting segment is the one
+  with the lowest capacity, not the narrowest. An inner current path with no
+  declared inner copper thickness is a blocker. The legacy "internal = half
+  the external current" derating is deliberately **not** applied: COOMBS
+  chapter 22 and Brooks/Adam record it as unmeasured. Status: **check**; the
+  model remains the labeled legacy IPC-2221A external fit.
+- **13.9 Layer changes carry their return.** A signal via between layers with
+  different reference planes needs a same-net stitching via nearby that
+  actually connects both reference regions. Never stitch different nets
+  together. Status: **check** (`native_reference_continuity`, native filled
+  copper; wrong-net, disconnected and distant stitches fail).
+- **13.10 Planes are real copper, not a net name.** Every filled region must
+  reach its declared source pad through actual same-net contacts; floating
+  islands fail; thermal spokes must survive. Status: **check**
+  (`final_fill_connectivity`, `final_fill_thermal`, whole-board fill gate).
+- **13.11 Close perforation rows slot the plane.** Antipads of plated holes
+  closer than hole + 2 x clearance + minimum copper width merge into one slot
+  (pin headers, via fences). Status: **partly checked** - caught after fill
+  when a trace crosses the resulting void; a placement-time prediction is
+  still pending.
+- **13.12 Decoupling on a plane board.** Each supply pin's capacitor connects
+  to the planes through its own vias placed at the pads, not through a shared
+  via or a long neck; the mounted loop, not the capacitor's distance alone,
+  sets the inductance. Status: **partly checked** (`production_decoupling`
+  measures traced loops; plane-only returns stay unverified by design).
+- **13.13 Copper balance per layer pair.** Mirrored layers should carry
+  similar copper area; a nearly empty layer opposite a solid plane warps and
+  etches unevenly. Status: **documented; pending** (needs filled-area
+  measurement per layer).
+- **13.14 Interplane capacitance needs thin spacing.** Power/ground planes
+  separated by the core contribute negligible high-frequency decoupling; do
+  not count them as a bypass element. Status: **documented advisory**.
+
+## 14. Board geometry on the saved board
+
+Promoted by the user on 2026-12-14 from the verified video corpus
+(`VIDEO-2026-12-13`). These rules read the SAVED `.kicad_pcb` through one typed
+reader (`kicad/saved_board.py`: footprints, pads at absolute positions, vias,
+tracks, zones, texts, outline) and run in the publication gate
+(`_guarded_readiness_drc`): every finding goes to `board-geometry-rules.json` and
+a blocker joins the native-rule worklist, which stops publication. The process
+comes from the design spec's profile (`assembly_process`, `silkscreen_process`,
+`via_process`); rules for a process the board does not use stay silent. Status for
+all: **implemented** (`kicad/board_geometry_rules.py`,
+`tests/unit/test_board_geometry_rules.py`). Reader conventions were measured, not
+assumed: on two boards with 50+ back-side parts all 1,984 track ends land on
+same-net copper, and a KiCad-saved reference board shows footprint zones are
+stored in board coordinates.
+
+- **14.1 No open via in an SMD pad.** A via whose hole lies inside a non-thermal
+  SMD pad is a blocker on reflow boards (warning otherwise); a via whose ring only
+  overlaps the pad edge is a warning on reflow boards (style otherwise). Exposed
+  pads (large, heatsink-flagged, or sharing a pin number such as a SOT-223 tab),
+  pads without solder paste (test points, net ties) and vias set to filling and
+  capping are exempt. (#70 [13:44], #128 [99:17], #166 [81:37]; coombs-pch 3.4.)
+- **14.2 Exposed-pad vias are small.** On reflow boards, holes inside an exposed
+  pad above 0.30 mm finished drill warn; 0.25-0.30 mm is style (0.25 target).
+  (#128 [105:13], #93 [16:38], #144 [22:08].) Paste-window overlap is not yet
+  measured.
+- **14.3 A ground pad has a ground via nearby** when a ground plane exists on
+  another layer and the pad is not already in its own layer's ground pour:
+  style beyond 1.5 mm (one speaker's "very close", a parameter). Off for
+  rivet/wire via processes. (#166 [81:10], #60 [21:34].)
+- **14.4 Fiducials.** A side with fitted SMD parts carries three fiducials:
+  warning for `reflow`, style for `mixed_hand_and_reflow` (often hand-placed).
+  The profile has no placement-method field yet. (#128 [93:39], #165 [112:15].)
+- **14.5 Silk text reads in at most two directions** 90 degrees apart (angles
+  modulo 180, since KiCad keeps text upright); style, printed silk only.
+- **14.6 The board names its revision** in board-level silk or copper text
+  (Rev A, Rev.B, REV1, r001, v1.2 or a date; designators such as R1 and words
+  such as REVIEW do not count); style, printed silk only.
+- **14.7 Soldered THT pads join pours with thermal relief**, judged from the pad
+  override, else the zone's connect mode; warning when solid. Mounting holes and
+  heatsink pads are exempt. (#176 [14:42], EasyEDA PSU [163:04]; ipc-a-610.)
+  Power contacts that are solid on purpose still warn: soldering them is harder.
+- **14.8 Overlapping zones of different nets have different priorities**, and on
+  a filled board every board zone fills to something (warnings). (#176 [11:03].)
+- **14.9 A 0402-or-smaller two-pad part does not have exactly one solid pour
+  pad** (tombstoning; style, reflow only).
+- **14.10 Antenna keepouts** (keepout areas in RF_ or antenna footprints) reach
+  the board outline (warning beyond 1 mm; notches count) and contain none of the
+  items the keepout forbids: tracks sampled along their length, vias, filled pours,
+  strictly inside (abutting is allowed) (blocker). Geometry comes from the module
+  footprint, never from the videos.
+- **14.11 No other net under a screw head**: copper within the ISO 7045 pan-head
+  radius (ASSUMED; M2 4, M2.5 5, M3 6, M4 8, M5 10 mm diameter) plus 0.2 mm of
+  a MountingHole_* footprint warns. (14 Tips [25:40], #65 [77:17].)
+- **14.12 Two-layer boards keep the layer under a switching regulator ground**:
+  a non-ground track crossing its courtyard + 1 mm on the other layer warns
+  (#60 [8:30]). Regulators are known from the spec's `Regulator_Switching` parts.
+- **14.13 Crystal nets do not branch** away from pads (warning; #41 [93:27],
+  #76 [18:23]).
+- **14.14 Two-layer bottom ground cuts are reported** (count, total and longest
+  length, nets; style metric, no limit; #137 [9:00]).
+- **14.15 4+ layer boards remove unused inner pads** (style; #131 [10:58]).
+- **14.16 Footprint rule areas are stored in board coordinates.** A footprint
+  zone whose stored polygon misses its footprint's courtyard (or pad box) while
+  the polygon moved by the footprint pose overlaps it was written with
+  footprint-local points: KiCad places it elsewhere and never enforces it.
+  Blocker for keepouts, warning for other zones. Found 2026-12-14: PCBSmith's
+  footprint embedding wrote footprint zones local, so 22 retained boards carried
+  unenforced keepouts and their KiCad DRC passed: every thermometer revision and
+  the Montenegro display (ESP32 antenna keepouts) and the MPU-6050 and Lucky
+  Clover boards (the InvenSense QFN-24 no-copper area under the sensor). On the
+  accepted R005 thermometer an EN track on B.Cu clips the real antenna keepout
+  corner by about 2.4 mm. The embedding is fixed (`_place_footprint_zone` in
+  `kicad/library.py`): kicad-cli DRC on a probe board with a track through the
+  ESP32 antenna keepout reports nothing with the old local zone and
+  `items_not_allowed` with the fixed one (the old form also tripped
+  `lib_footprint_mismatch`). Boards generated before the fix keep the defect
+  until regenerated.
+- **14.17 No copper inside a footprint's keepout.** A rule area drawn in the
+  footprint (ESP32 antenna area, the InvenSense QFN-24 no-copper area) rejects
+  tracks and foreign SMD pads on its layers, and vias and through-hole pads on
+  any layer. Source: live KiCad DRC, `items_not_allowed`, 2026-12-14: once
+  14.16 placed the keepout on the part, the Lucky Clover board failed with
+  five back-side ground strap pieces and one ground via under the MPU-6050.
+  ENFORCED: virtual DRC `footprint_keepout` (`_check_footprint_keepouts` in
+  `kicad/virtual_drc.py`), which fails the board stage before KiCad runs; the
+  keepouts come from the library file (`FootprintSpec.keepouts`) and are placed
+  with the pad transform, tested against the board file at 16 poses. The grid
+  router blocks the same cells for every net (`GridRouter._block_polygon`), so
+  `route_board` goes around. Deliberate limits: the owning footprint's pads are
+  never reported; copper that enters by less than 0.02 mm is left to KiCad;
+  pours are left to KiCad's filler; the `footprints` rule (another part's
+  courtyard in the area) and polygons with arcs are not modelled. Rule 14.10
+  still covers antenna edge and copper on the saved board.
+
+Not implemented from the corpus list: switching input/output current paths
+through capacitor pads and switch-node copper area (need pin-role knowledge on
+the saved board), and exposed-pad paste windows.

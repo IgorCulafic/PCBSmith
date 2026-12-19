@@ -35,9 +35,11 @@ from pcbsmith.production_readiness import (
     PredesignReadinessBundle,
     PublicationReadinessRequest,
     evaluate_saved_readiness,
+    project_checks,
     require_predesign_bundle,
     require_publication_request,
     retain_readiness_inputs,
+    review_managed_project,
 )
 from pcbsmith.production_workflow import (
     PlacementReviewTransactionResult,
@@ -443,7 +445,14 @@ def persist_registered_routed_candidate(
         pinned_freerouting = (
             engine.engine_id == "freerouting-v2.3.0"
             and engine.engine_version == "2.3.0"
-            and engine.adapter_id == "pcbsmith.kicad.routing_external_adapters"
+            # The post-route plane stage re-labels the same pinned external route
+            # after appending declared inner planes. Four-layer readiness still
+            # demands the complete native plane proof for such a board.
+            and engine.adapter_id
+            in {
+                "pcbsmith.kicad.routing_external_adapters",
+                "pcbsmith.production_routing.freerouting_with_native_planes",
+            }
             and engine.adapter_version == "1"
             and engine.source_commit == "v2.3.0"
             and engine.executable_sha256 is not None
@@ -562,6 +571,11 @@ def _guarded_readiness_review(
             project_id=project_id,
         )
         retain_readiness_inputs(request.predesign, artifact_root, output / "readiness-inputs")
+        checks = project_checks(request.predesign, artifact_root, board)
+        atomic_write(
+            output / "engineering-checks.json",
+            (json.dumps(checks, indent=2) + "\n").encode(),
+        )
         atomic_write(
             output / "design-readiness.json", (receipt.model_dump_json(indent=2) + "\n").encode()
         )
@@ -603,6 +617,20 @@ def _guarded_readiness_drc(
     mandatory = require_mandatory_review(request.predesign, artifact_root)
     worklist = native_rule_worklist(mandatory, board.with_suffix(".kicad_pro"), reports)
     worklist["blockers"].extend(errors)
+    # Board-geometry rules 14.1-14.16 (rulebook section 14) on the saved board.
+    from pcbsmith.kicad.board_geometry_rules import board_geometry_report
+
+    spec_binding = request.predesign.evidence_files.get("design-spec")
+    geometry = board_geometry_report(
+        board,
+        artifact_root / spec_binding.relative_path if spec_binding is not None else None,
+        discover=False,
+    )
+    atomic_write(
+        report.with_name("board-geometry-rules.json"),
+        (json.dumps(geometry, indent=2) + "\n").encode(),
+    )
+    worklist["blockers"].extend(f"board-geometry {item}" for item in geometry["blockers"])
     worklist["ready"] = not worklist["blockers"]
     atomic_write(
         report.with_name("native-rule-worklist.json"),
@@ -651,6 +679,7 @@ def generate_registered_board_candidate(
     from pcbsmith.kicad.layout_input import ReviewedLayoutInput
 
     reviewed_layout = require_floorplan(predesign, artifact_root)
+    review_managed_project(predesign, artifact_root, schematic_file)
     if generator_id != "pcbsmith.kicad.board:generate_board":
         raise ValueError("generator needs a validated vector-floorplan adapter")
     options = dict(builder_options or {})

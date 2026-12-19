@@ -203,6 +203,7 @@ from pcbsmith.reporting.review_pack import TestStep as ReviewTestStep
 from pcbsmith.review.authority_bundle import write_authority_review_bundle
 from pcbsmith.review.circuit_bundle import write_circuit_review_bundle
 from pcbsmith.review.visual_package import (
+    RenderProfile,
     ReviewFeatures,
     VisualReviewManifest,
     generate_visual_review_package,
@@ -2639,6 +2640,13 @@ def _cmd_asset_install(args: argparse.Namespace) -> int:
 
 
 def _cmd_visual_review(args: argparse.Namespace) -> int:
+    from functools import partial
+
+    from pcbsmith.kicad.cli import run_progress_guarded_camera
+
+    def report(message: str) -> None:
+        print(message, file=sys.stderr, flush=True)
+
     if args.stage == "final":
         from pcbsmith.mandatory_review import require_current_native_checks
 
@@ -2659,7 +2667,12 @@ def _cmd_visual_review(args: argparse.Namespace) -> int:
         features=features,
         model_preflight=preflight,
         source_revision=args.source_revision,
-        progress=lambda message: print(message, file=sys.stderr, flush=True),
+        profile=RenderProfile(three_d_long_edge_px=getattr(args, "three_d_long_edge_px", 3840)),
+        camera_runner=(
+            partial(run_progress_guarded_camera, progress=report)
+            if getattr(args, "guard_slow_cameras", False) else None
+        ),
+        progress=report,
     )
     print(json.dumps(manifest.model_dump(mode="json", by_alias=True), indent=2))
     return 0 if manifest.package_status != "generation_failed" else 1
@@ -3604,6 +3617,14 @@ def _finish_board_authority(
         )
     except BoardGenerationError as exc:
         preview_findings = (*preview_findings, str(exc))
+    # A clean DRC that leans on a scoped custom rule says so in the bundle.
+    from pcbsmith.kicad.project_rules import project_rule_notes
+
+    if board_file.with_suffix(".kicad_dru").is_file():
+        preview_findings = (
+            *preview_findings,
+            *project_rule_notes(component.footprint for component in board_netlist.components),
+        )
     if report.status == "passed":
         return (
             report.model_copy(
@@ -4386,6 +4407,14 @@ def build_parser() -> argparse.ArgumentParser:
     visual_review_parser.add_argument("--model-preflight", required=True)
     visual_review_parser.add_argument("--source-revision")
     visual_review_parser.add_argument(
+        "--three-d-long-edge-px", type=int, choices=(1920, 3840), default=3840,
+        help="Explicit 3D camera target in pixels (default 3840). Does not change 2D evidence.",
+    )
+    visual_review_parser.add_argument(
+        "--guard-slow-cameras", action="store_true",
+        help="Allow an advancing 3D render up to 360 s within the original job limits.",
+    )
+    visual_review_parser.add_argument(
         "--native-checks", help="current ERC/DRC receipt directory; required for final rendering"
     )
     visual_review_parser.set_defaults(func=_cmd_visual_review)
@@ -4571,7 +4600,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="record placement-review decisions as a new immutable generation",
     )
     production_inspect_parser.add_argument("transaction_root")
-    production_inspect_parser.add_argument("--generation-id", required=True)
+    production_inspect_parser.add_argument(
+        "--generation-id", required=True,
+        help="Fresh successor ID for the inspection. The current generation is immutable.",
+    )
     production_inspect_parser.add_argument("--generation-sha256", required=True)
     production_inspect_parser.add_argument("--decisions", required=True)
     production_inspect_parser.add_argument("--reviewer", required=True)

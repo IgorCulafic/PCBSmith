@@ -67,6 +67,7 @@ from pcbsmith.production_generators import generate_nonmutating_kicad_drc
 from pcbsmith.production_planes import (
     PostRoutePlanePlan,
     append_post_route_planes,
+    require_buildable_layer_stack,
     verify_post_route_planes,
 )
 from pcbsmith.production_workflow import (
@@ -485,13 +486,12 @@ def route_saved_placement_candidate(
                 for value in (
                     legacy_native_reason,
                     plane_pour,
-                    revalidate_result,
                     native_repair_file,
                     repair_plane_clearance_mm,
                 )
             ):
                 raise ValueError(
-                    "post-route planes require a fresh external route without manual repair"
+                    "post-route planes require an external route without manual repair"
                 )
             if post_route_planes.edge_inset_mm < profile.fab_spacing.minimum_copper_to_edge_mm:
                 raise ValueError("post-route plane inset violates the fabrication edge rule")
@@ -569,6 +569,7 @@ def route_saved_placement_candidate(
                 "use iterative repair for existing copper"
             )
         require_saved_layout_matches(board.read_text(encoding="utf-8"), layout, netlist, profile)
+        require_buildable_layer_stack(profile, layout, post_route_planes)
         engineering_source = None
         engineering_payload = None
         if entry.deferred_routed_features:
@@ -666,6 +667,23 @@ def route_saved_placement_candidate(
             )
         if retained_budget is not None:
             request = request.model_copy(update={"budget": retained_budget})
+        if post_route_planes is not None and revalidate_result is not None:
+            # Checker-repair replay of a retained plane candidate: no engine runs, so
+            # prove the retained candidate is exactly its retained external route plus
+            # this plane plan. The transaction then requires identical board bytes.
+            prior = RoutingCandidateTransactionResult.model_validate_json(
+                revalidate_result.read_bytes()
+            )
+            external_route = RouteCandidateResult.model_validate_json(
+                (Path(prior.retained_directory) / "external-candidate-result.json").read_bytes()
+            )
+            if (
+                append_post_route_planes(request, external_route, layout, post_route_planes)
+                != prior.candidate
+            ):
+                raise ValueError(
+                    "retained plane candidate differs from its external route and plane plan"
+                )
         if native_repair is not None and engineering_source is not None:
             raise ValueError(
                 "local retained repair needs refreshed placement-dependent engineering closure"

@@ -99,6 +99,12 @@
   "limits": {
     "vcc_min_v": 4.5,
     "vcc_max_v": 16.0,
-    "iout_max_a": 0.2
+    "iout_max_a": 0.2,
+    "icc_max_a": 0.015,
+    "io_over_supply_v": 0.0
+  },
+  "limit_sources": {
+    "icc_max_a": "SLFS022K p6, section 5.5 Electrical Characteristics (continued), Supply current: output low, no load, VCC=15 V, NA555/NE555/SA555 max 15 mA (typ 10); VCC=5 V max 6 mA; TA 25 C",
+    "io_over_supply_v": "SLFS022K p4, section 5.1 Absolute Maximum Ratings: VI (CONT, RESET, THRES, TRIG) max = VCC (zero margin above supply)"
   }
 }

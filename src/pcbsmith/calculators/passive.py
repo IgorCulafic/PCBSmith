@@ -96,16 +96,38 @@ def led_current_limit_bounds(
     }
 
 
+_SCALE = {
+    "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "m": 1e-3,
+    "": 1.0, "R": 1.0, "r": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9,
+}
+
+
+def scaled_nominal(number: str, prefix: str, fraction: str | None) -> float:
+    """Shared SI and embedded decimal semantics for layout, rules and calculations."""
+    if fraction is not None:
+        if "." in number or not prefix:
+            raise ValueError("Ambiguous embedded decimal")
+        number = f"{number}.{fraction}"
+    result = float(number) * _SCALE[prefix]
+    if not math.isfinite(result):
+        raise ValueError("Non-finite component value")
+    return result
+
+
 def parse_resistance_value(value: str) -> tuple[float, float | None]:
-    """Simple schematic resistance, optionally followed by an explicit tolerance."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)([kKmMrR]?)(?:R|)?(?:\s+(\d+(?:\.\d+)?)%)?", value)
+    """Read 2k2 or 2.2k, preserving tolerance and distinguishing milli from mega."""
+    match = re.fullmatch(
+        r"(\d+(?:\.\d+)?)(?:([kKmMrR])(\d+)?)?(?:Ω|[Oo]hms?|R)?"
+        r"(?:[ \t]+(\d+(?:\.\d+)?)%)?",
+        value,
+    )
     if match is None:
         raise ValueError(f"Unparseable resistance {value!r}")
-    scale = {"": 1.0, "r": 1.0, "k": 1e3, "m": 1e6}[match.group(2).lower()]
-    tolerance = float(match.group(3)) / 100 if match.group(3) is not None else None
+    nominal = scaled_nominal(match[1], match[2] or "", match[3])
+    tolerance = float(match[4]) / 100 if match[4] is not None else None
     if tolerance is not None and not 0 <= tolerance < 1:
         raise ValueError("Invalid schematic resistance tolerance")
-    return float(match.group(1)) * scale, tolerance
+    return nominal, tolerance
 
 
 def parse_resistance_ohms(value: str) -> float:
@@ -113,12 +135,21 @@ def parse_resistance_ohms(value: str) -> float:
     return parse_resistance_value(value)[0]
 
 
-def parse_capacitance_farads(value: str) -> float:
-    """Parse explicit plain/F, pF, nF, uF/µF or mF schematic values."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)([pnuµm]?)[Ff]?", value)
+def parse_capacitance_value(value: str) -> tuple[float, float | None]:
+    """Return nominal farads and optional printed voltage. Reject unknown suffixes."""
+    match = re.fullmatch(
+        r"(\d+(?:\.\d+)?)(?:([pnuµμm])(\d+)?)?[Ff]?"
+        r"(?:[ \t]+(\d+(?:\.\d+)?)V)?(?:[ \t]+(?:X7R|X5R|C0G|NP0))?",
+        value,
+    )
     if match is None:
         raise ValueError(f"Unparseable capacitance {value!r}")
-    return (
-        float(match.group(1))
-        * {"": 1.0, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3}[match.group(2)]
-    )
+    nominal = scaled_nominal(match[1], match[2] or "", match[3])
+    voltage = float(match[4]) if match[4] is not None else None
+    if voltage is not None and (not math.isfinite(voltage) or voltage <= 0):
+        raise ValueError("Invalid schematic capacitor voltage")
+    return nominal, voltage
+
+
+def parse_capacitance_farads(value: str) -> float:
+    return parse_capacitance_value(value)[0]

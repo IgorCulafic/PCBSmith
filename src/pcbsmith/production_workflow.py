@@ -957,6 +957,7 @@ def persist_routed_board_and_generate_review(
             "erc.json",
             "erc.process.json",
             "native-rule-worklist.json",
+            "board-geometry-rules.json",
         ):
             receipt_path = drc_report.parent / name
             if receipt_path.is_file():

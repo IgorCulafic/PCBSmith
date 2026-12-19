@@ -816,17 +816,19 @@
     },
     "src/pcbsmith/production_generators.py:_guarded_readiness_drc": {
       "calls": [
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Production-only guard consumes the existing native check runner and retains an unresolved combined ERC/DRC worklist before expensive final review. It validates exact process/source/report bindings and mandatory decisions; it never edits copper or invents approvals."
+      "rationale": "Production-only guard consumes the existing native check runner and retains an unresolved combined ERC/DRC worklist before expensive final review. It validates exact process/source/report bindings and mandatory decisions; it never edits copper or invents approvals. Since 2026-12-14 it also writes board-geometry-rules.json (rulebook section 14, read-only rules on the saved board) and adds their blockers to the worklist."
     },
     "src/pcbsmith/production_generators.py:_guarded_readiness_review.generate": {
       "calls": [
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Shared candidate boundary with source preservation and replayed checks; candidate creation does not grant review or release acceptance."
+      "rationale": "Retains the exact readiness receipt and engineering-checks.json inside the review transaction. Both writes follow saved-input validation. The new report replays fitted electrical rules and saved geometry without modifying native sources or granting acceptance."
     },
     "src/pcbsmith/production_generators.py:generate_nonmutating_kicad_drc": {
       "calls": [

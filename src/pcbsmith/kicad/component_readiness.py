@@ -298,7 +298,10 @@ def inspect_component_readiness(spec: NativeProjectSpec, project: Path) -> dict[
             project / ".pcbsmith/kicad" / (spec.project_id + ".net.xml"),
         )
     }
-    for name in ("fp-lib-table", "sym-lib-table", "library-sources.json", "Project.kicad_sym"):
+    for name in (
+        "fp-lib-table", "sym-lib-table", "library-sources.json", "Project.kicad_sym",
+        "electrical-review.json", "netlist-rules.json", f"{spec.project_id}.kicad_dru",
+    ):
         path = project / name
         if path.is_file():
             inputs[str(path)] = _sha(path)

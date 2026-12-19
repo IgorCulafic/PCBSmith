@@ -244,6 +244,12 @@
   "limits": {
     "vdd_min_v": 2.375,
     "vdd_max_v": 3.46,
-    "gyro_current_ma": 3.6
+    "gyro_current_ma": 3.6,
+    "icc_typ_a": 0.0039,
+    "io_over_supply_v": 0.5
+  },
+  "limit_sources": {
+    "icc_typ_a": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3 VDD power supply, Normal Operating Current gyro+accel+DMP 3.9 mA typ (gyro+accel 3.8, gyro only 3.6), VDD 2.375-3.46 V, TA 25 C; typical only (no max given)",
+    "io_over_supply_v": "PS-MPU-6000A-00 p20, section 6.9 Absolute Maximum Ratings: input voltage level (CLKIN, AUX_DA, AD0, FSYNC, INT, SCL, SDA) -0.5 V to VDD+0.5 V (relative)"
   }
 }

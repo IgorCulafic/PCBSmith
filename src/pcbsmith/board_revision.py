@@ -184,7 +184,13 @@ def _copy_context(
         if not board.with_suffix(suffix).is_file():
             raise ValueError("local revision requires matching schematic and project")
     retained = retain_native_project(board, destination)
-    for relative in extra_files:
+    context_files = set(extra_files)
+    if (board.parent / "design-spec.json").is_file():
+        context_files.add("design-spec.json")
+        for name in ("electrical-review.json", "netlist-rules.json"):
+            if (board.parent / name).is_file():
+                context_files.add(name)
+    for relative in sorted(context_files):
         source = project_path(board.parent, relative)
         if source.is_symlink() or not source.is_file():
             raise ValueError("Revision context requires regular project-local files")
@@ -371,6 +377,19 @@ def _native_checks(
     generate_nonmutating_kicad_drc(board, output / "drc.json")
     drc = validate_native_header(json.loads((output / "drc.json").read_bytes()), "DRC", board)
     sections = drc_sections(drc)
+    from pcbsmith.kicad.board_geometry_rules import board_geometry_report
+
+    specification = board.parent / "design-spec.json"
+    geometry = board_geometry_report(
+        board, specification if specification.is_file() else None, discover=False,
+    )
+    _json(output / "board-geometry-rules.json", geometry)
+    if specification.is_file() and (board.parent / "Project.kicad_sym").is_file():
+        from pcbsmith.native_project import NativeProjectSpec, replay_electrical_review
+
+        spec = NativeProjectSpec.model_validate_json(specification.read_bytes())
+        electrical = replay_electrical_review(spec, board.with_suffix(".kicad_sch"))
+        _json(output / "electrical-review.json", electrical)
     model_status = "not_requested"
     model_resolution_passed = True
     if check_models:
@@ -406,7 +425,9 @@ def _native_checks(
             else "routed"
         ),
         "unconnected_items_deferred": len(sections["unconnected_items"]) if pre_route else 0,
-        "passed": not erc_findings
+        "geometry_blockers": geometry["blockers"],
+        "passed": not geometry["blockers"]
+        and not erc_findings
         and not sections["violations"]
         and not sections["schematic_parity"]
         and (pre_route or not sections["unconnected_items"])

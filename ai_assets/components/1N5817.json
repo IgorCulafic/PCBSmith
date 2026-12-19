@@ -1,0 +1,47 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "1N5817",
+  "manufacturer": "onsemi",
+  "description": "1.0 A, 20 V Schottky barrier rectifier, axial DO-41 (CASE 59-10, STYLE 1). onsemi 1N5817/D Rev 11, August 2021 (covers 1N5817/8/9; 1N5817 is the 20 V part). Footprint Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal checked against the datasheet: pad 1 (cathode, symbol pin K) at x=0 and pad 2 (anode) at x=10.16, round pads 2.2 mm with 1.1 mm drill; datasheet lead diameter D is 0.71-0.86 mm (CASE 59-10 p7), so the 1.1 mm hole gives 0.24-0.39 mm diametral clearance; body A 4.10-5.20 mm long x B 2.00-2.70 mm, leads K 25.4 mm min, so the 10.16 mm pitch clears the body. The datasheet specifies no lead pitch; 10.16 mm is a mounting choice. Polarity: cathode = band = pin 1 (STYLE 1), matching KiCad symbol Diode:1N5817 (pin 1 = K, pin 2 = A).",
+  "symbol": "Diode:1N5817",
+  "footprint": "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/onsemi-1n5817.pdf",
+    "sha256": "142286a5b8961ce2b06ed2e1dd2af51e3f79413aef381692435f3a32627e6cd8",
+    "source_url": "https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "K",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Cathode (polarity band side); the diode conducts from anode to cathode.",
+      "locator": "1N5817/D p1 Polarity; p7 CASE 59-10 STYLE 1 pin 1 cathode"
+    },
+    {
+      "number": "2",
+      "name": "A",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Anode.",
+      "locator": "1N5817/D p7 CASE 59-10 STYLE 1 pin 2 anode"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vrrm_v": 20.0,
+    "if_avg_a": 1.0,
+    "ifsm_a": 25.0,
+    "vf_v": 0.45,
+    "tj_max_c": 125.0
+  },
+  "limit_sources": {
+    "vrrm_v": "1N5817/D p2 Maximum Ratings, VRRM/VRWM/VR 20 V for 1N5817",
+    "if_avg_a": "1N5817/D p2 Maximum Ratings, IO 1.0 A at VR(equiv) <= 0.2 VR(dc), TL = 90 C, RthJA = 80 C/W, PC board mounting, TA = 55 C",
+    "ifsm_a": "1N5817/D p2 Maximum Ratings, IFSM 25 A for one cycle, surge applied at rated load, half-wave single phase 60 Hz, TL = 70 C",
+    "vf_v": "1N5817/D p2 Electrical Characteristics, maximum instantaneous vF 0.45 V at iF = 1.0 A, TL = 25 C, pulse 300 us, duty 2 % (0.32 V at 0.1 A; 0.75 V at 3.0 A)",
+    "tj_max_c": "1N5817/D p2 Maximum Ratings, TJ/Tstg -65 to +125 C with reverse voltage applied; TJ(pk) 150 C only with forward current applied"
+  }
+}

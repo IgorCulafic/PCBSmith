@@ -511,11 +511,26 @@ def _approve_prepared_predesign(
         engineering, expected_references=refs, artifact_root=root
     )
     require_design_readiness(readiness)
+    bound_files = dict(engineering.evidence_files)
+    for name, key in (("design-spec.json", "design-spec"),
+                      ("electrical-review.json", "electrical-review")):
+        original = Path(project_path) / name
+        if not original.is_file():
+            continue
+        destination = root / name
+        if not destination.exists():
+            destination.write_bytes(original.read_bytes())
+        digest = file_sha256(original)
+        if file_sha256(destination) != digest:
+            raise ValueError(f"Predesign {name} differs from the native project")
+        if key in bound_files and bound_files[key].sha256 != digest:
+            raise ValueError(f"Conflicting engineering evidence for {name}")
+        bound_files[key] = ReadinessEvidenceFile(relative_path=name, sha256=digest)
     bundle = PredesignReadinessBundle(
         approval=approval,
         readiness=readiness,
         evidence_files={
-            **engineering.evidence_files,
+            **bound_files,
             "component-readiness": ReadinessEvidenceFile(
                 relative_path="component-readiness.json",
                 sha256=file_sha256(root / "component-readiness.json"),

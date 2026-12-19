@@ -22,7 +22,11 @@ from pydantic import BaseModel, ConfigDict
 from pcbsmith.circuit.models import ReviewFinding
 from pcbsmith.kicad.board import FOOTPRINT_LIBRARY, BoardNetlist
 
-CARDS_DIR = Path(__file__).resolve().parents[2] / "ai_assets" / "components"
+_BUNDLED_CARDS = Path(__file__).resolve().parent / "assets" / "components"
+CARDS_DIR = (
+    _BUNDLED_CARDS if _BUNDLED_CARDS.is_dir()
+    else Path(__file__).resolve().parents[2] / "ai_assets" / "components"
+)
 
 PinRequirement = Literal[
     "required",     # must be on some net
@@ -82,6 +86,8 @@ class ComponentCard(BaseModel):
     pins: tuple[CardPin, ...] = ()
     required_support: tuple[SupportPart, ...] = ()
     limits: dict[str, float] = {}
+    # Datasheet locator for each limit (law 5: every fact carries evidence).
+    limit_sources: dict[str, str] = {}
 
     def nc_pins(self) -> tuple[str, ...]:
         return tuple(
@@ -96,7 +102,7 @@ class ComponentCardError(RuntimeError):
 
 
 def card_path(mpn: str) -> Path:
-    safe = mpn.replace("/", "_").replace(":", "_")
+    safe = mpn.replace("/", "_").replace("\\", "_").replace(":", "_")
     return CARDS_DIR / f"{safe}.json"
 
 

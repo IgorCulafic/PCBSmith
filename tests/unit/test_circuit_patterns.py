@@ -337,6 +337,18 @@ def test_supply_and_connector_faults_use_existing_consumer(pattern_fixture, kind
     assert not check(pattern_fixture).blockers
     # Actual native connectivity is reversed without changing the expected contract.
     good = xml.read_text()
+    if kind == "supply_bypass":
+        resistor["value"] = "100n 50V X7R"
+        p["limits"]["capacitance"].update(
+            minimum=80e-9, maximum=120e-9, allowed_minimum=50e-9
+        )
+        good = good.replace("<value>1uF</value>", "<value>100n 50V X7R</value>")
+        xml.write_text(good)
+        assert not check(pattern_fixture).blockers
+        p["limits"]["voltage"]["allowed_maximum"] = 63
+        with pytest.raises(ValueError, match="native capacitor rating"):
+            check(pattern_fixture)
+        p["limits"]["voltage"]["allowed_maximum"] = 50
     xml.write_text(
         good.replace('ref="R1" pin="1"', 'ref="R1" pin="9"')
         if kind == "supply_bypass"
@@ -378,12 +390,60 @@ def test_extracted_resistance_parser_retains_simulation_behavior():
         assert _ohms(text) == expected
 
 
-def test_annotated_resistance_and_tolerance_are_bound(pattern_fixture):
+@pytest.mark.parametrize(
+    "text,expected", [("2k 1%", 2000), ("2k2 1%", 2200), ("2.2k 1%", 2200)]
+)
+def test_annotated_resistance_and_tolerance_are_bound(pattern_fixture, text, expected):
     _, _, config, xml = pattern_fixture
     p = config["patterns"][0]
-    p["parts"]["resistor"]["value"] = "2k 1%"
-    xml.write_text(xml.read_text().replace("<value>2k</value>", "<value>2k 1%</value>"))
+    p["parts"]["resistor"]["value"] = text
+    p["indicator"]["resistance_ohms"] = expected
+    xml.write_text(xml.read_text().replace("<value>2k</value>", f"<value>{text}</value>"))
     assert not check(pattern_fixture).blockers
+    result = inspect_circuit_patterns(CircuitPatternSet.model_validate(config), xml)
+    assert result["calculations"]["led"]["current_max_a"] == pytest.approx(5.25 / (expected * 0.99))
+    xml.write_text(xml.read_text().replace(text, f"{expected} 1%"))
+    with pytest.raises(ValueError, match="component_identity_mismatch"):
+        check(pattern_fixture)
     p["indicator"]["resistance_tolerance"] = 0.005
     with pytest.raises(ValueError, match="understates native resistor tolerance"):
         check(pattern_fixture)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [("47u 16V", 47e-6), ("4u7 6.3V X5R", 4.7e-6), ("100n 50V X7R", 1e-7)],
+)
+def test_decorated_capacitance_matches_schematic(text, expected):
+    from pcbsmith.calculators.passive import parse_capacitance_farads
+    from pcbsmith.schematic_autolayout import component_quantity
+
+    assert parse_capacitance_farads(text) == component_quantity(text) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "text,expected", [("1m", 0.001), ("1M", 1e6), ("2R2", 2.2), ("4k7 1%", 4700)]
+)
+def test_resistance_scale_matches_schematic(text, expected):
+    from pcbsmith.calculators.passive import parse_resistance_ohms
+    from pcbsmith.schematic_autolayout import component_quantity
+
+    assert parse_resistance_ohms(text) == component_quantity(text) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("text", ["2.2k2", "2k2 100%", "2k2 1% 5%", "2k2 junk", "9" * 400])
+def test_invalid_resistance_rejected(text):
+    from pcbsmith.calculators.passive import parse_resistance_value
+
+    with pytest.raises(ValueError):
+        parse_resistance_value(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["4.7u7", "100n 0V", "100n 50V misc", "100n 50V 5V", "100n 50mV", "9" * 400]
+)
+def test_invalid_capacitance_rejected(text):
+    from pcbsmith.calculators.passive import parse_capacitance_farads
+
+    with pytest.raises(ValueError):
+        parse_capacitance_farads(text)

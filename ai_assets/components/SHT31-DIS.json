@@ -87,5 +87,13 @@
    "locator": "SHT3x-DIS datasheet Table 7 p8",
    "tie_class": "GND"
   }
- ]
+ ],
+ "limits": {
+  "icc_max_a": 0.0015,
+  "io_over_supply_v": 0.3
+ },
+ "limit_sources": {
+  "icc_max_a": "Datasheet SHT3x-DIS v7 p6, Table 3 Supply current IDD, Measuring: typ 600 uA, max 1500 uA, T -40..125 C, VDD 2.15-5.5 V (idle single-shot max 2 uA at 25 C, 6 uA at 125 C)",
+  "io_over_supply_v": "Datasheet SHT3x-DIS v7 p7, Table 6 Absolute Min/Max Ratings: voltage on pins 1,2,3,4,6 -0.3 V to VDD+0.3 V (relative)"
+ }
 }

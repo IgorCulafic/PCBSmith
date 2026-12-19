@@ -14,6 +14,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal, Self
 
@@ -26,6 +27,7 @@ from pydantic import (
     model_validator,
 )
 
+from pcbsmith.circuit.models import ReviewFinding
 from pcbsmith.kicad.asset_resolution import AssetPin, resolve_pinned_asset
 from pcbsmith.kicad.board import BoardNetlist, export_kicad_netlist_xml, parse_board_netlist
 from pcbsmith.kicad.export_divider_highpass_led import _label, _render_project, _symbol, _wire
@@ -40,7 +42,10 @@ from pcbsmith.kicad.library import (
     parse_sexpr,
     serialize_sexpr,
 )
+from pcbsmith.netlist_rules import PartIntent, check_netlist_rules, parts_from_pin_facts
+from pcbsmith.project_brief import PROJECT_ID_PATTERN
 from pcbsmith.rule_profiles import PcbRuleProfile
+from pcbsmith.schematic_autolayout import ReadableSheet
 from pcbsmith.schematic_presentation import (
     SchematicPresentation,
     compile_presentation,
@@ -93,18 +98,64 @@ class NativeProjectSpec(BaseModel):
     floorplan_corridors: tuple[FloorplanCorridor, ...] = ()
     asset_pins: tuple[AssetPin, ...] = ()
     schematic_presentation: SchematicPresentation | None = None
+    # Functional blocks for the readable schematic; derived from part roles when absent.
+    readable_sheet: ReadableSheet | None = None
+    schematic_style: Literal["readable", "labelled-stubs"] = "readable"
+    # Nominal voltages of nets whose names do not state them (rulebook 7.13-7.20).
+    net_voltages: dict[str, float] = Field(default_factory=dict)
+    # Worst-case load current drawn from a supply net, and the highest ambient the
+    # board must survive (rule 7.21: linear-regulator dissipation).
+    net_currents: dict[str, float] = Field(default_factory=dict)
+    ambient_max_c: float | None = None
+
+    def require_production_id(self) -> None:
+        """Legacy native snapshots remain readable. New inputs must also fit the brief."""
+        if re.fullmatch(PROJECT_ID_PATTERN, self.project_id) is None:
+            raise ValueError(
+                f"Invalid predesign project_id {self.project_id!r}. Use lowercase letters, "
+                "digits and hyphens, starting with a letter or digit."
+            )
 
     @model_serializer(mode="wrap")
     def retain_legacy_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        if data.get("schematic_presentation") is None:
-            data.pop("schematic_presentation", None)
+        for name, default in (
+            ("schematic_presentation", None),
+            ("readable_sheet", None),
+            ("schematic_style", "readable"),
+            ("net_voltages", {}),
+            ("net_currents", {}),
+            ("ambient_max_c", None),
+        ):
+            if data.get(name) == default:
+                data.pop(name, None)
         return data
+
+    @property
+    def hand_placed_schematic(self) -> bool:
+        """True when the author positioned the schematic, which is then drawn as given."""
+        return (
+            self.schematic_style == "labelled-stubs"
+            or self.schematic_presentation is not None
+            or bool(self.power_flag_positions)
+            or any(
+                p.schematic_rotation
+                or p.schematic_reference_at is not None
+                or p.schematic_value_at is not None
+                for p in self.parts
+            )
+        )
 
     @model_validator(mode="after")
     def coherent(self) -> Self:
         if self.schema_id != "pcbsmith-native-project-v1":
             raise ValueError("Unsupported project schema")
+        if self.readable_sheet is not None:
+            if self.schematic_presentation is not None or self.schematic_style != "readable":
+                raise ValueError("A readable sheet excludes other schematic styles")
+            members = {m for b in self.readable_sheet.blocks for m in b.members}
+            if members != {p.reference for p in self.parts}:
+                raise ValueError("Readable sheet blocks must cover exactly the components")
         pin_keys = [(p.kind, p.library_id) for p in self.asset_pins]
         if len(pin_keys) != len(set(pin_keys)):
             raise ValueError("Duplicate asset pin")
@@ -127,6 +178,16 @@ class NativeProjectSpec(BaseModel):
         nets = {n for p in self.parts for n in p.pins.values() if n is not None}
         if not set(self.driven_power_nets) <= nets:
             raise ValueError("Power flag net is absent")
+        if not set(self.net_voltages) <= nets:
+            raise ValueError("A declared net voltage names an absent net")
+        if any(not math.isfinite(v) for v in self.net_voltages.values()):
+            raise ValueError("Declared net voltages must be finite")
+        if not set(self.net_currents) <= nets:
+            raise ValueError("A declared net current names an absent net")
+        if any(not math.isfinite(v) or v < 0 for v in self.net_currents.values()):
+            raise ValueError("Declared net currents must be finite and non-negative")
+        if self.ambient_max_c is not None and not math.isfinite(self.ambient_max_c):
+            raise ValueError("Declared ambient temperature must be finite")
         if not set(self.power_flag_positions) <= set(self.driven_power_nets):
             raise ValueError("Power flag position targets an undeclared driven net")
         for pose in self.power_flag_positions.values():
@@ -191,6 +252,141 @@ def symbol_pins(node: SList) -> dict[str, SList]:
                 raise ValueError("Stacked pin numbers are not supported by this adapter")
             pins[number] = pin
     return pins
+
+
+def netlist_rule_findings(
+    spec: NativeProjectSpec, symbols: dict[str, SList], *,
+    coverage: dict[str, dict[str, object]] | None = None,
+    cards: dict[str, dict[str, str]] | None = None,
+) -> tuple[ReviewFinding, ...]:
+    """Rulebook 7.8-7.23 over the specification's pin-level netlist.
+
+    ``symbols`` maps every part's symbol identifier to its resolved symbol node.
+    A part's operating limits come from its component card when one exists for
+    its exact MPN and symbol; otherwise no card-based limit is applied.
+    """
+    from pcbsmith.components import CARDS_DIR, ComponentCardError, load_card
+
+    if not CARDS_DIR.is_dir() or not any(CARDS_DIR.glob("*.json")):
+        raise ValueError("Component card library unavailable; electrical review incomplete")
+
+    facts = {
+        (symbol, number): (_atom(_children(pin, "name")[0][1]), _atom(pin[1]))
+        for symbol, node in symbols.items()
+        for number, pin in symbol_pins(node).items()
+    }
+    intents = []
+    for p in spec.parts:
+        if p.symbol not in symbols or set(symbol_pins(symbols[p.symbol])) != set(p.pins):
+            raise ValueError(f"{p.reference}: electrical review requires exact embedded pins")
+        limits: dict[str, float] = {}
+        source = ""
+        identity = {"mpn": p.mpn, "status": "no_card" if p.populated else "not_fitted"}
+        try:
+            card = load_card(p.mpn) if p.populated else None
+        except ComponentCardError:
+            card = None
+        if card is not None:
+            identity["sha256"] = hashlib.sha256(card.model_dump_json().encode()).hexdigest()
+            if card.symbol != p.symbol or card.mpn != p.mpn:
+                identity["status"] = "identity_mismatch"
+            else:
+                identity["status"] = card.support_status
+                if card.support_status == "reviewed":
+                    limits = dict(card.limits)
+                    source = f"component card {card.mpn} ({card.support_status})"
+        if cards is not None:
+            cards[p.reference] = identity
+        intents.append(
+            PartIntent(
+                p.reference, p.symbol, p.value, p.populated, p.pins,
+                role=p.role, mpn=p.mpn, limits=limits, limits_source=source,
+            )
+        )
+    return check_netlist_rules(
+        parts_from_pin_facts(intents, facts),
+        spec.net_voltages,
+        spec.net_currents,
+        spec.ambient_max_c,
+        coverage=coverage,
+    )
+
+
+def electrical_report(spec: NativeProjectSpec, symbols: dict[str, SList]) -> dict[str, Any]:
+    from pcbsmith.kicad.project_rules import project_rule_notes
+
+    coverage: dict[str, dict[str, object]] = {}
+    cards: dict[str, dict[str, str]] = {}
+    findings = netlist_rule_findings(spec, symbols, coverage=coverage, cards=cards)
+    return {
+        "schema_id": "pcbsmith-electrical-review-v1",
+        "specification_sha256": hashlib.sha256(spec.model_dump_json().encode()).hexdigest(),
+        "cards": cards,
+        "rules": coverage,
+        "findings": [f.model_dump(mode="json") for f in findings],
+        "blockers": [f"{f.rule} {f.where}" for f in findings if f.severity == "blocker"],
+        "incomplete_rules": [k for k, v in coverage.items() if v["missing"]],
+        "custom_rule_notes": list(project_rule_notes(p.footprint for p in spec.parts)),
+        "scope": "Fitted parts only. Nominal rail estimates. Rail sums exclude passive and "
+        "LED loads. This report does not establish physical operation.",
+    }
+
+
+def embedded_symbols(spec: NativeProjectSpec, schematic: SList) -> dict[str, SList]:
+    """Read the pinned definitions from the actual sheet, never the host library."""
+    libraries = _children(schematic, "lib_symbols")
+    if len(libraries) != 1:
+        raise ValueError("Electrical review requires embedded symbols")
+    definitions = _children(libraries[0], "symbol")
+    lookup = {_atom(node[1]): node for node in definitions}
+    if len(definitions) != len(lookup):
+        raise ValueError("Ambiguous embedded symbols")
+    resolved = {}
+    for part in spec.parts:
+        local = "Project:" + part.symbol.replace(":", "__")
+        if local not in lookup:
+            raise ValueError(f"Missing embedded symbol for {part.reference}")
+        resolved[part.symbol] = lookup[local]
+    return resolved
+
+
+def require_electrical_report(report: dict[str, Any]) -> None:
+    if report["blockers"]:
+        raise ValueError("Netlist rules failed: " + "; ".join(report["blockers"]))
+
+
+def replay_electrical_review(
+    spec: NativeProjectSpec, schematic: Path,
+) -> dict[str, Any]:
+    from pcbsmith.kicad.native_edits import atom, child, children, reference
+    from pcbsmith.kicad.project_rules import require_custom_rules
+
+    require_custom_rules(schematic, (p.footprint for p in spec.parts))
+    tree = parse_sexpr(schematic.read_text(encoding="utf-8"))
+    instances: dict[str, SList] = {}
+    for instance in children(tree, "symbol"):
+        ref = reference(instance)
+        if not ref or ref.startswith("#"):
+            continue
+        if ref in instances:
+            raise ValueError(f"Ambiguous schematic instance: {ref}")
+        instances[ref] = instance
+    for part in spec.parts:
+        node = instances.get(part.reference)
+        if node is None:
+            raise ValueError(f"Missing schematic instance: {part.reference}")
+        props = {atom(p[1]): atom(p[2]) for p in children(node, "property")}
+        if (
+            atom(child(node, "lib_id")[1]) != "Project:" + part.symbol.replace(":", "__")
+            or props.get("Value") != part.value or props.get("MPN") != part.mpn
+            or props.get("Footprint") != part.footprint
+            or (atom(child(node, "in_bom")[1]) == "yes") != part.populated
+            or (part.populated and any(atom(d[1]) == "yes" for d in children(node, "dnp")))
+        ):
+            raise ValueError(f"Electrical specification differs from schematic: {part.reference}")
+    report = electrical_report(spec, embedded_symbols(spec, tree))
+    require_electrical_report(report)
+    return report
 
 
 def inspect_native_input_closure(
@@ -308,6 +504,13 @@ def require_native_input_closure(spec: NativeProjectSpec, project: Path) -> Boar
             raise ValueError(f"Missing or stale native input closure: {name}")
     if recorded.get("status") != "passed" or current["status"] != "passed":
         raise ValueError("Native input closure failed: " + "; ".join(current["findings"]))
+    if (project / "Project.kicad_sym").is_file() or (project / "electrical-review.json").exists():
+        replay = replay_electrical_review(spec, project / (spec.project_id + ".kicad_sch"))
+        for name, expected in (("electrical-review.json", replay),
+                               ("netlist-rules.json", replay["findings"])):
+            path = project / name
+            if path.is_file() and json.loads(path.read_bytes()) != expected:
+                raise ValueError(f"Stale electrical evidence: {name}")
     return netlist
 
 
@@ -316,6 +519,7 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     from pcbsmith.board_job import require_library_worker
 
     require_library_worker()
+    spec.require_production_id()
     if output.exists():
         raise ValueError("Project preparation requires a fresh output directory")
     pinned_sources = {
@@ -363,7 +567,8 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
             identity=spec.project_id,
             page_notes_bottom=20 + len(spec.notes) * 5,
         )
-        if spec.schematic_presentation is not None else None
+        if spec.schematic_presentation is not None
+        else None
     )
     if presentation is not None and spec.power_flag_positions:
         raise ValueError("Functional presentation places power flags on its verified wire anchors")
@@ -371,6 +576,15 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     (output / "design-spec.json").write_text(
         spec.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
+    review = electrical_report(spec, {s: node for s, (node, _) in resolved.items()})
+    (output / "electrical-review.json").write_text(
+        json.dumps(review, indent=2) + "\n", encoding="utf-8",
+    )
+    (output / "netlist-rules.json").write_text(
+        json.dumps(review["findings"], indent=2) + "\n",
+        encoding="utf-8",
+    )
+    require_electrical_report(review)
     records, embedded, local_symbols = [], [], []
     symbol_ids = {}
     for sid, (node, source) in {**resolved, "power:PWR_FLAG": (flag, flag_source)}.items():
@@ -446,9 +660,47 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     (output / (spec.project_id + ".kicad_pro")).write_text(
         json.dumps(project, indent=2) + "\n", encoding="utf-8"
     )
+    from pcbsmith.kicad.project_rules import write_custom_rules
+
+    write_custom_rules(output / (spec.project_id + ".kicad_pro"), footprints)
     items = []
     power_anchors: dict[str, tuple[float, float]] = {}
-    for part in spec.parts:
+    # Default: a wired, block-structured sheet laid out automatically. The labelled
+    # stubs below remain for hand-placed specs and as the recorded fallback when the
+    # automatic layout cannot place a design; either way the native netlist decides.
+    paper, title_block = "A3", ""
+    layout_record: dict[str, Any] = {
+        "schema_id": "pcbsmith-schematic-layout-v1",
+        "style": "labelled-stubs",
+        "reason": "specification positions the schematic by hand",
+    }
+    readable_items: list[str] | None = None
+    if spec.readable_sheet is not None or not spec.hand_placed_schematic:
+        from pcbsmith.readable_schematic import readable_page
+
+        try:
+            layout, readable_items, title_block = readable_page(
+                spec, {sid: node for sid, (node, _source) in resolved.items()}, symbol_ids
+            )
+        except ValueError as error:
+            if spec.readable_sheet is not None:
+                raise
+            layout_record["reason"] = f"automatic layout failed: {error}"
+        else:
+            paper = layout.paper
+            layout_record = {
+                "schema_id": "pcbsmith-schematic-layout-v1",
+                "style": "readable",
+                "blocks": "authored" if spec.readable_sheet is not None else "derived",
+                "paper": paper,
+                "nets_drawn_with_labels_only": list(layout.unrouted_nets),
+                "nets_wired_between_blocks": list(layout.joined_nets),
+                "block_bounds_mm": layout.block_bounds_mm,
+            }
+    (output / "schematic-layout.json").write_text(
+        json.dumps(layout_record, indent=2) + "\n", encoding="utf-8"
+    )
+    for part in spec.parts if readable_items is None else ():
         x, y = part.schematic_at
         pins = symbol_pins(resolved[part.symbol][0])
         ref_at, value_at = (x, y - 10.16), (x, y - 7.62)
@@ -505,7 +757,9 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     if presentation is not None:
         items.extend(presentation.items)
         power_anchors = presentation.power_anchors
-    for index, net in enumerate(spec.driven_power_nets, 1):
+    if readable_items is not None:
+        items = readable_items
+    for index, net in enumerate(spec.driven_power_nets if readable_items is None else (), 1):
         anchor = spec.power_flag_positions.get(net, power_anchors[net])
         if net in spec.power_flag_positions:
             end = (anchor[0], round(anchor[1] + 5.08, 5))
@@ -523,7 +777,7 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
                 in_bom=False,
             )
         )
-    for i, note in enumerate((spec.title, *spec.notes)):
+    for i, note in enumerate((spec.title, *spec.notes) if readable_items is None else ()):
         items.append(
             f"(text {json.dumps(note)} (at 15 {15 + i * 5} 0) "
             "(effects (font (size 1.5 1.5)) (justify left)) "
@@ -533,7 +787,7 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     schematic.write_text(
         '(kicad_sch (version 20250114) (generator "pcbsmith") (uuid "'
         + stable_kicad_uuid(spec.project_id, "root")
-        + '") (paper "A3")\n(lib_symbols\n'
+        + f'") (paper "{paper}")\n{title_block}\n(lib_symbols\n'
         + "\n".join(embedded)
         + ")\n"
         + "\n".join(items)
@@ -553,19 +807,29 @@ def prepare_native_project(spec: NativeProjectSpec, output: Path, symbol_root: P
     return schematic
 
 
-def main() -> None:
+def preparation_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("spec", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--symbol-root", type=Path, required=True)
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def preflight_preparation(argv: Sequence[str]) -> None:
+    """Read-only contract check before a bounded native worker is claimed."""
+    args = preparation_args(argv)
+    NativeProjectSpec.model_validate_json(args.spec.read_bytes()).require_production_id()
+
+
+def main() -> None:
     import sys
 
     from pcbsmith.board_job import require_worker
 
+    args = preparation_args(sys.argv[1:])
     require_worker("pcbsmith.native_project", sys.argv[1:])
 
-    spec = NativeProjectSpec.model_validate_json(args.spec.read_text(encoding="utf-8"))
+    spec = NativeProjectSpec.model_validate_json(args.spec.read_bytes())
     print(prepare_native_project(spec, args.output, args.symbol_root))
 
 

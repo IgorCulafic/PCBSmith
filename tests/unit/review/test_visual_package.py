@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
@@ -178,6 +179,90 @@ def _rasterize(
 ) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     _png(destination, _width, _height)
+
+
+def test_camera_size_option_is_explicit_and_bounded():
+    from pcbsmith.cli import build_parser
+
+    parser = build_parser()
+    args = [
+        "visual-review", "board", "output", "--stage", "placement", "--features", "features",
+        "--model-preflight", "models",
+    ]
+    assert parser.parse_args(args).three_d_long_edge_px == 3840
+    assert not parser.parse_args(args).guard_slow_cameras
+    assert parser.parse_args([*args, "--guard-slow-cameras"]).guard_slow_cameras
+    assert parser.parse_args([*args, "--three-d-long-edge-px", "1920"]).three_d_long_edge_px == 1920
+    with pytest.raises(SystemExit):
+        parser.parse_args([*args, "--three-d-long-edge-px", "480"])
+
+
+@pytest.mark.parametrize("fault", ["none", "timeout", "undersized", "nonzero"])
+def test_bounded_camera_profile_retains_all_obligations(tmp_path: Path, fault: str):
+    board = _board(tmp_path)
+    calls = []
+    runner = FakeRunner()
+
+    def render(command):
+        assert "render" in command
+        calls.append(command)
+        assert command[command.index("--quality") + 1] == "high"
+        assert command[command.index("--width") + 1] == "1984"
+        output = Path(command[command.index("--output") + 1])
+        if len(calls) == 1:
+            if fault == "timeout":
+                output.write_bytes(b"partial render")
+                raise subprocess.TimeoutExpired(
+                    command, 180, output=b"Loading...\rRendering: 27\rRendering: 61 \r\n",
+                    stderr=b"fixture warning\xff",
+                )
+            if fault == "nonzero":
+                _png(output, 1984, 1984)
+                return KiCadProcessResult(command=(), returncode=1, stdout="", stderr="failed")
+            if fault == "undersized":
+                _png(output, 1810, 1810)
+                return KiCadProcessResult(command=(), returncode=0, stdout="", stderr="")
+        return runner(command)
+
+    progress = []
+    kwargs = dict(
+        board_file=board,
+        output_dir=tmp_path / "out",
+        stage="placement",
+        features=ReviewFeatures(),
+        profile=RenderProfile(three_d_long_edge_px=1920),
+        progress=progress.append,
+        model_preflight=_model_report(board),
+        finder=lambda: KiCadInstall(path=Path("kicad-cli"), source="fixture"),
+        runner=runner,
+        camera_runner=render,
+        rasterizer=_rasterize,
+    )
+    result = generate_visual_review_package(**kwargs)
+    directory = tmp_path / "out" / "review"
+    retained = VisualReviewManifest.model_validate_json((directory / "manifest.json").read_bytes())
+    assert retained == result
+    assert retained.render_profile.minimum_full_board_long_edge_px == 3840
+    assert retained.render_profile.three_d_long_edge_px == 1920
+    cameras = [a for a in retained.artifacts if a.artifact_id.startswith("3d:")]
+    assert len(cameras) == 10 and all(a.required for a in cameras)
+    assert len(calls) == (1 if fault == "timeout" else 10)
+    assert sum("process elapsed" in line for line in progress) == len(calls)
+    if fault == "none":
+        assert result.package_status == "generated_pending_inspection"
+    else:
+        assert result.package_status == "generation_failed"
+    if fault == "timeout":
+        assert all(a.state == "missing" and a.sha256 is None for a in cameras)
+        assert any("timed out after 180" in reason for reason in result.findings)
+        assert any("Last KiCad output: Rendering: 61" in reason for reason in result.findings)
+        assert any("last stderr: fixture warning" in line for line in progress)
+        assert all("fixture warning" not in reason for reason in result.findings)
+    if fault in ("timeout", "nonzero"):
+        assert not (directory / "3d/populated/top.png").exists()
+        assert (directory / "3d/populated/top.failed.png").is_file()
+    with pytest.raises(ValueError, match="fresh directory"):
+        generate_visual_review_package(**kwargs)
 
 
 def test_generates_matrix_with_4k_scale_details_3d_and_pending_inspection(

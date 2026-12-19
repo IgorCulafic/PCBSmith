@@ -165,5 +165,15 @@
    "locator": "ESP32-C3-WROOM-02 datasheet Table 3-1 p10-11",
    "tie_class": "GND"
   }
- ]
+ ],
+ "limits": {
+  "icc_typ_a": 0.028,
+  "icc_peak_a": 0.345,
+  "io_over_supply_v": 0.3
+ },
+ "limit_sources": {
+  "icc_typ_a": "ESP32-C3-WROOM-02 datasheet v1.7 p23, Table 6-5 Modem-sleep, CPU running 160 MHz, all peripheral clocks enabled, Typ 28 mA, 3.3 V 25 C, Wi-Fi clock gated; typical only (no max given)",
+  "icc_peak_a": "ESP32-C3-WROOM-02 datasheet v1.7 p23, Table 6-4 Wi-Fi TX peak 345 mA (802.11b 1 Mbps @20.5 dBm, 100% duty cycle, 3.3 V 25 C); 802.11g 54 Mbps 285 mA, HT20 MCS7 280 mA; RX 82-84 mA",
+  "io_over_supply_v": "ESP32-C3-WROOM-02 datasheet v1.7 p22, Table 6-3 DC Characteristics: VIH max VDD+0.3 V (relative; not an absolute-maximum row; Table 6-1 gives no I/O pin rating)"
+ }
 }

@@ -141,5 +141,17 @@
    "note": "2-6V; 100nF decoupling.",
    "locator": "p1 (range), p3"
   }
- ]
+ ],
+ "limits": {
+  "icc_max_a": 8e-05,
+  "iout_pin_max_a": 0.035,
+  "vcc_total_current_max_a": 0.07,
+  "io_over_supply_v": 0.0
+ },
+ "limit_sources": {
+  "icc_max_a": "SCLS041J p5, section 6.5 Electrical Characteristics, ICC VI=VCC or 0, IO=0, VCC=6 V, SN74HC595 max 80 uA (typ 8 uA at 25 C); static only, no dynamic/switching or output-load current given",
+  "iout_pin_max_a": "SCLS041J p4, section 6.1 Absolute Maximum Ratings, IO continuous output current VO=0 to VCC: +/-35 mA",
+  "vcc_total_current_max_a": "SCLS041J p4, section 6.1 Absolute Maximum Ratings, continuous current through VCC or GND: +/-70 mA",
+  "io_over_supply_v": "SCLS041J p4, section 6.3 Recommended Operating Conditions: VI 0 to VCC (no overshoot margin; Abs Max note 2 permits exceeding voltage ratings only within +/-20 mA clamp current)"
+ }
 }

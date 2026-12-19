@@ -174,6 +174,9 @@ class ContinuationRequest(Record):
     retrospective_diagnostic: bool = Field(default=False, exclude_if=lambda v: not v)
     edit_retry_request: str | None = Field(default=None, exclude_if=lambda v: v is None)
     local_completion_board: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    inspected_placement_pointer: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     placement_followup_plan: str | None = Field(default=None, exclude_if=lambda v: v is None)
     automatic_retry_plan: str | None = Field(default=None, exclude_if=lambda v: v is None)
     routing_constraints_plan: str | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -195,6 +198,22 @@ class ContinuationRequest(Record):
         if not self.authorization_reference.strip():
             raise ValueError("explicit user authorization reference is required")
         preparation = {"native-preparation", "predesign-prepare"}
+        if self.inspected_placement_pointer is not None and (
+            self.inspected_placement_pointer not in self.resolved_evidence
+            or not self.blocker_resolution
+            or self.evaluation_seconds is None
+            or self.build_operations != ("routing",)
+            or self.completion_allowances or self.retry_failed_operations
+            or self.retrospective_diagnostic or self.routing_attempt_limit != 3
+            or any(option is not None for option in (
+                self.local_completion_board, self.routing_adapter_repair_sha256,
+                self.pre_native_recovery, self.native_preparation_input_retry,
+                self.placement_followup_plan, self.automatic_retry_plan, self.final_render_plan,
+                self.cam_export_repair_plan, self.routing_constraints_plan, self.edit_retry_request,
+                self.routing_backend_config, self.routing_preflight_failure_token,
+            ))
+        ):
+            raise ValueError("inspected placement requires only the unstarted routing scope")
         if self.cam_export_repair_plan is not None and (
             self.cam_export_repair_plan not in self.resolved_evidence
             or not self.blocker_resolution
@@ -364,7 +383,12 @@ class ContinuationRequest(Record):
         return self
 
 
+_AFTER_PLACEMENT = ("routing", "visual-render", "routed-review", "visual-inspect")
+
+
 def _operation_inventory(request: ContinuationRequest) -> dict[str, int]:
+    if request.inspected_placement_pointer is not None:
+        return dict.fromkeys(_AFTER_PLACEMENT, 1)
     if request.cam_export_repair_plan:
         return dict.fromkeys(("routed-review", "visual-inspect", "laser-artwork"), 1)
     if request.routing_constraints_plan:
@@ -788,11 +812,24 @@ class JobState(Record):
     def active_diagnostic(self) -> DiagnosticCheckpoint | None:
         return self.continuation.diagnostic if self.continuation else self.diagnostic
 
+    def startup_failure(self) -> Attempt | None:
+        """One authorized Java startup failure. Still counted in time and lifetime calls."""
+        records = [e for e in self.events if e.get("event") == "routing_startup_failure"]
+        if not records:
+            return None
+        if len(records) != 1 or not records[0].get("authorization"):
+            raise ValueError("invalid startup recovery record")
+        first = next((a for a in self.attempts if a.operation == "routing"), None)
+        if not first or first.token != records[0]["token"] or first.status != "failed":
+            raise ValueError("startup recovery must retain the failed first launch")
+        return first
+
     @model_validator(mode="after")
     def consistent(self) -> Self:
         if self.continuation_history and self.continuation is None:
             raise ValueError("continuation history requires an active/latest record")
         scopes = [*self.continuation_history, *([self.continuation] if self.continuation else [])]
+        startup = self.startup_failure()
         for index, c in enumerate(scopes):
             end = (
                 scopes[index + 1].prior_attempt_count
@@ -806,7 +843,7 @@ class JobState(Record):
             if index and c.started_at < scopes[index - 1].started_at:
                 raise ValueError("continuation history runs backwards")
             added = self.attempts[c.prior_attempt_count : end]
-            build_attempts = [a for a in added if a.phase == "build"]
+            build_attempts = [a for a in added if a.phase == "build" and a is not startup]
             builds = [a.operation for a in build_attempts]
             repeated_invalid = False
             for operation in set(builds):
@@ -869,7 +906,7 @@ class JobState(Record):
             raise ValueError("attempt belongs to a future correction")
         seen: dict[tuple[str, int], Attempt] = {}
         for index, attempt in enumerate(self.attempts):
-            if attempt.phase != "build":
+            if attempt.phase != "build" or attempt is startup:
                 continue
             key = (attempt.operation, attempt.cycle)
             previous = seen.get(key)
@@ -929,6 +966,8 @@ class JobState(Record):
         completions = [c for c in scopes if c.request.completion_allowances]
         if len(completions) > 1:
             raise ValueError("completion inventory cannot renew itself")
+        if sum(c.request.inspected_placement_pointer is not None for c in scopes) > 1:
+            raise ValueError("inspected placement scope cannot renew itself")
         inventories = [c for c in scopes if _operation_inventory(c.request)]
         if sum(c.request.automatic_retry_plan is not None for c in scopes) > 1:
             raise ValueError("automatic pose recovery cannot renew itself")
@@ -939,6 +978,15 @@ class JobState(Record):
                 else len(self.attempts)
             )
             scoped = self.attempts[c.prior_attempt_count : end]
+            if startup is not None and startup in scoped:
+                if not c.request.inspected_placement_pointer or scoped[0] is not startup:
+                    raise ValueError("startup failure outside inspected placement scope")
+                scoped = scoped[1:]
+            if c.request.inspected_placement_pointer is not None and (
+                tuple(a.operation for a in scoped) != _AFTER_PLACEMENT[:len(scoped)]
+                or any(a.status != "passed" for a in scoped[:-1])
+            ):
+                raise ValueError("invalid inspected placement operation sequence")
             for op in {a.operation for a in scoped}:
                 count = sum(a.operation == op for a in scoped)
                 extra = int(
@@ -949,6 +997,8 @@ class JobState(Record):
                     op == "predesign-approve"
                     and any(e.get("event") == "completion_input_restored" for e in self.events)
                 )
+                if op == "visual-inspect":
+                    extra += _authorized_collision(scoped, self.events)
                 if count > _operation_inventory(c.request).get(op, 0) + (
                     extra if c.request.completion_allowances else 0
                 ) + int(
@@ -1162,6 +1212,9 @@ class BoardJob:
             state = JobState.model_validate(envelope["state"])
             if state.root != str(self.root):
                 raise JobStopped("job copied to another root")
+            from_placement = request.inspected_placement_pointer is not None
+            if from_placement:
+                _require_inspected_placement(self.root, state, request)
             if request.completion_allowances:
                 old_scopes = [*state.continuation_history]
                 if state.continuation:
@@ -1180,12 +1233,15 @@ class BoardJob:
                         "one continuation only without an explicit resolved-blocker decision"
                     )
                 previous_scope = state.continuation
-                if previous_scope.diagnostic is None or (
-                    previous_scope.diagnostic.status != "complete"
-                    and not (
-                        request.retrospective_diagnostic
-                        and previous_scope.diagnostic.deadline is not None
-                        and self._now() >= previous_scope.diagnostic.deadline
+                checkpoint = previous_scope.diagnostic
+                if not from_placement and not (
+                    checkpoint and (
+                        checkpoint.status == "complete"
+                        or (
+                            request.retrospective_diagnostic
+                            and checkpoint.deadline is not None
+                            and self._now() >= checkpoint.deadline
+                        )
                     )
                 ):
                     raise JobStopped("resolved-blocker recovery requires a completed diagnostic")
@@ -1263,7 +1319,14 @@ class BoardJob:
             if hashlib.sha256(assessment).hexdigest() != request.assessment_sha256:
                 raise JobStopped("continuation assessment changed")
             recommendation = DiagnosticRecommendation.model_validate_json(assessment)
-            if request.blocker_resolution is not None:
+            if from_placement:
+                if recommendation.action != "stop" or recommendation.cause != "constraints":
+                    raise JobStopped("inspected placement requires a constraint stop assessment")
+                pointer = request.inspected_placement_pointer
+                assert pointer is not None
+                if recommendation.evidence.get(pointer) != request.resolved_evidence[pointer]:
+                    raise JobStopped("assessment must bind the inspected placement pointer")
+            elif request.blocker_resolution is not None:
                 diagnostic = state.active_diagnostic
                 if diagnostic is None or (
                     not request.retrospective_diagnostic
@@ -1363,6 +1426,7 @@ class BoardJob:
                     raise JobStopped("local completion requires a retained native board")
             if (
                 recommendation.action not in allowed_actions
+                and not from_placement
                 and not stopped_before_placement
                 and not backend_transition
                 and not local_completion
@@ -1797,7 +1861,9 @@ class BoardJob:
             )
             c.diagnostic = None
 
-    def resolve_review_generation_collision(self, *, token: str, successor_id: str) -> None:
+    def resolve_review_generation_collision(
+        self, *, token: str, successor_id: str, authorization: str = ""
+    ) -> None:
         """Reclassify one proven review-output name collision; grant no runtime or cycles.
 
         A verification publication input error is not a failed CAD correction.
@@ -1808,9 +1874,18 @@ class BoardJob:
 
         with self._access() as state:
             diagnostic = state.active_diagnostic
+            completion = state.continuation and state.continuation.request.completion_allowances
+            if completion and (
+                not authorization.strip()
+                or not diagnostic
+                or diagnostic.status != "complete"
+                or not diagnostic.recommendation
+                or diagnostic.recommendation.action != "platform_work"
+            ):
+                raise JobStopped("completion collision requires diagnosis and authorization")
             if (
                 diagnostic is None
-                or diagnostic.status != "pending"
+                or (not completion and diagnostic.status != "pending")
                 or state.status != "active"
                 or not state.attempts
             ):
@@ -1844,11 +1919,28 @@ class BoardJob:
             )
             if stderr.read_text(encoding="utf-8").strip() != expected:
                 raise JobStopped("review collision requires the exact precommit path error")
+            if completion:
+                assert diagnostic.recommendation and state.continuation
+                evidence = diagnostic.recommendation.evidence
+                decisions = Path(args[args.index("--decisions") + 1]).resolve()
+                if (
+                    attempt not in state.attempts[state.continuation.prior_attempt_count :]
+                    or "--output" in args and Path(args[args.index("--output") + 1]).exists()
+                ):
+                    raise JobStopped("inspection collision inputs or output changed")
+                for source in (decisions, stderr, transaction_root / "CURRENT.json"):
+                    name = source.relative_to(self.root).as_posix()
+                    if evidence.get(name) != hashlib.sha256(source.read_bytes()).hexdigest():
+                        raise JobStopped("collision diagnosis does not bind current inputs")
             # Resolving current replays all retained artifact hashes. Preserve the
             # failed attempt and checkpoint in the event, with original clocks.
             state.events.append(
                 {
                     "event": "review_collision_reclassified",
+                    "authorization": authorization.strip() if completion else "",
+                    # The original attempt includes the pre-repair implementation.
+                    # Bind the diagnosed bytes above and pin this implementation for claim.
+                    "replay_identity": input_identity(args[0], args[1:]) if completion else None,
                     "at": self._now(),
                     "attempt_token": token,
                     "checkpoint": diagnostic.model_dump(),
@@ -2064,6 +2156,33 @@ class BoardJob:
             )
             c.diagnostic = None
 
+    def authorize_routing_startup(self, *, token: str, authorization: str) -> None:
+        """One supervised relaunch for a proven failure before Freerouting input."""
+        with self._access() as state:
+            self._check(state)
+            c = state.continuation
+            d = state.active_diagnostic
+            if (
+                not authorization.strip() or state.startup_failure() is not None
+                or not c or not c.request.inspected_placement_pointer
+                or len(state.attempts) != c.prior_attempt_count + 1
+                or not d or d.status != "complete" or not d.recommendation
+                or d.recommendation.action != "platform_work"
+                or d.recommendation.cause != "platform"
+            ):
+                raise JobStopped("requires one diagnosed and authorized startup failure")
+            failed = state.attempts[-1]
+            if failed.token != token or failed.operation != "routing" or failed.status != "failed":
+                raise JobStopped("startup failure must target the latest failed route invocation")
+            _verify_startup_failure(self.root, failed, d.recommendation.evidence)
+            state.events.append({
+                "event": "routing_startup_failure", "at": self._now(), "token": token,
+                "authorization": authorization.strip(), "checkpoint": d.model_dump(),
+                "additional_seconds": 0, "additional_correction_cycles": 0,
+                "additional_launches": 1,
+            })
+            c.diagnostic = None
+
     def claim(
         self, *, operation: str, phase: str, input_sha256: str, command: Sequence[str]
     ) -> Attempt:
@@ -2071,12 +2190,23 @@ class BoardJob:
             self._check(state, phase=phase)
             if any(a.status == "running" for a in state.attempts):
                 raise JobStopped("another attempt owns the job; no concurrent work")
+            startup = state.startup_failure()
+            if startup is not None and state.attempts[-1] is startup:
+                record = next(
+                    e for e in state.events if e.get("event") == "routing_startup_failure"
+                )
+                checkpoint = DiagnosticCheckpoint.model_validate(record["checkpoint"])
+                assert checkpoint.recommendation is not None
+                _verify_startup_failure(
+                    self.root, startup, checkpoint.recommendation.evidence, command
+                )
             if phase == "build" and state.continuation:
                 c = state.continuation
                 if operation not in c.request.build_operations:
                     raise JobStopped("operation outside explicitly authorized continuation scope")
                 scope_attempts = [
-                    a for a in state.attempts[c.prior_attempt_count :] if a.operation == operation
+                    a for a in state.attempts[c.prior_attempt_count :]
+                    if a.operation == operation and a is not startup
                 ]
                 scoped_retry = (
                     bool(scope_attempts)
@@ -2130,6 +2260,13 @@ class BoardJob:
                 if scope_attempts and not scoped_retry:
                     self._request_diagnostic(state, "continuation operation allowance exhausted")
                     raise JobStopped("continuation operation allowance is one attempt")
+            if operation != "visual-inspect" and state.attempts and any(
+                e.get("event") == "review_collision_reclassified"
+                and e.get("authorization")
+                and e.get("attempt_token") == state.attempts[-1].token
+                for e in state.events
+            ):
+                raise JobStopped("authorized inspection successor must run first")
             if operation == "visual-inspect":
                 recovery = next(
                     (
@@ -2145,6 +2282,19 @@ class BoardJob:
                     old_args[index] = str(recovery["successor_id"])
                     if list(command) != old_args:
                         raise JobStopped("review collision retry may change only successor ID")
+                    if recovery.get("authorization"):
+                        from pcbsmith.production_workflow import resolve_current_generation
+
+                        prior = state.attempts[-1]
+                        args = prior.command
+                        current = resolve_current_generation(Path(args[2]))
+                        if (
+                            current.transaction_fingerprint != recovery["transaction_fingerprint"]
+                            or input_identity(args[0], args[1:]) != recovery["replay_identity"]
+                            or ("--output" in args
+                                and Path(args[args.index("--output") + 1]).exists())
+                        ):
+                            raise JobStopped("inspection collision inputs or output changed")
             preflight = next(
                 (e for e in state.events if e.get("event") == "inspection_argument_preflight"), None
             )
@@ -2164,13 +2314,28 @@ class BoardJob:
             previous = [
                 a
                 for a in state.attempts
+                if a is not startup
                 if a.operation == operation
                 or (operation == "native-repair" and "--native-repair" in a.command)
             ]
             completion_limit = None
             if state.continuation and _operation_inventory(state.continuation.request):
                 c = state.continuation
+                if c.request.inspected_placement_pointer is not None:
+                    done = [a for a in state.attempts[c.prior_attempt_count :] if a is not startup]
+                    if (
+                        not all(a.status == "passed" for a in done)
+                        or _AFTER_PLACEMENT[len(done):len(done) + 1] != (operation,)
+                        or operation == "visual-render" and not _visual_stage(command, "final")
+                    ):
+                        raise JobStopped("only the next unstarted final operation is allowed")
+                    if operation == "routing":
+                        _require_inspected_placement(self.root, state, c.request, command)
                 allowance = _operation_inventory(c.request).get(operation, 0)
+                if operation == "visual-inspect" and c.request.completion_allowances:
+                    allowance += _authorized_collision(
+                        state.attempts[c.prior_attempt_count :], state.events
+                    )
                 allowance += int(
                     operation == "visual-inspect"
                     and c.request.automatic_retry_plan is not None
@@ -2189,7 +2354,8 @@ class BoardJob:
                     and any(e.get("event") == "completion_input_restored" for e in state.events)
                 )
                 used = sum(
-                    a.operation == operation for a in state.attempts[c.prior_attempt_count :]
+                    a.operation == operation and a is not startup
+                    for a in state.attempts[c.prior_attempt_count :]
                 )
                 if used >= allowance:
                     self._request_diagnostic(state, "completion operation allowance exhausted")
@@ -2605,6 +2771,152 @@ class BoardJob:
             self._check(state)
             state.events.append({"event": "resumed", "at": self._now(), "reason": reason})
             state.stop_kind, state.reason = "", ""
+
+
+def _verify_startup_failure(
+    root: Path, failed: Attempt, evidence: Mapping[str, str],
+    command: Sequence[str] | None = None,
+) -> None:
+    from pcbsmith.operations.file_transaction import project_path
+    from pcbsmith.routing_policy import resolve_freerouting_config
+
+    original = failed.command
+    flags = ("--board", "--layout", "--netlist", "--profile", "--gate-inputs",
+             "--routing-options", "--output")
+    if original[:1] != ("pcbsmith.production_routing",) or original[1::2] != flags:
+        raise JobStopped("startup recovery requires the original pinned automatic command")
+    output = Path(original[-1]).resolve()
+    if not output.is_relative_to(root):
+        raise JobStopped("startup output is outside the board job")
+    if command is not None:
+        if tuple(command[:-1]) != original[:-1]:
+            raise JobStopped("startup recovery cannot change routing inputs")
+        new = Path(command[-1]).resolve()
+        if new.exists() or new.parent != output.parent:
+            raise JobStopped("startup recovery requires a fresh sibling destination")
+    for name, digest in evidence.items():
+        if hashlib.sha256(project_path(root, name).read_bytes()).hexdigest() != digest:
+            raise JobStopped("startup evidence changed")
+    result = output / "result.json"
+    work = output / "routing-candidates/candidate-01"
+    engine = work / "freerouting/engine"
+    stdout, stderr = engine / "stdout.log", engine / "stderr.log"
+    for path in (result, stdout, stderr, work / "freerouting/interchange/input.dsn",
+                 *(Path(p) for p in original[2:-1:2])):
+        if path.resolve().relative_to(root).as_posix() not in evidence:
+            raise JobStopped("incomplete startup failure bindings")
+    config = resolve_freerouting_config(Path(original[2]), None)
+    if config.read_bytes() != (work / "inputs/evidence/freerouting-config.json").read_bytes():
+        raise JobStopped("automatic router configuration changed")
+    report = json.loads(result.read_bytes())
+    candidate = report["candidate"]
+    log = stderr.read_text(encoding="utf-8")
+    lines = stdout.read_text(encoding="utf-8").splitlines()
+    if (
+        report["status"] != "rejected" or report["validation"] is not None
+        or report["generation_transaction"] is not None
+        or candidate["partial_status"] != "failed_no_delta"
+        or any(candidate[k] for k in ("segment_deltas", "via_deltas", "zone_deltas"))
+        or candidate["termination"]["reason"] != "external_process_failed"
+        or candidate["termination"]["exit_code"] != 1
+        or any(
+            hashlib.sha256(path.read_bytes()).hexdigest()
+            != candidate["termination"][path.stem + "_sha256"]
+            for path in (stdout, stderr)
+        )
+        or any(output.rglob("*.ses"))
+        or len(lines) < 2 or "Freerouting v" not in lines[0]
+        or "Unable to establish loopback connection" not in lines[1]
+        or "app.freerouting.util.VersionChecker.<init>" not in log
+        or "java.net.SocketException: Permission denied: connect" not in log
+    ):
+        raise JobStopped("not a pre-search Java loopback failure")
+
+
+def _require_inspected_placement(
+    root: Path, state: JobState, request: ContinuationRequest,
+    command: Sequence[str] | None = None,
+) -> None:
+    """Carry forward only unused operations after an explicitly stopped placement."""
+    from pcbsmith.operations.file_transaction import project_path
+    from pcbsmith.production_workflow import resolve_current_generation
+    from pcbsmith.review.visual_package import VisualReviewManifest
+
+    c = state.continuation
+    if command is not None:
+        c = state.continuation_history[-1] if state.continuation_history else None
+    elif state.status != "stopped" or state.stop_kind != "cancelled":
+        raise JobStopped("inspected placement requires an explicit stop")
+    attempts = state.attempts
+    if command is not None and state.startup_failure() is not None:
+        attempts = attempts[:-1]
+    if (
+        state.routing_policy != NEW_JOB_ROUTING_POLICY
+        or not c or not c.request.completion_allowances or c.diagnostic is not None
+        or not attempts or any(a.operation == "routing" for a in attempts)
+    ):
+        raise JobStopped("requires a completed placement and no previous routing")
+    scoped = attempts[c.prior_attempt_count :]
+    remaining = _operation_inventory(c.request)
+    for attempt in scoped:
+        remaining[attempt.operation] = remaining.get(attempt.operation, 0) - 1
+    remaining["visual-inspect"] = remaining.get("visual-inspect", 0) + _authorized_collision(
+        scoped, state.events
+    )
+    last = attempts[-1]
+    if (
+        not scoped or last.status != "passed" or last.operation != "visual-inspect"
+        or last.command[:2] != ("pcbsmith.cli", "production-visual-inspect")
+        or any(remaining.get(op, 0) != 1 for op in _AFTER_PLACEMENT)
+    ):
+        raise JobStopped("inspection or unused final operations missing")
+    name = request.inspected_placement_pointer
+    assert name is not None
+    pointer = project_path(root, name)
+    if (
+        pointer != Path(last.command[2]).resolve() / "CURRENT.json"
+        or hashlib.sha256(pointer.read_bytes()).hexdigest() != request.resolved_evidence[name]
+    ):
+        raise JobStopped("inspected placement pointer changed")
+    current = resolve_current_generation(pointer.parent)
+    generation = pointer.parent / "generations" / current.generation_id
+    review = VisualReviewManifest.model_validate_json(
+        (generation / "review/manifest.json").read_bytes()
+    )
+    if (
+        current.generation_id != last.command[last.command.index("--generation-id") + 1]
+        or current.generation_sha256 != last.command[last.command.index("--generation-sha256") + 1]
+        or review.board_sha256 != current.generation_sha256
+        or review.stage != "placement" or review.package_status != "accepted"
+    ):
+        raise JobStopped("requires the exact accepted inspection successor")
+    if command is not None and (
+        tuple(command[:1]) != ("pcbsmith.production_routing",)
+        or any(
+            arg.partition("=")[0] in {"--legacy-native-reason", "--revalidate-result"}
+            for arg in command
+        )
+        or command.count("--board") != 1
+        or hashlib.sha256(Path(command[command.index("--board") + 1]).read_bytes()).hexdigest()
+        != review.board_sha256
+    ):
+        raise JobStopped("automatic routing must bind the inspected board")
+
+
+def _authorized_collision(
+    attempts: Sequence[Attempt], events: Sequence[Mapping[str, object]]
+) -> int:
+    """Count only the one failed precommit within this exact completion inventory."""
+    return int(any(
+        event.get("event") == "review_collision_reclassified"
+        and event.get("authorization")
+        and any(
+            a.token == event.get("attempt_token")
+            and a.operation == "visual-inspect" and a.status == "failed"
+            for a in attempts
+        )
+        for event in events
+    ))
 
 
 def _validate_pre_native_recovery(
@@ -3160,11 +3472,52 @@ def _preparation_checkpoint(job: BoardJob, phase: str) -> Callable[[], None]:
     return check
 
 
+def _check_java_loopback() -> None:
+    """Windows Java NIO opens a local TCP pair even for a headless local job."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+            server.bind(("127.0.0.1", 0))
+            server.listen(1)
+            with socket.create_connection(server.getsockname(), timeout=2):
+                pass
+    except OSError as exc:
+        raise JobStopped(
+            "Freerouting needs Windows loopback access for Java startup. "
+            "No routing attempt was consumed."
+        ) from exc
+
+
 def run_operation(
     job: BoardJob, module: str, args: Sequence[str], *, profile: str = "standard"
 ) -> int:
     operation, phase = operation_for(module, args)
     job.preflight(phase)
+    if (
+        os.name == "nt" and module == "pcbsmith.production_routing"
+        and not any(
+            arg.partition("=")[0] in {"--legacy-native-reason", "--revalidate-result"}
+            for arg in args
+        )
+    ):
+        _check_java_loopback()
+    if operation == "visual-inspect":
+        from pcbsmith.cli import build_parser
+        from pcbsmith.operations.file_transaction import project_path
+
+        inspection = build_parser().parse_args(list(args))
+        generations = Path(inspection.transaction_root).resolve() / "generations"
+        successor = project_path(generations, inspection.generation_id)
+        if successor.exists():
+            raise JobStopped(
+                "visual inspection requires a fresh successor --generation-id. "
+                "Existing generations are immutable. No inspection attempt was consumed."
+            )
+    if module == "pcbsmith.native_project":
+        from pcbsmith.native_project import preflight_preparation
+
+        preflight_preparation(args)
     identity = input_identity(module, args, check=_preparation_checkpoint(job, phase))
     attempt = job.claim(
         operation=operation,

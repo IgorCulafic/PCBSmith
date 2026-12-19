@@ -49,6 +49,7 @@ pcbsmith-gui = "pcbsmith.ui.app:main"
 packages = ["src/pcbsmith"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"ai_assets/components" = "pcbsmith/assets/components"
 "ai_assets/kicad_footprints" = "pcbsmith/assets/kicad_footprints"
 "ai_assets/kicad_symbols" = "pcbsmith/assets/kicad_symbols"
 "THIRD_PARTY_NOTICES.md" = "pcbsmith/assets/THIRD_PARTY_NOTICES.md"
@@ -59,6 +60,7 @@ packages = ["src/pcbsmith"]
 include = [
   "/src/pcbsmith", "/pyproject.toml", "/README.md", "/LICENSE", "/uv.lock", "/.gitignore",
   "/THIRD_PARTY_NOTICES.md", "/ai_assets/kicad_footprints", "/ai_assets/kicad_symbols",
+  "/ai_assets/components",
 ]
 exclude = ["**/__pycache__", "**/*.pyc", "**/*.pyo"]
 

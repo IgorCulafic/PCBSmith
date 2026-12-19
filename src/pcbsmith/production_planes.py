@@ -20,6 +20,7 @@ from pcbsmith.routing_ir import (
     RouteRequest,
     validate_route_candidate_result,
 )
+from pcbsmith.rule_profiles import PcbRuleProfile
 from pcbsmith.semantic_ir import SemanticIrModel
 from pcbsmith.whole_board_qualification import QualificationGate
 
@@ -80,6 +81,44 @@ def verify_post_route_planes(
         reference.model_dump_json(indent=2), encoding="utf-8"
     )
     return evidence, gate, reference
+
+
+def require_buildable_layer_stack(
+    profile: PcbRuleProfile,
+    layout: BoardLayout,
+    plan: PostRoutePlanePlan | None,
+) -> None:
+    """Refuse to route onto a declared build-up that breaks a section 13 blocker.
+
+    An undeclared stack is not refused here: it stays a reported gap (rule
+    13.1) so that inputs frozen before stacks were declarable remain usable.
+    """
+    from pcbsmith.kicad.design_checks import layer_stack_findings
+
+    stack = profile.geometry.layer_stack
+    if stack is None:
+        return
+    blockers = [
+        f"{item.rule} {item.where}: {item.evidence}"
+        for item in layer_stack_findings(layout, profile)
+        if item.severity == "blocker"
+    ]
+    if blockers:
+        raise ValueError(
+            "routing entry blocked by the declared layer stack: " + "; ".join(blockers)
+        )
+    if plan is None:
+        return
+    for layer in ("In1.Cu", "In2.Cu"):
+        declared = stack.copper_layer(layer)
+        if (
+            declared is None
+            or declared.role == "signal"
+            or plan.net_name not in declared.plane_nets
+        ):
+            raise ValueError(
+                f"post-route plane {plan.net_name} on {layer} contradicts the declared layer stack"
+            )
 
 
 class PostRoutePlanePlan(SemanticIrModel):

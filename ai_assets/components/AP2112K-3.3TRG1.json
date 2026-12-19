@@ -1,0 +1,98 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "AP2112K-3.3TRG1",
+  "manufacturer": "Diodes Incorporated",
+  "description": "600 mA CMOS LDO, fixed 3.3 V, with enable, SOT-25 (KiCad SOT-23-5). DS39724 Rev. 2-2, June 2017.",
+  "symbol": "Regulator_Linear:AP2112K-3.3",
+  "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/ap2112.pdf",
+    "sha256": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f",
+    "source_url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VIN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input; recommended 2.5-6.0 V, absolute maximum 6.5 V.",
+      "locator": "DS39724 p2 Pin Descriptions (SOT25); p3 Recommended Operating Conditions"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "DS39724 p2 Pin Descriptions (SOT25)"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "required",
+      "note": "High (1.5-6.0 V) = on, low (0-0.4 V) = shutdown; internal 3 MOhm pull-down, so an open EN turns the regulator off. Tie to VIN for always-on.",
+      "locator": "DS39724 p2 Pin Descriptions; p8 VIH/VIL/RPD"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "No connection.",
+      "locator": "DS39724 p2 Pin Descriptions (SOT25 pin 4)"
+    },
+    {
+      "number": "5",
+      "name": "VOUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "3.3 V output, 600 mA minimum guaranteed.",
+      "locator": "DS39724 p2 Pin Descriptions; p8 IOUT(MAX)"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "input_capacitor",
+      "note": "1 uF ceramic, X7R or X5R, VIN to GND.",
+      "locator": "DS39724 p2 Typical Applications Circuit, Note 4",
+      "matches": [
+        "ldo_input_capacitor",
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "1 uF ceramic, X7R or X5R, VOUT to GND.",
+      "locator": "DS39724 p2 Typical Applications Circuit, Note 4",
+      "matches": [
+        "ldo_output_capacitor",
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 2.5,
+    "vin_max_v": 6.0,
+    "vout_v": 3.3,
+    "dropout_v": 0.4,
+    "iout_max_a": 0.6,
+    "theta_ja_c_per_w": 184.0,
+    "tj_max_c": 150.0,
+    "cin_min_f": 1e-06,
+    "cout_min_f": 1e-06
+  },
+  "limit_sources": {
+    "vin_min_v": "DS39724 p3 Recommended Operating Conditions (VIN 2.5 min)",
+    "vin_max_v": "DS39724 p3 Recommended Operating Conditions (VIN 6.0 max; abs max 6.5)",
+    "vout_v": "DS39724 p8 AP2112-3.3 Electrical Characteristics, VOUT",
+    "dropout_v": "DS39724 p8 VDROP max 400 mV at IOUT 600 mA",
+    "iout_max_a": "DS39724 p8 IOUT(MAX) 600 mA min",
+    "theta_ja_c_per_w": "DS39724 p3 Absolute Maximum Ratings, theta-JA SOT25 184 C/W (no heatsink)",
+    "tj_max_c": "DS39724 p3 Absolute Maximum Ratings, operating junction temperature +150 C",
+    "cin_min_f": "DS39724 p2 Typical Applications Circuit and Note 4 (1 uF X7R/X5R)",
+    "cout_min_f": "DS39724 p2 Typical Applications Circuit and Note 4 (1 uF X7R/X5R)"
+  }
+}
