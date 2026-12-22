@@ -36,6 +36,7 @@ from pcbsmith.kicad.virtual_drc import (
     _PhysicalSourceRole,
     _point_seg_distance,
     _Stadium,
+    placed_footprint_keepouts,
 )
 from pcbsmith.routing_ir import (
     NetRoutingTelemetry,
@@ -52,6 +53,9 @@ from pcbsmith.rule_profiles import (
 
 GRID_MM = 0.2
 LAYERS = ("F.Cu", "B.Cu")
+# Routed copper stays this far outside a footprint keepout, so a route never
+# rests exactly on the edge KiCad tests.
+KEEPOUT_MARGIN_MM = 0.02
 # A via hop costs this many mm of track - matches the scorecard's
 # VIA_TRACK_EQUIV_MM so the router optimizes what the judge measures.
 VIA_COST_MM = 5.0
@@ -213,6 +217,21 @@ class GridRouter:
                 for layer in LAYERS:
                     self._block(item, self.blocked[layer], keepout_pad)
                 self._block(item, self.via_blocked, gap_mm + self.via_radius)
+        # Footprint rule areas (antenna and no-copper keepouts) reject any
+        # track on a covered layer and any via, whatever the net; KiCad
+        # reports them as items_not_allowed (rulebook 14.16).
+        for _reference, flipped, keepout, polygon in placed_footprint_keepouts(layout):
+            outline = tuple(polygon)
+            if "tracks" in keepout.forbids:
+                for layer in LAYERS:
+                    if keepout.covers_layer(layer, flipped):
+                        self._block_polygon(
+                            outline, self.blocked[layer], self.width / 2 + KEEPOUT_MARGIN_MM
+                        )
+            if "vias" in keepout.forbids:
+                self._block_polygon(
+                    outline, self.via_blocked, self.via_radius + KEEPOUT_MARGIN_MM
+                )
         # A via also may not land inside the routed net's PAD copper
         # (KiCad allows it, but a via in a pad surprises assembly);
         # tracks over own copper are fine.
@@ -247,6 +266,28 @@ class GridRouter:
             for iy in range(max(y_lo, 0), min(y_hi, self.rows)):
                 point = (ix * self.grid, iy * self.grid)
                 if _point_seg_distance(point, item.a, item.b) < reach:
+                    into.add((ix, iy))
+
+    def _block_polygon(
+        self,
+        polygon: tuple[tuple[float, float], ...],
+        into: set[tuple[int, int]],
+        reach: float,
+    ) -> None:
+        """Block every cell inside the polygon or within ``reach`` of its edge."""
+        xs = [x for x, _y in polygon]
+        ys = [y for _x, y in polygon]
+        x_lo = int((min(xs) - reach) / self.grid) - 1
+        x_hi = int((max(xs) + reach) / self.grid) + 2
+        y_lo = int((min(ys) - reach) / self.grid) - 1
+        y_hi = int((max(ys) + reach) / self.grid) + 2
+        edges = [(polygon[i], polygon[(i + 1) % len(polygon)]) for i in range(len(polygon))]
+        for ix in range(max(x_lo, 0), min(x_hi, self.cols)):
+            for iy in range(max(y_lo, 0), min(y_hi, self.rows)):
+                point = (ix * self.grid, iy * self.grid)
+                if _point_in_polygon(point, polygon) or any(
+                    _point_seg_distance(point, start, end) < reach for start, end in edges
+                ):
                     into.add((ix, iy))
 
     def _edge_cells(self, layout: BoardLayout, margin: float | None = None) -> set[tuple[int, int]]:
@@ -638,15 +679,24 @@ class GridRouter:
         targets: set[tuple[str, int, int]],
     ) -> list[tuple[str, int, int]]:
         target_cells = {(ix, iy) for _l, ix, iy in targets}
+        # A cell comes up from many directions and on both layers; its distance to
+        # the nearest target never changes during one search.
+        distances: dict[tuple[int, int], float] = {}
+        slant = math.sqrt(2) - 1.0
 
         def heuristic(node: tuple[str, int, int]) -> float:
             # Octile distance: admissible with diagonal moves.
             _layer, ix, iy = node
+            known = distances.get((ix, iy))
+            if known is not None:
+                return known
             best = math.inf
             for tx, ty in target_cells:
                 dx, dy = abs(ix - tx), abs(iy - ty)
-                lo, hi = (dx, dy) if dx < dy else (dy, dx)
-                best = min(best, hi + (math.sqrt(2) - 1.0) * lo)
+                far = dy + slant * dx if dx < dy else dx + slant * dy
+                if far < best:
+                    best = far
+            distances[(ix, iy)] = self.grid * best
             return self.grid * best
 
         # Search states carry the incoming direction: a small turn

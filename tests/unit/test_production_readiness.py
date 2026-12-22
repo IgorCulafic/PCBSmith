@@ -323,7 +323,9 @@ def test_publication_retains_replayable_native_and_visual_readiness(tmp_path, ro
     assert (generation / READINESS_PATH).is_file()
 
 
-@pytest.mark.parametrize("changed", ["board", "project", "schematic", "crop", "source", "receipt"])
+@pytest.mark.parametrize(
+    "changed", ["board", "project", "schematic", "crop", "source", "receipt", "engineering"]
+)
 def test_retained_readiness_rejects_each_changed_input(tmp_path, changed):
     result, board, generation = publish_fixture(tmp_path)
     paths = {
@@ -332,6 +334,7 @@ def test_retained_readiness_rejects_each_changed_input(tmp_path, changed):
         "schematic": "design/board.kicad_sch",
         "crop": "review/front.png",
         "source": "review/readiness-inputs/synthetic-engineering.txt",
+        "engineering": "review/engineering-checks.json",
         "receipt": READINESS_PATH,
     }
     target = generation / paths[changed]

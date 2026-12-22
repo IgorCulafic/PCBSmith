@@ -18,6 +18,7 @@ from pcbsmith.kicad.export_divider_highpass_led import (
 )
 from pcbsmith.kicad.export_mpu6050 import _no_connect
 from pcbsmith.kicad.identity import stable_kicad_uuid
+from pcbsmith.kicad.project_rules import write_custom_rules
 from pcbsmith.kicad.symbols import (
     instance_pin_position,
     load_symbol,
@@ -234,6 +235,9 @@ def export_protocol_analyzer_8ch_to_kicad(
     symbol_table = output_dir / "sym-lib-table"
     project_file.write_text(
         _render_project(min_through_hole_mm=0.3, profile=profile), encoding="utf-8"
+    )
+    write_custom_rules(
+        project_file, (component.footprint for component in circuit.components)
     )
     symbol_table.write_text(_render_symbol_table(), encoding="utf-8")
     symbol_library.write_text(

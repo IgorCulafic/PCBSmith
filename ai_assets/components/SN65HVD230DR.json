@@ -1,0 +1,145 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "SN65HVD230DR",
+  "manufacturer": "Texas Instruments",
+  "description": "3.3 V CAN transceiver, up to 1 Mbps, with standby mode, SOIC-8. RS selects the mode: to GND high speed, 10-100 kOhm to GND slope control, above 0.75 x VCC standby with the driver off. SN65HVD231 has the same pins but its standby also stops the receiver; SN65HVD232 has NC on pins 5 and 8. SLOS346O, March 2001, revised April 2018.",
+  "symbol": "Interface_CAN_LIN:SN65HVD230",
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/sn65hvd230.pdf",
+    "sha256": "e98fc0c59168c035d7958111924dae7e21e46ab45bdfd6400aef048299d6d716",
+    "source_url": "https://www.ti.com/lit/gpn/sn65hvd230"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "D",
+      "function": "input",
+      "requirement": "required",
+      "note": "Transmit data from the controller (TXD); LOW is dominant. Open reads as recessive, but the internal pull-up is weak.",
+      "locator": "SLOS346O p5 Pin Functions; p23 Table 3; p33 layout, Pin 1"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SLOS346O p5 Pin Functions"
+    },
+    {
+      "number": "3",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "3.3 V supply, 3.0-3.6 V; absolute maximum 6 V.",
+      "locator": "SLOS346O p5 Pin Functions; p6 8.3"
+    },
+    {
+      "number": "4",
+      "name": "R",
+      "function": "output",
+      "requirement": "required",
+      "note": "Receive data to the controller (RXD).",
+      "locator": "SLOS346O p5 Pin Functions"
+    },
+    {
+      "number": "5",
+      "name": "Vref",
+      "function": "reference",
+      "requirement": "optional",
+      "note": "VCC / 2 output for the middle of a split termination; may be left floating.",
+      "locator": "SLOS346O p5 Pin Functions; p20 10.3.1"
+    },
+    {
+      "number": "6",
+      "name": "CANL",
+      "function": "other",
+      "requirement": "required",
+      "note": "Low-level CAN bus line.",
+      "locator": "SLOS346O p5 Pin Functions"
+    },
+    {
+      "number": "7",
+      "name": "CANH",
+      "function": "other",
+      "requirement": "required",
+      "note": "High-level CAN bus line.",
+      "locator": "SLOS346O p5 Pin Functions"
+    },
+    {
+      "number": "8",
+      "name": "RS",
+      "function": "input",
+      "requirement": "required",
+      "note": "Mode select. Below 1.2 V (to GND, or driven low): high speed. 10-100 kOhm to GND: slope control. Above 0.75 x VCC: standby, driver off, receiver on. The datasheet gives no mode for an open pin.",
+      "locator": "SLOS346O p5 Pin Functions; p20 10.4; p23 Table 2"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 3.0,
+    "vcc_max_v": 3.6,
+    "io_over_supply_v": 0.5,
+    "input_high_min_v": 2.0,
+    "icc_max_a": 0.017,
+    "theta_ja_c_per_w": 76.8
+  },
+  "limit_sources": {
+    "vcc_min_v": "SLOS346O p6 8.3 Recommended Operating Conditions, VCC min 3 V",
+    "vcc_max_v": "SLOS346O p6 8.3 Recommended Operating Conditions, VCC max 3.6 V (absolute maximum 6 V, p5)",
+    "io_over_supply_v": "SLOS346O p5 8.1 Absolute Maximum Ratings, digital input and output (D or R) -0.5 V to VCC + 0.5 V",
+    "input_high_min_v": "SLOS346O p6 8.3 Recommended Operating Conditions, VIH min 2 V (D)",
+    "icc_max_a": "SLOS346O p7 8.5 Supply current max 17 mA, dominant or recessive, no load; the bus load current comes on top",
+    "theta_ja_c_per_w": "SLOS346O p6 8.4 Thermal Information, RthJA 76.8 C/W, D package"
+  },
+  "part_names": [
+    {
+      "pattern": "SN65HVD230D(R(G4|\\.A)?)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS346O p36 Packaging Information, SOIC (D) 8; plain D is obsolete"
+    },
+    {
+      "pattern": "SN65HVD230",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLOS346O p5 Pin Configuration; p36 offered only in SOIC-8"
+    },
+    {
+      "pattern": "SN65HVD231D(R(G4|\\.A)?)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLOS346O p5 Pin Configuration, same pins; p36 SOIC (D) 8"
+    },
+    {
+      "pattern": "SN65HVD231",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLOS346O p5 Pin Configuration, same pins; p36 offered only in SOIC-8"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "8",
+      "kind": "not_tied",
+      "to": "supply",
+      "severity": "warning",
+      "reason": "RS at VCC puts the transceiver in low-power mode with the driver off, so the node can never transmit. Connect RS to GND directly or through 10-100 kOhm, or to a controller output.",
+      "locator": "SLOS346O p5 Pin Functions, RS; p23 Table 2 Operating Modes"
+    }
+  ]
+}

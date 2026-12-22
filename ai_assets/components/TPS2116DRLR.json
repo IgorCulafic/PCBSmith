@@ -1,0 +1,140 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "TPS2116DRLR",
+  "manufacturer": "Texas Instruments",
+  "description": "2.5 A power multiplexer for two 1.6-5.5 V supplies, priority or manual switchover, SOT-5X3 (DRL, KiCad SOT-583-8). SLVSFG1A, revised May 2021.",
+  "symbol": "Power_Management:TPS2116DRL",
+  "footprint": "Package_TO_SOT_SMD:SOT-583-8",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/tps2116.pdf",
+    "sha256": "5babd88afb84e2e65c9c0da23b75f85758c0c730e34102a0fb746ac9573ed1d5",
+    "source_url": "https://www.ti.com/lit/gpn/tps2116"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Device ground.",
+      "locator": "SLVSFG1A p3 Figure 5-1 and Table 5-1"
+    },
+    {
+      "number": "2",
+      "name": "VOUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "Output power, together with pin 7.",
+      "locator": "SLVSFG1A p3 Figure 5-1 and Table 5-1"
+    },
+    {
+      "number": "3",
+      "name": "VIN1",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Channel 1 input, the priority supply in priority mode.",
+      "locator": "SLVSFG1A p3 Figure 5-1 and Table 5-1; p10"
+    },
+    {
+      "number": "4",
+      "name": "PR1",
+      "function": "input",
+      "requirement": "required",
+      "note": "Above 1.08 V selects VIN1, below 0.92 V selects VIN2. Priority mode: divider from VIN1. Manual mode: driven by logic.",
+      "locator": "SLVSFG1A p3 Table 5-1; p6 VREF; p10 Truth Table; p12"
+    },
+    {
+      "number": "5",
+      "name": "MODE",
+      "function": "input",
+      "requirement": "required",
+      "note": "Priority mode: tie to VIN1. Manual mode: pull up to an external supply of at least 1 V. Low (0.35 V or less) with PR1 high switches both channels off.",
+      "locator": "SLVSFG1A p3 Table 5-1; p6 VIH, VIL; p10 Truth Table; p12"
+    },
+    {
+      "number": "6",
+      "name": "VIN2",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Channel 2 input.",
+      "locator": "SLVSFG1A p3 Figure 5-1 and Table 5-1"
+    },
+    {
+      "number": "7",
+      "name": "VOUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "Output power, together with pin 2.",
+      "locator": "SLVSFG1A p3 Figure 5-1 and Table 5-1"
+    },
+    {
+      "number": "8",
+      "name": "ST",
+      "function": "open_drain",
+      "requirement": "required",
+      "note": "Open-drain status, low while VIN1 is not used. The datasheet asks for a pull-up to an external voltage and does not say that the pin may stay open.",
+      "locator": "SLVSFG1A p3 Table 5-1; p11 section 7.3.3"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "input_capacitor",
+      "note": "1 uF per input is sufficient in most situations; more if the supply is slow.",
+      "locator": "SLVSFG1A p16 section 9",
+      "matches": [
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "At least 0.1 uF recommended for a linear soft start; about 100 uF or a clamp if reverse current blocking is expected.",
+      "locator": "SLVSFG1A p11 sections 7.3.2 and 7.3.4",
+      "matches": [
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 1.6,
+    "vin_max_v": 5.5,
+    "vin_abs_max_v": 6.0,
+    "iout_max_a": 2.5,
+    "rds_on_ohm": 0.074,
+    "input_high_min_v": 1.08,
+    "io_max_v": 6.0,
+    "theta_ja_c_per_w": 111.5,
+    "cout_min_f": 1e-07
+  },
+  "limit_sources": {
+    "vin_min_v": "SLVSFG1A p4 Recommended Operating Conditions, VIN1, VIN2 min",
+    "vin_max_v": "SLVSFG1A p4 Recommended Operating Conditions, VIN1, VIN2 max",
+    "vin_abs_max_v": "SLVSFG1A p4 Absolute Maximum Ratings, VIN1, VIN2",
+    "iout_max_a": "SLVSFG1A p4 Absolute Maximum Ratings, maximum current; p10 rating 2.5 A",
+    "rds_on_ohm": "SLVSFG1A p6 on-resistance max at 1.6 V and 105 C (60 mOhm at 5 V, 59 mOhm at 3.3 V)",
+    "input_high_min_v": "SLVSFG1A p6 PR1 reference voltage max 1.08 V (MODE needs 1 V)",
+    "io_max_v": "SLVSFG1A p4 Absolute Maximum Ratings, control pin voltage",
+    "theta_ja_c_per_w": "SLVSFG1A p4 Thermal Information, DRL",
+    "cout_min_f": "SLVSFG1A p11 section 7.3.2, at least 0.1 uF recommended"
+  },
+  "part_names": [
+    {
+      "pattern": "TPS2116DRLR(\\.A)?",
+      "packages": [
+        "SOT-583-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVSFG1A p19 orderable addendum, SOT-5X3 (DRL) 8 pins"
+    },
+    {
+      "pattern": "TPS2116(DRL)?",
+      "packages": [
+        "SOT-583-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLVSFG1A p3 Figure 5-1, only sold in the DRL package (p19)"
+    }
+  ]
+}

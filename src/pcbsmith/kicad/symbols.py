@@ -46,6 +46,20 @@ class SymbolLibraryError(FootprintLibraryError):
     pass
 
 
+def stacked_numbers(number: str) -> tuple[str, ...]:
+    """KiCad 10 writes several pads on one drawn pin as ``[1,15,38-39]``."""
+    if not (number.startswith("[") and number.endswith("]")):
+        return (number,)
+    found: list[str] = []
+    for item in number[1:-1].split(","):
+        first, dash, last = item.strip().partition("-")
+        if dash and first.isdigit() and last.isdigit():
+            found += [str(n) for n in range(int(first), int(last) + 1)]
+        else:
+            found.append(item.strip())
+    return tuple(found)
+
+
 @dataclass(frozen=True)
 class SymbolPin:
     number: str
@@ -148,12 +162,15 @@ def _symbol_tree(lib_id: str) -> SList:
     if text is None:
         raise SymbolLibraryError(f"Symbol {lib_id} was not found.")
     tree = parse_sexpr(text)
-    extends = _children(tree, "extends")
-    if extends:
+    # A symbol may extend one that itself extends another (THVD1400D, MAX481E, LTC2850xS8).
+    seen = {name}
+    while extends := _children(tree, "extends"):
         parent_name = _atom(extends[0][1])
         parent_text = _extract_symbol_text(_library_text(library), parent_name)
-        if parent_text is None:
-            raise SymbolLibraryError(f"{lib_id} extends {parent_name}, which was not found.")
+        if parent_text is None or parent_name in seen:
+            raise SymbolLibraryError(f"{lib_id} extends {parent_name}, which was not found "
+                                     "or extends itself.")
+        seen.add(parent_name)
         tree = _flatten(tree, parse_sexpr(parent_text), name, parent_name)
     return tree
 

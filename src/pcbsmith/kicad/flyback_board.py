@@ -183,9 +183,8 @@ def flyback_checks_spec() -> DesignChecksSpec:
             ),
         ),
         allowed_unconnected_pins=(
-            # UCC28881 is a SOIC-7: leads 6/7 are physically absent
-            # (datasheet p3); the SOIC-8 land keeps the pads.
-            ("U1", "6"), ("U1", "7"),
+            # UCC28881: lead 6 is NC and lead 7 is absent (SLUSC36B p3, p30).
+            ("U1", "6"),
             # TEZ land pads not used by this winding spec.
             ("T1", "2"), ("T1", "6"), ("T1", "7"),
         ),

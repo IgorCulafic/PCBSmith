@@ -226,6 +226,63 @@ class PublicationReadinessRequest(SemanticIrModel):
     )
 
 
+def review_managed_project(
+    bundle: PredesignReadinessBundle, root: Path, schematic: Path,
+) -> tuple[Path | None, dict[str, Any] | None]:
+    """Replay electrical checks from the retained specification and saved symbols."""
+    from pcbsmith.native_project import (
+        NativeProjectSpec,
+        replay_electrical_review,
+        require_schematic_connectivity,
+    )
+
+    files = bundle.evidence_files
+    inventory = files["component-readiness"]
+    payload = json.loads(_relative_file(root, inventory.relative_path).read_bytes())
+    sources = {
+        Path(name).name: digest for name, digest in payload.get("source_inputs", {}).items()
+    }
+    binding = files.get("design-spec")
+    if binding is None:
+        if ("design-spec.json" in sources or "electrical-review" in files
+                or "Project:" in schematic.read_text(encoding="utf-8")):
+            raise ValueError("Managed native project lacks retained design-spec evidence")
+        return None, None
+    path = _relative_file(root, binding.relative_path)
+    if file_sha256(path) != binding.sha256 or (
+        "design-spec.json" in sources and sources["design-spec.json"] != binding.sha256
+    ):
+        raise ValueError("Electrical design specification differs from component inventory")
+    spec = NativeProjectSpec.model_validate_json(path.read_bytes())
+    if spec.project_id != bundle.approval.project_id:
+        raise ValueError("Electrical review targets another project")
+    report = replay_electrical_review(spec, schematic)
+    require_schematic_connectivity(spec, schematic)
+    review = files.get("electrical-review")
+    if review is None:
+        if "electrical-review.json" in sources:
+            raise ValueError("Managed project is missing its electrical review")
+    elif (sources.get("electrical-review.json", review.sha256) != review.sha256
+          or json.loads(_relative_file(root, review.relative_path).read_bytes()) != report):
+        raise ValueError("Electrical review no longer matches the saved project")
+    return path, report
+
+
+def project_checks(
+    bundle: PredesignReadinessBundle, root: Path, board: Path,
+) -> dict[str, Any]:
+    from pcbsmith.kicad.board_geometry_rules import board_geometry_report
+
+    spec_file, electrical = review_managed_project(bundle, root, board.with_suffix(".kicad_sch"))
+    geometry = board_geometry_report(board, spec_file, discover=False)
+    return {
+        "board_sha256": file_sha256(board),
+        "schematic_sha256": file_sha256(board.with_suffix(".kicad_sch")),
+        "geometry": geometry,
+        "electrical": electrical,
+    }
+
+
 def require_publication_request(
     request: PublicationReadinessRequest,
     *,
@@ -308,6 +365,9 @@ def require_publication_request(
                 raise ValueError("resolved model file changed or is unavailable")
 
     _require_selected_board_models(request.predesign, artifact_root, board_file, model)
+    geometry = project_checks(request.predesign, artifact_root, board_file)["geometry"]
+    if geometry["blockers"]:
+        raise ValueError("Board geometry blocked: " + "; ".join(geometry["blockers"]))
 
 
 class PublicationReadinessReceipt(SemanticIrModel):
@@ -474,6 +534,16 @@ def readiness_blockers(
         )
         if replay != receipt:
             raise ValueError("saved readiness did not replay against the retained artifacts")
+        key = "review/engineering-checks.json"
+        if (key in retained_artifacts
+                or "electrical-review" in receipt.request.predesign.evidence_files):
+            retained = _relative_file(generation_root, key)
+            if retained_artifacts.get(key) != file_sha256(retained) or (
+                json.loads(retained.read_bytes()) != project_checks(
+                    receipt.request.predesign, generation_root / "review/readiness-inputs", board
+                )
+            ):
+                raise ValueError("Retained engineering checks did not replay")
         return ()
     except (ValueError, RuntimeError, OSError, KeyError, IndexError) as exc:
         return (f"production readiness blocked: {exc}",)

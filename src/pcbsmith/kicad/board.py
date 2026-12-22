@@ -759,6 +759,7 @@ def render_board_from_layout(
                     hide_reference=component.reference in layout.hide_references,
                     reference_at=dict(layout.part_reference_at).get(component.reference),
                     identity_occurrence=footprint_occurrence,
+                    copper_layers=native_copper_layers(profile.geometry.copper_layer_count),
                 )
             )
         except FootprintLibraryError as exc:

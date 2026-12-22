@@ -1,0 +1,74 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "BSS138",
+  "manufacturer": "onsemi",
+  "description": "50 V N-channel logic-level enhancement MOSFET, SOT-23. BSS138/D Rev. 7, April 2024.",
+  "symbol": "Transistor_FET:BSS138",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bss138.pdf",
+    "sha256": "fb1fe432934ba684a8985f84910047a8f9e160cf85a4cc923395e1827e8c3eac",
+    "source_url": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "Gate",
+      "function": "gate",
+      "requirement": "required",
+      "note": "Gate; at most +/-20 V to source.",
+      "locator": "BSS138/D p1 Marking Diagram, numbered leads, gate"
+    },
+    {
+      "number": "2",
+      "name": "Source",
+      "function": "source",
+      "requirement": "required",
+      "note": "Source.",
+      "locator": "BSS138/D p1 Marking Diagram, numbered leads, source"
+    },
+    {
+      "number": "3",
+      "name": "Drain",
+      "function": "drain",
+      "requirement": "required",
+      "note": "Drain; the single lead on its own side of the package.",
+      "locator": "BSS138/D p1 Marking Diagram, numbered leads, drain"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vds_max_v": 50.0,
+    "vgs_max_v": 20.0,
+    "id_max_a": 0.22,
+    "vgs_drive_min_v": 4.5,
+    "rds_on_ohm": 6.0,
+    "vgs_th_min_v": 0.8,
+    "vgs_th_max_v": 1.5,
+    "theta_ja_c_per_w": 350.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vds_max_v": "BSS138/D p2 Absolute Maximum Ratings, VDSS",
+    "vgs_max_v": "BSS138/D p2 Absolute Maximum Ratings, VGSS +/-20 V",
+    "id_max_a": "BSS138/D p2 Absolute Maximum Ratings, ID continuous at TA 25 C on a minimum pad; no value is given for higher temperature",
+    "vgs_drive_min_v": "BSS138/D p2 RDS(on) test condition VGS 4.5 V, the lowest gate drive with a stated maximum",
+    "rds_on_ohm": "BSS138/D p2 RDS(on) max 6.0 Ohm at VGS 4.5 V, ID 0.22 A, TA 25 C; no hot maximum is given at 4.5 V (at 10 V it is 3.5 Ohm at 25 C and 5.8 Ohm at 125 C)",
+    "vgs_th_min_v": "BSS138/D p2 VGS(th) min, ID 1 mA",
+    "vgs_th_max_v": "BSS138/D p2 VGS(th) max, ID 1 mA",
+    "theta_ja_c_per_w": "BSS138/D p2 Thermal Characteristics, RthJA (p3 Note 1a: minimum pad)",
+    "tj_max_c": "BSS138/D p2 Operating and Storage Junction Temperature Range"
+  },
+  "part_names": [
+    {
+      "pattern": "BSS138(-G)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BSS138/D p1 Ordering Information (SOT-23-3)"
+    }
+  ]
+}

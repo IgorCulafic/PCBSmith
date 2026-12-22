@@ -219,7 +219,7 @@ def _item_shape(item: ConceptItem) -> tuple[Any, str | None]:
     spec = imported.spec
     if item.containment == "pads_and_holes":
         shapes = tuple(
-            _pad_shape(spec, index, item.anchor_mm, item.rotation_deg)
+            _pad_shape(spec, index, item.anchor_mm, item.rotation_deg, flip=item.side == "back")
             for index in range(len(spec.pads))
         )
         if not shapes:
@@ -229,6 +229,8 @@ def _item_shape(item: ConceptItem) -> tuple[Any, str | None]:
         shape = unary_union(shapes)
     else:
         local = _footprint_hull(spec, item.containment)
+        if item.side == "back":
+            local = tuple((-x, y) for x, y in local)
         shape = Polygon(
             tuple(_transform(point, item.anchor_mm, item.rotation_deg) for point in local)
         )
@@ -250,7 +252,9 @@ def _footprint_hull(spec: FootprintSpec, purpose: str) -> tuple[Point, ...]:
     )
 
 
-def _pad_shape(spec: FootprintSpec, index: int, anchor: Point, rotation: float) -> Any:
+def _pad_shape(
+    spec: FootprintSpec, index: int, anchor: Point, rotation: float, *, flip: bool = False
+) -> Any:
     from shapely.geometry import Polygon
 
     pad = spec.pads[index]
@@ -267,7 +271,7 @@ def _pad_shape(spec: FootprintSpec, index: int, anchor: Point, rotation: float) 
         )
     else:
         points = _rotated_rectangle((pad.x_mm, pad.y_mm), (width, height), pad.angle_deg)
-    return Polygon(tuple(_transform(point, anchor, rotation) for point in points))
+    return Polygon(tuple(_transform((-x if flip else x, y), anchor, rotation) for x, y in points))
 
 
 def _transform(point: Point, anchor: Point, rotation: float) -> Point:

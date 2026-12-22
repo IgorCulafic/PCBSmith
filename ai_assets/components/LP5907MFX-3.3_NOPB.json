@@ -1,0 +1,146 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LP5907MFX-3.3/NOPB",
+  "manufacturer": "Texas Instruments",
+  "description": "250 mA ultra-low-noise LDO, fixed 3.3 V, with enable, SOT-23-5 (DBV). SNVS798Q, revised July 2025.",
+  "symbol": "Regulator_Linear:LP5907MFX-3.3",
+  "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lp5907.pdf",
+    "sha256": "f5deda2f0cd6f251622fa0fbb57fd0ddff831b797f96b9a0a53ed35059e1c4ba",
+    "source_url": "https://www.ti.com/lit/gpn/lp5907"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "IN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input, 2.2-5.5 V; 1 uF within 1 cm of the pin.",
+      "locator": "SNVS798Q p3 Figure 4-3 and Table 4-2 (SOT-23 pin 1); p4; p15 section 7.2.2.4"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Common ground.",
+      "locator": "SNVS798Q p3 Figure 4-3 and Table 4-2 (SOT-23 pin 2)"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "required",
+      "note": "Above 1.2 V = on, below 0.4 V = off. An internal 1 MOhm pull-down keeps the regulator off when the pin is open; tie it to IN for always-on.",
+      "locator": "SNVS798Q p3 Table 4-2 (SOT-23 pin 3); p6 VIL, VIH; p16 section 7.2.2.9"
+    },
+    {
+      "number": "4",
+      "name": "N/C",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "No internal electrical connection.",
+      "locator": "SNVS798Q p3 Figure 4-3 and Table 4-2 (SOT-23 pin 4)"
+    },
+    {
+      "number": "5",
+      "name": "OUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "3.3 V output; at least 1 uF low-ESR capacitor.",
+      "locator": "SNVS798Q p3 Figure 4-3 and Table 4-2 (SOT-23 pin 5)"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "input_capacitor",
+      "note": "At least 1 uF, required for stability; never below 0.7 uF effective. 10 uF with long supply leads.",
+      "locator": "SNVS798Q p15 section 7.2.2.4; p6 section 5.6",
+      "matches": [
+        "ldo_input_capacitor",
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "1 to 10 uF, X5R or X7R, ESR 5-500 mOhm; never below 0.7 uF effective.",
+      "locator": "SNVS798Q p15 section 7.2.2.5; p6 section 5.6",
+      "matches": [
+        "ldo_output_capacitor",
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 2.2,
+    "vin_max_v": 5.5,
+    "vin_abs_max_v": 6.0,
+    "vout_v": 3.3,
+    "dropout_v": 0.25,
+    "iout_max_a": 0.25,
+    "icc_typ_a": 1.2e-05,
+    "icc_max_a": 0.000425,
+    "input_high_min_v": 1.2,
+    "io_max_v": 6.0,
+    "theta_ja_c_per_w": 193.4,
+    "tj_max_c": 125.0,
+    "cin_min_f": 1e-06,
+    "cout_min_f": 1e-06
+  },
+  "limit_sources": {
+    "vin_min_v": "SNVS798Q p4 Recommended Operating Conditions, VIN min",
+    "vin_max_v": "SNVS798Q p4 Recommended Operating Conditions, VIN max",
+    "vin_abs_max_v": "SNVS798Q p4 Absolute Maximum Ratings, VIN",
+    "vout_v": "SNVS798Q p22 orderable addendum, LP5907MFX-3.3/NOPB",
+    "dropout_v": "SNVS798Q p5 dropout voltage max 250 mV at 250 mA (SOT-23)",
+    "iout_max_a": "SNVS798Q p4 Recommended Operating Conditions, IOUT 250 mA max",
+    "icc_typ_a": "SNVS798Q p5 quiescent current typ at no load",
+    "icc_max_a": "SNVS798Q p5 quiescent current max at 250 mA load (25 uA max at no load)",
+    "input_high_min_v": "SNVS798Q p6 EN high input threshold VIH",
+    "io_max_v": "SNVS798Q p4 Absolute Maximum Ratings, enable input voltage",
+    "theta_ja_c_per_w": "SNVS798Q p5 Thermal Information, DBV (SOT-23)",
+    "tj_max_c": "SNVS798Q p4 Recommended Operating Conditions, junction temperature (absolute maximum 150 C)",
+    "cin_min_f": "SNVS798Q p15 section 7.2.2.4, at least 1 uF at the input",
+    "cout_min_f": "SNVS798Q p3 Table 4-2, minimum 1 uF at OUT; p12 section 6.3.4"
+  },
+  "part_names": [
+    {
+      "pattern": "LP5907MFX-3\\.3(/NOPB(\\.[AB])?)?",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNVS798Q p22 orderable addendum, SOT-23 (DBV) 5 pins"
+    },
+    {
+      "pattern": "LP5907MFX3\\.3NOPBG4\\.[AB]",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNVS798Q p22 orderable addendum, SOT-23 (DBV) 5 pins"
+    },
+    {
+      "pattern": "LP5907MFX-(1\\.2|1\\.5|1\\.8|2\\.5|2\\.8|2\\.85|2\\.9|3\\.0|3\\.1|3\\.2|4\\.5)(/NOPB(\\.[AB])?)?",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SNVS798Q p21-22 orderable addendum, other voltages in SOT-23 (DBV); p3 same pinout"
+    },
+    {
+      "pattern": "LP5907MFX(1\\.2|1\\.8|2\\.5|2\\.8|3\\.0|3\\.1|3\\.2|4\\.5)NOPBG4\\.[AB]",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SNVS798Q p22 orderable addendum, other voltages in SOT-23 (DBV); p3 same pinout"
+    }
+  ]
+}

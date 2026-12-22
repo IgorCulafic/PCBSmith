@@ -2,10 +2,10 @@
 
 Official symbols where the library has them (Device passives, PC817,
 power flag); custom evidence-backed symbols where it does not: the
-UCC28881 (pin table from the fetched TI datasheet p3 - SOIC-7, leads 6/7
-physically absent for drain creepage) and the LMV431 (SOT-23 pins 1=K
-2=REF 3=A per SNVS041 p3, cross-checked against the official TI DBZ
-family convention). The custom transformer's symbol pins are numbered
+UCC28881 (SLUSC36B p3 - lead 6 is NC and not drawn, lead 7 is absent for
+drain creepage) and the LMV431 (SOT-23 pins 1=REF 2=CATHODE 3=ANODE, from
+the SNVS041G p3 top view and the numbered DBZ outline on p33; until
+2026-12-22 this file had cathode and REF swapped). The custom transformer's symbol pins are numbered
 1/4/5/8 to match the TEZ land pattern rows so schematic parity and the
 physical isolation split agree by construction.
 """
@@ -53,12 +53,12 @@ LMV431 = "PCBSmith:LMV431"
 TRANSFORMER = "PCBSmith:FLYBACK_TRANSFORMER"
 
 # UCC28881 pin nets (datasheet p3: GND 1, GND 2, FB 3, VDD 4, HVIN 5,
-# DRAIN 8; leads 6/7 absent).
+# DRAIN 8; lead 6 NC, lead 7 absent).
 U1_PIN_NETS = {"1": "HVM", "2": "HVM", "3": "FB", "4": "VDD", "5": "HVP", "8": "SW"}
 # Transformer pads match the TEZ rows: primary 1(dot)/4, secondary 5/8(dot).
 T1_PIN_NETS = {"1": "HVP", "4": "SW", "5": "SEC", "8": "GNDS"}
-# LMV431 SOT-23: 1=K 2=REF 3=A.
-U3_PIN_NETS = {"1": "OPK", "2": "FBS", "3": "GNDS"}
+# LMV431 SOT-23 (SNVS041G p3 and p33): 1=REF 2=CATHODE 3=ANODE, as TL432, not TL431.
+U3_PIN_NETS = {"1": "FBS", "2": "OPK", "3": "GNDS"}
 # PC817: 1=anode 2=cathode (LED, secondary side), 3=emitter 4=collector.
 U2_PIN_NETS = {"1": "LEDA", "2": "OPK", "3": "FB", "4": "VDD"}
 
@@ -161,8 +161,8 @@ def _custom_pin_positions(lib: str) -> dict[str, tuple[float, float, float]]:
         }
     if lib == LMV431:
         return {
-            "1": (0.0, 5.08, 90.0),    # cathode up
-            "2": (-5.08, 0.0, 180.0),  # REF left
+            "1": (-5.08, 0.0, 180.0),  # REF left
+            "2": (0.0, 5.08, 90.0),    # cathode up
             "3": (0.0, -5.08, 270.0),  # anode down
         }
     if lib == TRANSFORMER:
@@ -181,7 +181,7 @@ def _custom_symbol_library_entry(lib: str, description: str) -> str:
     names = {
         UCC28881: {"1": "GND", "2": "GND", "3": "FB", "4": "VDD",
                     "5": "HVIN", "8": "DRAIN"},
-        LMV431: {"1": "K", "2": "REF", "3": "A"},
+        LMV431: {"1": "REF", "2": "K", "3": "A"},
         TRANSFORMER: {"1": "PRI_DOT", "4": "PRI", "5": "SEC", "8": "SEC_DOT"},
     }[lib]
     for number, (x, y, angle) in _custom_pin_positions(lib).items():

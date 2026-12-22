@@ -1,0 +1,211 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LM358DR",
+  "manufacturer": "Texas Instruments",
+  "description": "Dual operational amplifier, input range includes ground but not the positive supply, 3-30 V, 0 to 70 C, SOIC-8. SLOS068AB, October 2024.",
+  "symbol": "Amplifier_Operational:LM358",
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lm358.pdf",
+    "sha256": "6f3118606d0a0da321221384c1882bf01979fd3da40045f760728b65cdfa842a",
+    "source_url": "https://www.ti.com/lit/gpn/lm358"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "OUT1",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Output of amplifier 1; not rail-to-rail: up to 4 V below V+ at 30 V supply with a 2 kOhm load. May stay unloaded (IQ is specified at IO = 0).",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p10 output swing, IQ at IO = 0"
+    },
+    {
+      "number": "2",
+      "name": "IN1-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from V- to 2 V below V+ over temperature. Inverting input 1.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p5 VCM"
+    },
+    {
+      "number": "3",
+      "name": "IN1+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from V- to 2 V below V+ over temperature. Non-inverting input 1.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p5 VCM"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Negative supply, or ground with a single supply.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1"
+    },
+    {
+      "number": "5",
+      "name": "IN2+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from V- to 2 V below V+ over temperature. Non-inverting input 2.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p5 VCM"
+    },
+    {
+      "number": "6",
+      "name": "IN2-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from V- to 2 V below V+ over temperature. Inverting input 2.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p5 VCM"
+    },
+    {
+      "number": "7",
+      "name": "OUT2",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Output of amplifier 2; see pin 1.",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p10 output swing, IQ at IO = 0"
+    },
+    {
+      "number": "8",
+      "name": "V+",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Positive supply, 3-30 V above V- (absolute maximum 32 V).",
+      "locator": "SLOS068AB p3 Figure 4-1 and Table 4-1; p5 VS"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 3.0,
+    "vcc_max_v": 30.0,
+    "vicm_min_v": 0.0,
+    "vicm_below_supply_v": 2.0,
+    "io_max_v": 32.0,
+    "icc_max_a": 0.002,
+    "theta_ja_c_per_w": 124.7,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vcc_min_v": "SLOS068AB p5 Recommended Operating Conditions, VS min, LM358/LM358A",
+    "vcc_max_v": "SLOS068AB p5 Recommended Operating Conditions, VS max, LM358/LM358A (absolute maximum 32 V, p4)",
+    "vicm_min_v": "SLOS068AB p10 VCM min = (V-) over 0 to 70 C; also p5 Recommended Operating Conditions",
+    "vicm_below_supply_v": "SLOS068AB p10 VCM max = (V+) - 2 V over 0 to 70 C ((V+) - 1.5 V only at 25 C); p5 VCM max V+ - 2",
+    "io_max_v": "SLOS068AB p4 Absolute Maximum Ratings, input voltage VI of either input, LM358/LM358A; not tied to V+",
+    "icc_max_a": "SLOS068AB p10 IQ max 1000 uA per amplifier at VS = 30 V over 0 to 70 C, times 2 amplifiers; no load",
+    "theta_ja_c_per_w": "SLOS068AB p5 Thermal Information, RthJA, D (SOIC)",
+    "tj_max_c": "SLOS068AB p4 Absolute Maximum Ratings, operating virtual-junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "LM358",
+      "packages": [
+        "SOIC-8",
+        "SOIC-8-WIDE",
+        "VSSOP-8",
+        "TSSOP-8",
+        "DIP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLOS068AB p3 Figure 4-1 (one pinout for D, DGK, P, PS, PW); p39-40 orderable parts"
+    },
+    {
+      "pattern": "LM358A",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8",
+        "TSSOP-8",
+        "DIP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLOS068AB p3 Figure 4-1; p37-38 orderable parts"
+    },
+    {
+      "pattern": "LM358BA?",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8",
+        "TSSOP-8"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLOS068AB p3 Figure 4-1; p38-39 orderable parts; higher ratings than LM358 (p4-5)"
+    },
+    {
+      "pattern": "LM358D(R(G[34])?)?|LM358ADR",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS068AB p38-39 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "LM358A?DGKR",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS068AB p37-39 orderable parts, VSSOP (DGK)"
+    },
+    {
+      "pattern": "LM358A?PWR?|LM358PWRG3",
+      "packages": [
+        "TSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS068AB p38-40 orderable parts, TSSOP (PW)"
+    },
+    {
+      "pattern": "LM358A?P(E4)?|LM358PE3",
+      "packages": [
+        "DIP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS068AB p38-39 orderable parts, PDIP (P)"
+    },
+    {
+      "pattern": "LM358PSR",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS068AB p40 orderable parts, SO (PS)"
+    },
+    {
+      "pattern": "LM358BA?IDR(G4)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLOS068AB p38-39 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "LM358BA?IDGKR",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLOS068AB p38 orderable parts, VSSOP (DGK)"
+    },
+    {
+      "pattern": "LM358BA?IPWR|LM358BIPWRG4",
+      "packages": [
+        "TSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLOS068AB p38-39 orderable parts, TSSOP (PW)"
+    }
+  ]
+}

@@ -608,14 +608,16 @@ name = "pcbsmith"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
     { name = "pyside6" },
+    { name = "shapely" },
 ]
 
 [package.optional-dependencies]
 artwork = [
     { name = "opencv-python-headless" },
-    { name = "shapely" },
 ]
 dev = [
     { name = "hypothesis" },
@@ -644,6 +646,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100" },
     { name = "import-linter", marker = "extra == 'dev'", specifier = ">=2.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
+    { name = "numpy", specifier = ">=2.0,<3" },
     { name = "opencv-python-headless", marker = "extra == 'artwork'", specifier = ">=4.10,<6" },
     { name = "pillow", marker = "extra == 'preview'", specifier = ">=10.0" },
     { name = "pillow", marker = "extra == 'review'", specifier = ">=10.0" },
@@ -654,7 +657,7 @@ requires-dist = [
     { name = "pytest-qt", marker = "extra == 'dev'", specifier = ">=4.4" },
     { name = "resvg-py", marker = "extra == 'review'", specifier = ">=0.3.3,<0.4" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5" },
-    { name = "shapely", marker = "extra == 'artwork'", specifier = ">=2.0,<3" },
+    { name = "shapely", specifier = ">=2.0,<3" },
     { name = "types-shapely", marker = "extra == 'dev'", specifier = ">=2.0" },
 ]
 provides-extras = ["extraction", "preview", "review", "artwork", "dev"]

@@ -40,7 +40,7 @@ from pcbsmith.kicad.copper_identity import (
     track_copper_source_id,
     via_copper_source_id,
 )
-from pcbsmith.kicad.library import PadSpec
+from pcbsmith.kicad.library import KeepoutSpec, PadSpec
 from pcbsmith.rule_profiles import (
     DEFAULT_PCB_RULE_PROFILE,
     CopperRole,
@@ -87,7 +87,7 @@ class _PhysicalSourceRole(StrEnum):
 
 @dataclass(frozen=True)
 class VirtualDrcFinding:
-    check: str  # courtyard_overlap | copper_clearance | edge_clearance
+    check: str  # courtyard_overlap | copper_clearance | edge_clearance | footprint_keepout ...
     message: str
     x_mm: float
     y_mm: float
@@ -767,6 +767,83 @@ def _check_courtyards(layout: BoardLayout) -> list[VirtualDrcFinding]:
     return findings
 
 
+# Float-noise allowance: copper that only grazes a keepout edge is KiCad's call.
+_KEEPOUT_GRAZE_MM = 0.02
+
+
+def placed_footprint_keepouts(
+    layout: BoardLayout,
+) -> list[tuple[str, bool, KeepoutSpec, list[Point]]]:
+    """Every footprint rule area at its board position.
+
+    Returns (reference, flipped, keepout, board polygon). The polygon uses the
+    pad transform, which is where ``render_embedded_footprint`` writes the zone
+    and therefore where KiCad enforces it (rulebook 14.16).
+    """
+    placed: list[tuple[str, bool, KeepoutSpec, list[Point]]] = []
+    for component, anchor_x in layout.placements:
+        reference = component.reference
+        spec = FOOTPRINT_LIBRARY[component.footprint]
+        if not spec.keepouts:
+            continue
+        anchor = (anchor_x, placement_y(layout, reference))
+        rotation = placement_rotation(layout, reference)
+        flipped = reference in layout.part_flip
+        for keepout in spec.keepouts:
+            polygon = [_placed(anchor, rotation, point, flipped) for point in keepout.polygon]
+            placed.append((reference, flipped, keepout, polygon))
+    return placed
+
+
+def _check_footprint_keepouts(
+    items: list[_Stadium], layout: BoardLayout
+) -> list[VirtualDrcFinding]:
+    """Copper inside a footprint's own rule area (KiCad: items_not_allowed).
+
+    Learned live on the clover board: ground straps and a via under the
+    MPU-6050 passed every pre-filter and failed kicad-cli DRC. Tracks and
+    foreign SMD pads are judged on the keepout's layers; vias and through-hole
+    pads cross every copper layer, so any keepout layer rejects them. The
+    owning footprint's pads are never reported, and pours are left to KiCad's
+    filler, which cuts them back by itself.
+    """
+    findings: list[VirtualDrcFinding] = []
+    drilled = {item.parent_source_id for item in items if item.is_hole}
+    for reference, flipped, keepout, polygon in placed_footprint_keepouts(layout):
+        reported: set[str] = set()
+        for item in items:
+            if item.kind is not _PhysicalItemKind.COPPER:
+                continue
+            if item.source_role is _PhysicalSourceRole.TRACK:
+                rule = "tracks"
+            elif item.source_role is _PhysicalSourceRole.VIA:
+                rule = "vias"
+            elif item.source_role is _PhysicalSourceRole.PAD and item.owner != reference:
+                rule = "pads"
+            else:
+                continue
+            if rule not in keepout.forbids:
+                continue
+            spans_all_layers = rule == "vias" or item.parent_source_id in drilled
+            if not spans_all_layers and not keepout.covers_layer(item.layer, flipped):
+                continue
+            key = item.parent_source_id or item.source_id
+            if key in reported:
+                continue
+            if _seg_poly_distance(item.a, item.b, polygon) >= item.radius - _KEEPOUT_GRAZE_MM:
+                continue
+            reported.add(key)
+            findings.append(
+                VirtualDrcFinding(
+                    check="footprint_keepout",
+                    message=f"{item.label} is inside the keepout area of {reference}",
+                    x_mm=(item.a[0] + item.b[0]) / 2,
+                    y_mm=(item.a[1] + item.b[1]) / 2,
+                )
+            )
+    return findings
+
+
 def _check_edge_clearance(
     items: list[_Stadium],
     layout: BoardLayout,
@@ -1442,6 +1519,7 @@ def run_virtual_drc(
         *_check_pairwise_clearance(items, pairwise_requirements),
         *_check_qualified_insulation_clearance(items, profile),
         *_check_courtyards(layout),
+        *_check_footprint_keepouts(items, layout),
         *_check_edge_clearance(items, layout, profile.fab_spacing.minimum_copper_to_edge_mm),
         *_check_pour_connectivity(items, layout),
         *_check_pad_connectivity(items, layout),

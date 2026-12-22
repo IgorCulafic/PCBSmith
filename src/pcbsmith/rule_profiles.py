@@ -16,6 +16,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from pcbsmith.circuit.models import EvidenceRef
+from pcbsmith.copper_layers import CopperLayer, routing_copper_layers
 
 ProfileBasis = Literal[
     "legacy_compatibility",
@@ -62,6 +63,83 @@ class OrdinaryClearanceRequirement(BaseModel):
         if overlap:
             raise ValueError("ordinary clearance net groups overlap: " + ", ".join(sorted(overlap)))
         return self
+
+
+def _absent(value: object) -> bool:
+    """Omit later optional declarations so existing profile fingerprints stay valid."""
+    return value is None
+
+
+class StackCopperLayer(BaseModel):
+    """One copper surface of a declared build-up, top to bottom."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    layer: CopperLayer
+    thickness_um: float = Field(gt=0)
+    # "plane" = reserved for reference/power pours; "mixed" = routing plus pours.
+    role: Literal["signal", "plane", "mixed"]
+    plane_nets: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def role_matches_plane_nets(self) -> Self:
+        if self.role == "plane" and not self.plane_nets:
+            raise ValueError(f"plane layer {self.layer} must name its plane net")
+        if self.role == "signal" and self.plane_nets:
+            raise ValueError(f"signal layer {self.layer} cannot declare plane nets")
+        if len(set(self.plane_nets)) != len(self.plane_nets):
+            raise ValueError(f"plane nets on {self.layer} must be unique")
+        return self
+
+
+class StackDielectric(BaseModel):
+    """Insulation between two consecutive copper layers (finished thickness)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: Literal["core", "prepreg"]
+    thickness_mm: float = Field(gt=0)
+    material: str = Field(default="FR-4", min_length=1)
+    relative_permittivity: float | None = Field(default=None, gt=1)
+
+
+class LayerStack(BaseModel):
+    """Declared copper/dielectric build-up.
+
+    This is the design's requested construction. It is not a fabricator
+    confirmation, an impedance result, or a current rating; those need their
+    own evidence. Structural contradictions are rejected here; engineering
+    judgment (symmetry, reference adjacency) is reported by the design checks.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    stack_id: str = Field(min_length=1)
+    copper: tuple[StackCopperLayer, ...] = Field(min_length=2)
+    dielectrics: tuple[StackDielectric, ...] = Field(min_length=1)
+    evidence: tuple[EvidenceRef, ...] = ()
+
+    @model_validator(mode="after")
+    def stack_is_physically_ordered(self) -> Self:
+        names = tuple(item.layer for item in self.copper)
+        if len(names) not in (2, 4) or names != routing_copper_layers(len(names)):
+            raise ValueError(
+                "layer stack copper must be listed top to bottom as a supported "
+                "two- or four-layer order"
+            )
+        if len(self.dielectrics) != len(self.copper) - 1:
+            raise ValueError("layer stack needs exactly one dielectric between copper layers")
+        return self
+
+    @property
+    def conductor_and_dielectric_thickness_mm(self) -> float:
+        """Laminate thickness without solder mask, legend or surface finish."""
+        return sum(item.thickness_um for item in self.copper) / 1000.0 + sum(
+            item.thickness_mm for item in self.dielectrics
+        )
+
+    def copper_layer(self, layer: str) -> StackCopperLayer | None:
+        return next((item for item in self.copper if item.layer == layer), None)
 
 
 class FabricationGeometryProfile(BaseModel):
@@ -112,7 +190,32 @@ class FabricationGeometryProfile(BaseModel):
         "reflow",
         "mixed_hand_and_reflow",
     ] = "not_declared"
+    # Finished-board thickness divided by the smallest plated finished hole the
+    # selected process can plate reliably. Absent = not declared, not checked.
+    maximum_plated_hole_aspect_ratio: float | None = Field(default=None, gt=0, exclude_if=_absent)
+    layer_stack: LayerStack | None = Field(default=None, exclude_if=_absent)
     evidence: tuple[EvidenceRef, ...] = ()
+
+    @model_validator(mode="after")
+    def layer_stack_agrees_with_scalar_declarations(self) -> Self:
+        stack = self.layer_stack
+        if stack is None:
+            return self
+        if len(stack.copper) != max(self.copper_layer_count, 2):
+            raise ValueError("layer stack copper count contradicts copper_layer_count")
+        outer = (stack.copper[0], stack.copper[-1])
+        if any(abs(item.thickness_um - self.outer_copper_thickness_um) > 1e-9 for item in outer):
+            raise ValueError("layer stack outer copper contradicts outer_copper_thickness_um")
+        inner = stack.copper[1:-1]
+        if inner and self.inner_copper_thickness_um is None:
+            raise ValueError("a layer stack with inner copper requires inner_copper_thickness_um")
+        if any(
+            self.inner_copper_thickness_um is not None
+            and abs(item.thickness_um - self.inner_copper_thickness_um) > 1e-9
+            for item in inner
+        ):
+            raise ValueError("layer stack inner copper contradicts inner_copper_thickness_um")
+        return self
 
     @model_validator(mode="after")
     def via_diameter_exceeds_drill(self) -> Self:

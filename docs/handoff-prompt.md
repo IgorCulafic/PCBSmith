@@ -11,6 +11,9 @@ in a copied prompt that silently ages into false authority.
 3. `docs/routing-placement-plan.md` — the active numbered roadmap and completion
    ledger.
 4. `docs/lessons-and-pitfalls.md` — failure classes and durable corrections.
+   For the electronics itself, read `docs/how-to-design-a-pcb.md` (rules, best practices, what to avoid, in
+   work order) and use `docs/part-facts.md` for verified pin tables. Deeper, unverified background is in
+   `docs/reference/tacit-knowledge/`.
 5. `docs/architecture.md` and `docs/pcb-design-rules.md` — system boundaries and
    enforced design policy.
 6. For source-dependent work,

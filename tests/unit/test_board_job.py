@@ -49,6 +49,31 @@ def finish(job, attempt, status="passed", signature=None):
     job.finish_attempt(attempt.token, status=status, result={}, failure_signature=signature)
 
 
+@pytest.mark.parametrize("project_id", ["MixedCase", "with_underscore", "-invalid"])
+def test_native_id_incompatible_with_brief_rejected_before_attempt(
+    running, tmp_path, project_id
+):
+    import json
+
+    from tests.unit.test_readable_schematic_default import FIXTURE
+
+    from pcbsmith.native_project import NativeProjectSpec, preflight_preparation
+
+    job, _ = running
+    source = tmp_path / "input.json"
+    output = tmp_path / "draft"
+    data = json.loads(FIXTURE.read_bytes())
+    source.write_text(json.dumps(dict(data, project_id=project_id)), encoding="utf-8")
+    assert NativeProjectSpec.model_validate_json(source.read_bytes()).project_id == project_id
+    args = [str(source), str(output), "--symbol-root", str(tmp_path)]
+    with pytest.raises(ValueError, match="predesign project_id"):
+        run_operation(job, "pcbsmith.native_project", args)
+    assert not job.snapshot().attempts
+    assert not output.exists()
+    source.write_text(json.dumps(dict(data, project_id="valid-id-10")), encoding="utf-8")
+    preflight_preparation(args)
+
+
 def test_restart_and_new_root_cannot_reset_ledger(running, tmp_path):
     job, clock = running
     claim(job)

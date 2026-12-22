@@ -37,10 +37,12 @@
     },
     "src/pcbsmith/board_job.py:run_operation": {
       "calls": [
+        "native-context-file-write",
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Supported worker supervisor derives operation identity, acquires the job lease, applies process-tree/time controls and retains result evidence. It delegates board work only through declared existing module boundaries."
+      "rationale": "Supported worker supervisor retains the result plus component proposals and outcomes in its isolated run directory. Observations cannot edit native files, consume a retry or confer approval. All board operations still use the existing worker and job lease."
     },
     "src/pcbsmith/board_job.py:run_operation.emit": {
       "calls": [
@@ -413,10 +415,11 @@
     "src/pcbsmith/kicad/freerouting_production.py:route_freerouting_production.importer": {
       "calls": [
         "native-context-file-write",
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Live-worker Freerouting importer preserves native dependencies, validates declared net/layer/width and through-via rules, and records serialized-edge normalization. Only collapsed edges whose serialized copper is fully covered by retained same-net/layer tracks are omitted; all other microedges block. Actual import and final native checks remain mandatory; no independent publication."
+      "rationale": "Live-worker Freerouting importer preserves native dependencies, validates declared net/layer/width and through-via rules, and records serialized-edge normalization. Only collapsed edges whose serialized copper is fully covered by retained same-net/layer tracks are omitted; all other microedges block. Actual import and final native checks remain mandatory; no independent publication. Tracks narrower than asked are accepted only near a pad of their own net, never below the fabrication minimum, and are listed in neck-downs.json next to the import."
     },
     "src/pcbsmith/kicad/freerouting_production.py:route_freerouting_production.native": {
       "calls": [
@@ -816,17 +819,19 @@
     },
     "src/pcbsmith/production_generators.py:_guarded_readiness_drc": {
       "calls": [
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Production-only guard consumes the existing native check runner and retains an unresolved combined ERC/DRC worklist before expensive final review. It validates exact process/source/report bindings and mandatory decisions; it never edits copper or invents approvals."
+      "rationale": "Production-only guard consumes the existing native check runner and retains an unresolved combined ERC/DRC worklist before expensive final review. It validates exact process/source/report bindings and mandatory decisions; it never edits copper or invents approvals. Since 2026-12-14 it also writes board-geometry-rules.json (rulebook section 14, read-only rules on the saved board) and adds their blockers to the worklist."
     },
     "src/pcbsmith/production_generators.py:_guarded_readiness_review.generate": {
       "calls": [
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Shared candidate boundary with source preservation and replayed checks; candidate creation does not grant review or release acceptance."
+      "rationale": "Retains the exact readiness receipt and engineering-checks.json inside the review transaction. Both writes follow saved-input validation. The new report replays fitted electrical rules and saved geometry without modifying native sources or granting acceptance."
     },
     "src/pcbsmith/production_generators.py:generate_nonmutating_kicad_drc": {
       "calls": [
@@ -1086,6 +1091,13 @@
       ],
       "classification": "research_or_compatibility",
       "rationale": "Retained research, diagnostic or compatibility caller; no independent production acceptance authority. Ordinary requested work uses shared production entry points."
+    },
+    "tools/external_review.py:review": {
+      "calls": [
+        "native-context-file-write"
+      ],
+      "classification": "research_or_compatibility",
+      "rationale": "Read-only review of other people's KiCad projects for the real-mistakes test. The flagged write is review.json, the list of findings; the board is a copy that KiCad brings to the current file format for reading. It creates no design, release or acceptance."
     },
     "tools/filter_kicad_board_nets.py:main": {
       "calls": [
@@ -1616,6 +1628,25 @@
       ],
       "classification": "research_or_compatibility",
       "rationale": "Retained research, diagnostic or compatibility caller; no independent production acceptance authority. Ordinary requested work uses shared production entry points."
+    },
+    "tools/trial_board.py:build": {
+      "calls": [
+        "native-context-file-write",
+        "native-context-file-write",
+        "native-context-file-write",
+        "native-context-file-write",
+        "pcbsmith.kicad.board.render_board_from_layout",
+        "pcbsmith.kicad.board.render_board_from_layout"
+      ],
+      "classification": "research_or_compatibility",
+      "rationale": "Trial-board bench: builds deliberately difficult boards in a scratch folder to find faults of the tools. It switches the job supervision off, so its boards have no production acceptance authority. Ordinary requested work uses shared production entry points."
+    },
+    "tools/trial_board.py:pictures.png": {
+      "calls": [
+        "native-context-file-write"
+      ],
+      "classification": "research_or_compatibility",
+      "rationale": "Trial-board bench: builds deliberately difficult boards in a scratch folder to find faults of the tools. It switches the job supervision off, so its boards have no production acceptance authority. Ordinary requested work uses shared production entry points."
     },
     "tools/validate_w10_upstream.py:main": {
       "calls": [

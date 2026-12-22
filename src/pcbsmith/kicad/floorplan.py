@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
@@ -57,9 +58,17 @@ def digest(value: Any) -> str:
 
 def floorplan_layout(concept: ConceptReview) -> dict[str, Any]:
     x0, y0, x1, y1 = concept.board_bounds_mm
-    if abs(x0) > 1e-6 or abs(y0) > 1e-6 or any(r.item.kind != "footprint" for r in concept.items):
+    if (
+        abs(x0) > 1e-6
+        or abs(y0) > 1e-6
+        or any(r.item.kind != "footprint" or r.item.side == "both" for r in concept.items)
+    ):
         raise ValueError("generic floorplan adapter requires zero-origin footprint placement")
+    back = [r.item.item_id for r in concept.items if r.item.side == "back"]
+    rect = ((0, 0), (x1, 0), (x1, y1), (0, y1))
     return {
+        **({"part_flip": back} if back else {}),
+        **({"outline": concept.outline} if concept.outline != rect else {}),
         "width_mm": x1,
         "height_mm": y1,
         "placements": {
@@ -74,7 +83,45 @@ def render_floorplan(
     """Reuse concept substrate/courtyards; add measured pad markers and planning intent."""
     if set(roles) != {r.item.item_id for r in concept.items}:
         raise ValueError("floorplan roles must cover the exact concept item set")
-    svg = ET.fromstring(_render_svg(concept, "front"))
+    front = _panel(concept, roles, corridors, "front")
+    if not any(r.item.side == "back" for r in concept.items):
+        return ET.tostring(front, encoding="unicode")
+    back = _panel(concept, roles, corridors, "back")
+    offset = int(front.attrib["height"])
+    height = offset + int(back.attrib["height"])
+    sheet = ET.Element(
+        f"{{{NS}}}svg",
+        {
+            "width": "1440",
+            "height": str(height),
+            "viewBox": f"0 0 1440 {height}",
+        },
+    )
+    front.set("data-side", "front")
+    back.set("data-side", "back")
+    back.set("y", str(offset))
+    sheet.extend([front, back])
+    return ET.tostring(sheet, encoding="unicode")
+
+
+def _panel(
+    concept: ConceptReview,
+    roles: dict[str, str],
+    corridors: tuple[FloorplanCorridor, ...],
+    side: Literal["front", "back"],
+) -> ET.Element:
+    svg = ET.fromstring(_render_svg(concept, side))
+    board_width = concept.board_bounds_mm[2]
+
+    def view(point: tuple[float, float]) -> tuple[float, float]:
+        return (board_width - point[0], point[1]) if side == "back" else point
+
+    visible = {r.item.item_id for r in concept.items if r.item.side == side}
+    roles = {ref: role for ref, role in roles.items() if ref in visible}
+    known = {r.item.item_id for r in concept.items}
+    if any(ref not in known for c in corridors for ref in c.references):
+        raise ValueError("corridor references an absent component")
+    corridors = tuple(c for c in corridors if visible.intersection(c.references))
     x, y, width, height = map(float, svg.attrib["viewBox"].split())
     panel_x = x + width + 3
     width += 94
@@ -111,9 +158,7 @@ def render_floorplan(
 
     refs = {r.item.item_id: r.item for r in concept.items}
     for corridor in corridors:
-        if any(r not in refs for r in corridor.references):
-            raise ValueError("corridor references an absent component")
-        a, b = (refs[r].anchor_mm for r in corridor.references)
+        a, b = (view(refs[r].anchor_mm) for r in corridor.references)
         element(
             "line",
             {
@@ -130,7 +175,10 @@ def render_floorplan(
         )
     for result in concept.items:
         item = result.item
-        if item.footprint_id and item.side == "front":
+        if item.item_id not in visible:
+            continue
+        sign = -1 if side == "back" else 1
+        if item.footprint_id:
             fp = load_footprint(
                 item.footprint_id,
                 source_file=Path(result.footprint_source_file)
@@ -138,7 +186,9 @@ def render_floorplan(
                 else None,
             ).spec
             for pad in fp.pads:
-                px, py = _transform((pad.x_mm, pad.y_mm), item.anchor_mm, item.rotation_deg)
+                px, py = view(
+                    _transform((sign * pad.x_mm, pad.y_mm), item.anchor_mm, item.rotation_deg)
+                )
                 element(
                     "circle",
                     {
@@ -148,8 +198,8 @@ def render_floorplan(
                         "fill": "#ffd166" if pad.name == "1" else "#d9e3e8",
                     },
                 )
-        px, py = item.anchor_mm
-        dx, dy = _transform((3, 0), (px, py), item.rotation_deg)
+        px, py = view(item.anchor_mm)
+        dx, dy = view(_transform((sign * 3, 0), item.anchor_mm, item.rotation_deg))
         element(
             "line",
             {
@@ -162,7 +212,8 @@ def render_floorplan(
             },
         )
     _, _, board_width, board_height = concept.board_bounds_mm
-    label(1, -1.7, f"{board_width:g} x {board_height:g} mm | top view | origin 0,0", 1.6)
+    caption = "top view | origin 0,0" if side == "front" else "bottom view | mirrored X"
+    label(1, -1.7, f"{board_width:g} x {board_height:g} mm | {caption}", 1.6)
     label(panel_x, y + 5, "VECTOR FLOORPLAN", 2.7)
     label(panel_x, y + 9, "Geometry and intent before PCB placement", 1.7)
     label(panel_x, y + 13, "Gold: pad 1 | pink: local +X direction", 1.6)
@@ -178,7 +229,7 @@ def render_floorplan(
             1.6,
         )
     label(panel_x, y + height - 3, "Planning corridors are not copper or electrical proof.", 1.5)
-    return ET.tostring(svg, encoding="unicode")
+    return svg
 
 
 def write_floorplan(
@@ -226,6 +277,10 @@ def review_floorplan(
         for k in ("reviewer_id", "rationale", "presentation_reference", "corridor_rationale")
     ):
         raise ValueError("floorplan review needs reviewer, rationale and presentation reference")
+    if assertion["presentation_reference"].startswith("display-v1/"):
+        from pcbsmith.floorplan_preview import Preview
+
+        Preview.load(root).require_reference(assertion["presentation_reference"])
     _validate_manifest(root, concept, manifest)
     return assertion
 
@@ -280,6 +335,8 @@ def require_native_floorplan_text(
     payload: str, layout: dict[str, Any], *, origin_mm: float
 ) -> None:
     """Check a planned native delta before writing the candidate."""
+    if not math.isfinite(origin_mm):
+        raise ValueError("nonfinite floorplan origin")
     tree = parse_sexpr(payload)
     footprints = _children(tree, "footprint")
     if len(footprints) != len(layout["placements"]):
@@ -293,14 +350,18 @@ def require_native_floorplan_text(
         coords = [float(_atom(x)) for x in child(fp, "at")[1:]]
         wanted = layout["placements"][ref]
         angle = coords[2] if len(coords) == 3 else 0
+        if _atom(child(fp, "layer")[1]) == "B.Cu":
+            angle += 180  # KiCad states back parts half a turn further on.
         if (
-            abs(coords[0] - origin_mm - wanted[0]) > 5.1e-4
+            len(coords) not in (2, 3)
+            or not all(math.isfinite(v) for v in (*coords, *wanted))
+            or abs(coords[0] - origin_mm - wanted[0]) > 5.1e-4
             or abs(coords[1] - origin_mm - wanted[1]) > 5.1e-4
             or abs((angle - wanted[2] + 180) % 360 - 180) > 1e-4
-            or _atom(child(fp, "layer")[1]) != "F.Cu"
+            or _atom(child(fp, "layer")[1])
+            != ("B.Cu" if ref in layout.get("part_flip", ()) else "F.Cu")
         ):
             raise ValueError(f"native placement differs from floorplan: {ref}")
-    # The generic adapter currently owns a rectangular zero-origin board outline.
     lines = [n for n in _children(tree, "gr_line") if _atom(child(n, "layer")[1]) == "Edge.Cuts"]
     corners = [
         (origin_mm, origin_mm),
@@ -311,6 +372,9 @@ def require_native_floorplan_text(
 
     def edge(a: Sequence[float], b: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         return tuple(sorted((tuple(round(v, 4) for v in a), tuple(round(v, 4) for v in b))))
+
+    if layout.get("outline") is not None:
+        corners = [(x + origin_mm, y + origin_mm) for x, y in layout["outline"]]
 
     actual = [
         edge(
@@ -330,12 +394,21 @@ def require_native_floorplan_text(
         actual = [edge(points[i], points[(i + 1) % 4]) for i in range(4)]
     elif rectangles:
         raise ValueError("native outline has unexpected extra geometry")
+    polygons = [n for n in _children(tree, "gr_poly") if _atom(child(n, "layer")[1]) == "Edge.Cuts"]
+    if polygons:
+        if len(polygons) != 1 or actual or layout.get("outline") is None:
+            raise ValueError("native outline has unexpected extra geometry")
+        pts = child(polygons[0], "pts")
+        vertices = [(float(_atom(pt[1])), float(_atom(pt[2]))) for pt in _children(pts, "xy")]
+        if len(vertices) != len(pts) - 1:
+            raise ValueError("native outline has unsupported polygon geometry")
+        actual = [edge(v, vertices[i - 1]) for i, v in enumerate(vertices)]
     if any(
         _atom(child(n, "layer")[1]) == "Edge.Cuts"
-        for kind in ("gr_poly", "gr_arc", "gr_circle")
+        for kind in ("gr_curve", "gr_arc", "gr_circle")
         for n in _children(tree, kind)
     ):
         raise ValueError("native outline has unsupported extra geometry")
-    expected = [edge(corners[i], corners[(i + 1) % 4]) for i in range(4)]
+    expected = [edge(v, corners[i - 1]) for i, v in enumerate(corners)]
     if sorted(actual) != sorted(expected):
         raise ValueError("native outline differs from floorplan")

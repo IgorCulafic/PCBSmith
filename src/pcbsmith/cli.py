@@ -203,6 +203,7 @@ from pcbsmith.reporting.review_pack import TestStep as ReviewTestStep
 from pcbsmith.review.authority_bundle import write_authority_review_bundle
 from pcbsmith.review.circuit_bundle import write_circuit_review_bundle
 from pcbsmith.review.visual_package import (
+    RenderProfile,
     ReviewFeatures,
     VisualReviewManifest,
     generate_visual_review_package,
@@ -2639,6 +2640,13 @@ def _cmd_asset_install(args: argparse.Namespace) -> int:
 
 
 def _cmd_visual_review(args: argparse.Namespace) -> int:
+    from functools import partial
+
+    from pcbsmith.kicad.cli import run_progress_guarded_camera
+
+    def report(message: str) -> None:
+        print(message, file=sys.stderr, flush=True)
+
     if args.stage == "final":
         from pcbsmith.mandatory_review import require_current_native_checks
 
@@ -2659,7 +2667,12 @@ def _cmd_visual_review(args: argparse.Namespace) -> int:
         features=features,
         model_preflight=preflight,
         source_revision=args.source_revision,
-        progress=lambda message: print(message, file=sys.stderr, flush=True),
+        profile=RenderProfile(three_d_long_edge_px=getattr(args, "three_d_long_edge_px", 3840)),
+        camera_runner=(
+            partial(run_progress_guarded_camera, progress=report)
+            if getattr(args, "guard_slow_cameras", False) else None
+        ),
+        progress=report,
     )
     print(json.dumps(manifest.model_dump(mode="json", by_alias=True), indent=2))
     return 0 if manifest.package_status != "generation_failed" else 1
@@ -3604,6 +3617,14 @@ def _finish_board_authority(
         )
     except BoardGenerationError as exc:
         preview_findings = (*preview_findings, str(exc))
+    # A clean DRC that leans on a scoped custom rule says so in the bundle.
+    from pcbsmith.kicad.project_rules import project_rule_notes
+
+    if board_file.with_suffix(".kicad_dru").is_file():
+        preview_findings = (
+            *preview_findings,
+            *project_rule_notes(component.footprint for component in board_netlist.components),
+        )
     if report.status == "passed":
         return (
             report.model_copy(
@@ -3975,6 +3996,53 @@ def _cmd_board_handover(args: argparse.Namespace) -> int:
     return 0 if report["cad_handover_ready"] else 1
 
 
+def _named_numbers(items: list[str] | None) -> dict[str, float]:
+    values = {}
+    for item in items or ():
+        name, sep, number = item.rpartition("=")
+        if not sep or not name:
+            raise ValueError(f"Expected NAME=NUMBER, got {item!r}")
+        values[name] = float(number)
+    return values
+
+
+def _cmd_board_physics(args: argparse.Namespace) -> int:
+    from pcbsmith.native_project import NativeProjectSpec
+    from pcbsmith.physics.board import analyse, analyse_project, netlist_from_board
+    from pcbsmith.physics.report import write_physics_report
+    from pcbsmith.rule_profiles import DEFAULT_PCB_RULE_PROFILE
+
+    board, output = Path(args.board), Path(args.output)
+    power = _named_numbers(args.power)
+    volts, amps = _named_numbers(args.voltage), _named_numbers(args.current)
+    if args.spec:
+        spec = NativeProjectSpec.model_validate_json(Path(args.spec).read_bytes())
+        spec = NativeProjectSpec.model_validate(spec.model_dump() | {
+            "net_voltages": spec.net_voltages | volts, "net_currents": spec.net_currents | amps,
+            "part_power_w": spec.part_power_w | power,
+        })
+        result = analyse_project(board, spec, ambient_c=args.ambient)
+    else:
+        from pcbsmith.kicad.saved_board import read_saved_board
+
+        saved = read_saved_board(board)
+        netlist = netlist_from_board(
+            saved, board.with_suffix(".kicad_sch"), net_voltages=volts, net_currents=amps,
+            ambient_max_c=args.ambient,
+        )
+        result = analyse(
+            saved, netlist, DEFAULT_PCB_RULE_PROFILE, ambient_c=args.ambient,
+            declared_power_w=power,
+        )
+    report = write_physics_report(result, board, output)
+    for finding in report["findings"]:
+        print(f"{finding['severity']} {finding['rule']} {finding['where']}: "
+              f"{finding['evidence']}")
+    print(f"Hottest point {report['hottest_c']} C at {report['ambient_c']} C ambient; "
+          f"{len(report['unknown'])} item(s) not known. {output / 'heat-map.html'}")
+    return 1 if report["blockers"] else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pcbsmith")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -3983,6 +4051,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     native_review.add_argument("request")
     native_review.set_defaults(func=_cmd_native_review_preflight)
+    physics = subparsers.add_parser(
+        "board-physics", help="estimate heat, voltage drop and via current on a saved board"
+    )
+    physics.add_argument("board", help="filled .kicad_pcb with its .kicad_sch beside it")
+    physics.add_argument("--spec", help="PCBSmith design specification")
+    physics.add_argument("--voltage", action="append", metavar="NET=VOLTS")
+    physics.add_argument("--current", action="append", metavar="NET=AMPS")
+    physics.add_argument("--power", action="append", metavar="REF=WATTS")
+    physics.add_argument("--ambient", type=float, help="air temperature in C")
+    physics.add_argument("--output", required=True, help="folder for the report")
+    physics.set_defaults(func=_cmd_board_physics)
     handover_parser = subparsers.add_parser(
         "board-handover", help="check CAD delivery and requested CAM without changing the board"
     )
@@ -4386,6 +4465,14 @@ def build_parser() -> argparse.ArgumentParser:
     visual_review_parser.add_argument("--model-preflight", required=True)
     visual_review_parser.add_argument("--source-revision")
     visual_review_parser.add_argument(
+        "--three-d-long-edge-px", type=int, choices=(1920, 3840), default=3840,
+        help="Explicit 3D camera target in pixels (default 3840). Does not change 2D evidence.",
+    )
+    visual_review_parser.add_argument(
+        "--guard-slow-cameras", action="store_true",
+        help="Allow an advancing 3D render up to 360 s within the original job limits.",
+    )
+    visual_review_parser.add_argument(
         "--native-checks", help="current ERC/DRC receipt directory; required for final rendering"
     )
     visual_review_parser.set_defaults(func=_cmd_visual_review)
@@ -4571,7 +4658,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="record placement-review decisions as a new immutable generation",
     )
     production_inspect_parser.add_argument("transaction_root")
-    production_inspect_parser.add_argument("--generation-id", required=True)
+    production_inspect_parser.add_argument(
+        "--generation-id", required=True,
+        help="Fresh successor ID for the inspection. The current generation is immutable.",
+    )
     production_inspect_parser.add_argument("--generation-sha256", required=True)
     production_inspect_parser.add_argument("--decisions", required=True)
     production_inspect_parser.add_argument("--reviewer", required=True)

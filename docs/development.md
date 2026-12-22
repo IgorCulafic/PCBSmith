@@ -43,6 +43,28 @@ Arial on macOS. Set `PCBSMITH_TEST_FONT` to a TTF path to override; a missing
 or unloadable font is an error, not a substituted visual baseline. Cross-OS
 visual parity remains a separate verification task.
 
+## Faster runs and measuring the checks
+
+- `tools/parallel_tests.py --output NEWDIR [--shards 8] [paths...]` runs the ordinary tests as
+  parallel processes and fails if any file reports nothing. Files that draw KiCad pictures
+  on every core run after the others. Use it while working;
+  `tools/verify.py` stays the authority.
+- `tools/fault_injection.py --output X.json` breaks good circuits on purpose and reports which
+  mistakes the electrical checks catch. Run it after changing a circuit rule: the correct
+  circuits must stay free of findings.
+- `python -m tools.fault_injection_holdout` does the same with circuits the rules were not
+  written against. Its first set was opened on 2026-12-21 and is no longer blind.
+- `pcbsmith board-physics BOARD --spec SPEC --output DIR` estimates heat and voltage drop.
+- `tools/external_review.py SCHEMATIC [--board BOARD] --output NEWDIR` runs the circuit and board
+  rules on somebody else's KiCad project. Nothing is declared there, so rules that need loads or
+  voltages stay quiet. Only circuit rule 7.29 blocks there; the other circuit rules say "please check"
+  ([why](implementation/false-stops-2026-12-22.md)). KiCad 5 schematics must be opened and saved in current KiCad first. See the
+  real-mistakes test (record kept locally).
+- `tools/check_component_cards.py [MPN...]` compares every fact of a component card with the text of
+  the cited datasheet page. Run it after writing or changing a card ([guide](component-card-guide.md)).
+  New datasheet PDFs are not in git: a card holds the address and SHA-256. Three encrypted PDFs need
+  the `cryptography` package, which is not a project dependency.
+
 ## Native dependencies
 
 Set `PCBSMITH_KICAD_CLI` to the KiCad CLI executable and `PCBSMITH_NGSPICE` to

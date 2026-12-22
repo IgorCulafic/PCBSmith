@@ -1,0 +1,395 @@
+{
+  "form": "pcb-design-form-1",
+  "title": "Worked example: button and light on USB-C",
+  "notes": "Shows how to fill in the form. It was never built. Copy the way of writing, not the circuit.",
+  "step1_request": {
+    "wishes": [
+      {
+        "customer_says": "When I press the button, the light goes on for ten minutes.",
+        "how": "SW1 pulls a controller pin low, the program lights D1 and counts the time",
+        "fulfilled_by": ["SW1", "U2", "D1"]
+      },
+      {
+        "customer_says": "It runs from my phone charger with USB-C.",
+        "how": "USB-C socket with two 5.1 k resistors, 3.3 V regulator",
+        "fulfilled_by": ["J1", "R1", "R2", "U1"]
+      },
+      {
+        "customer_says": "I want to change the program myself with my 3.3 V programmer.",
+        "how": "6-pin ISP plug",
+        "fulfilled_by": ["J2"]
+      }
+    ],
+    "supplies": [
+      {
+        "net": "VBUS",
+        "min_v": 4.4,
+        "max_v": 5.5,
+        "max_a": 0.5,
+        "basis": "assumed: unknown charger, lowest USB current"
+      }
+    ],
+    "loads": [
+      {
+        "name": "controller at 8 MHz",
+        "net": "V33",
+        "normal_a": 0.006,
+        "peak_a": 0.01,
+        "basis": "assumed, compare with the datasheet curve"
+      },
+      {
+        "name": "red light",
+        "net": "V33",
+        "normal_a": 0.0015,
+        "peak_a": 0.0015,
+        "basis": "own calculation in step 5"
+      }
+    ],
+    "temperature_c": [0, 40],
+    "max_board_mm": [50, 30],
+    "assumptions": ["The programmer works at 3.3 V."],
+    "open_questions": ["Which USB-C socket will be bought?"]
+  },
+  "step2_facts": {
+    "AP2112K-3.3TRG1": {
+      "source": {
+        "document": "PCBSmith part card AP2112K-3.3TRG1",
+        "revision": "reviewed",
+        "page": "DS39724 p2 Pin Descriptions (SOT25 pin 4) | DS39724 p2 Pin Descriptions (SOT25) | DS39724 p2 Pin Descriptions (SOT25); p3 Recommended Operating Conditions",
+        "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+      },
+      "body_mm": [2.8, 2.9],
+      "mount": "smd",
+      "numbering": "dual",
+      "supply_v": [2.5, 6.0],
+      "dropout_v": 0.4,
+      "pins": {
+        "1": {"name": "VIN", "kind": "power_in"},
+        "2": {"name": "GND", "kind": "ground"},
+        "3": {"name": "EN", "kind": "input"},
+        "4": {"name": "NC", "kind": "nc"},
+        "5": {"name": "VOUT", "kind": "power_out"}
+      },
+      "pitch_mm": 0.95
+    },
+    "ATtiny84A-SSU": {
+      "source": {
+        "document": "PCBSmith part card ATtiny84A-SSU",
+        "revision": "reviewed",
+        "page": "DS40002269A p8 Figure 1-1 | DS40002269A p8 Figure 1-1; p9 section 1.1.4",
+        "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
+      },
+      "body_mm": [6.0, 8.7],
+      "mount": "smd",
+      "numbering": "dual",
+      "supply_v": [1.8, 5.5],
+      "pins": {
+        "1": {"name": "VCC", "kind": "power_in"},
+        "2": {"name": "PB0", "kind": "io"},
+        "3": {"name": "PB1", "kind": "io"},
+        "5": {"name": "PB2", "kind": "io"},
+        "6": {"name": "PA7", "kind": "io"},
+        "7": {"name": "PA6", "kind": "io"},
+        "8": {"name": "PA5", "kind": "io"},
+        "9": {"name": "PA4", "kind": "io"},
+        "10": {"name": "PA3", "kind": "io"},
+        "11": {"name": "PA2", "kind": "io"},
+        "12": {"name": "PA1", "kind": "io"},
+        "13": {"name": "PA0", "kind": "io"},
+        "4": {"name": "~{RESET}/PB3", "kind": "input"},
+        "14": {"name": "GND", "kind": "ground"}
+      },
+      "pitch_mm": 1.27
+    },
+    "USB-C socket, 6 contacts": {
+      "not_checked": "example only: choose a real socket and take pins and size from its drawing",
+      "body_mm": [9.0, 7.5],
+      "mount": "smd",
+      "numbering": "other",
+      "pins": {
+        "A5": {"name": "CC1", "kind": "passive"},
+        "A9": {"name": "VBUS", "kind": "power_out"},
+        "A12": {"name": "GND", "kind": "ground"},
+        "B5": {"name": "CC2", "kind": "passive"},
+        "B9": {"name": "VBUS", "kind": "power_out"},
+        "B12": {"name": "GND", "kind": "ground"},
+        "SH": {"name": "SHIELD", "kind": "ground"}
+      }
+    },
+    "Pin header 2x3, 2.54 mm": {
+      "not_checked": "usual order of the 6-pin AVR plug: compare with the leaflet of your programmer",
+      "body_mm": [5.1, 7.6],
+      "mount": "tht",
+      "numbering": "other",
+      "pins": {
+        "1": {"name": "MISO", "kind": "passive"},
+        "2": {"name": "VCC", "kind": "passive"},
+        "3": {"name": "SCK", "kind": "passive"},
+        "4": {"name": "MOSI", "kind": "passive"},
+        "5": {"name": "RESET#", "kind": "passive"},
+        "6": {"name": "GND", "kind": "ground"}
+      }
+    }
+  },
+  "step2_parts": [
+    {
+      "ref": "J1",
+      "part": "USB-C socket, 6 contacts",
+      "value": "USB-C power",
+      "package": "SMD, shell tabs",
+      "purpose": "5 V input"
+    },
+    {
+      "ref": "F1",
+      "part": "Resettable fuse, 0.2 A hold, 6 V or more",
+      "value": "0.2 A",
+      "package": "1206",
+      "purpose": "limits the current from the USB input"
+    },
+    {
+      "ref": "R1",
+      "part": "Resistor 1 %",
+      "value": "5.1 k",
+      "package": "0603",
+      "purpose": "tells the charger on CC1 to switch on"
+    },
+    {
+      "ref": "R2",
+      "part": "Resistor 1 %",
+      "value": "5.1 k",
+      "package": "0603",
+      "purpose": "tells the charger on CC2 to switch on"
+    },
+    {
+      "ref": "U1",
+      "part": "AP2112K-3.3TRG1",
+      "value": "3.3 V 0.6 A",
+      "package": "SOT-23-5",
+      "purpose": "makes 3.3 V"
+    },
+    {
+      "ref": "C1",
+      "part": "Ceramic X7R 16 V",
+      "value": "1 uF",
+      "package": "0603",
+      "purpose": "input capacitor of U1",
+      "rated_v": 16
+    },
+    {
+      "ref": "C2",
+      "part": "Ceramic X7R 16 V",
+      "value": "1 uF",
+      "package": "0603",
+      "purpose": "output capacitor of U1",
+      "rated_v": 16
+    },
+    {
+      "ref": "U2",
+      "part": "ATtiny84A-SSU",
+      "value": "controller",
+      "package": "SOIC-14",
+      "purpose": "runs the program"
+    },
+    {
+      "ref": "C3",
+      "part": "Ceramic X7R 16 V",
+      "value": "100 nF",
+      "package": "0603",
+      "purpose": "supply capacitor of U2",
+      "rated_v": 16
+    },
+    {
+      "ref": "R3",
+      "part": "Resistor 1 %",
+      "value": "10 k",
+      "package": "0603",
+      "purpose": "holds RESET high"
+    },
+    {
+      "ref": "R4",
+      "part": "Resistor 1 %",
+      "value": "10 k",
+      "package": "0603",
+      "purpose": "holds the button line high"
+    },
+    {
+      "ref": "SW1",
+      "part": "Push button, 2 contacts",
+      "value": "button",
+      "package": "6 x 6 mm",
+      "purpose": "the button of the customer",
+      "body_mm": [8.0, 6.0]
+    },
+    {
+      "ref": "R5",
+      "part": "Resistor 1 %",
+      "value": "1 k",
+      "package": "0603",
+      "purpose": "sets the current of the light"
+    },
+    {
+      "ref": "D1",
+      "part": "LED red",
+      "value": "red",
+      "package": "0603",
+      "purpose": "the light of the customer; pin 1 is the cathode"
+    },
+    {
+      "ref": "J2",
+      "part": "Pin header 2x3, 2.54 mm",
+      "value": "ISP",
+      "package": "2 x 3, 2.54 mm",
+      "purpose": "loads the program"
+    },
+    {
+      "ref": "TP1",
+      "part": "Test pad",
+      "value": "GND",
+      "package": "1.5 mm pad",
+      "purpose": "ground clip for the first test",
+      "body_mm": [1.5, 1.5]
+    },
+    {
+      "ref": "TP2",
+      "part": "Test pad",
+      "value": "V33",
+      "package": "1.5 mm pad",
+      "purpose": "measures 3.3 V",
+      "body_mm": [1.5, 1.5]
+    },
+    {
+      "ref": "H1",
+      "part": "Hole M2.5",
+      "value": "2.7 mm",
+      "package": "6 mm kept free",
+      "purpose": "mounting",
+      "body_mm": [6, 6]
+    },
+    {
+      "ref": "H2",
+      "part": "Hole M2.5",
+      "value": "2.7 mm",
+      "package": "6 mm kept free",
+      "purpose": "mounting",
+      "body_mm": [6, 6]
+    }
+  ],
+  "step4_nets": {
+    "VBUS": ["J1.A9", "J1.B9", "F1.1"],
+    "V5": ["F1.2", "C1.1", "U1.1", "U1.3"],
+    "V33": ["U1.5", "C2.1", "C3.1", "U2.1", "R3.1", "R4.1", "J2.2", "TP2.1"],
+    "GND": [
+      "J1.A12",
+      "J1.B12",
+      "J1.SH",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "C2.2",
+      "U1.2",
+      "C3.2",
+      "U2.14",
+      "SW1.2",
+      "D1.1",
+      "J2.6",
+      "TP1.1"
+    ],
+    "CC1": ["J1.A5", "R1.1"],
+    "CC2": ["J1.B5", "R2.1"],
+    "RESET_N": ["U2.4", "R3.2", "J2.5"],
+    "BUTTON": ["U2.5", "R4.2", "SW1.1"],
+    "LED": ["U2.12", "R5.1"],
+    "LED_A": ["R5.2", "D1.2"],
+    "MOSI": ["U2.7", "J2.4"],
+    "MISO": ["U2.8", "J2.1"],
+    "SCK": ["U2.9", "J2.3"]
+  },
+  "step4_no_connect": {
+    "U1.4": "NC in the datasheet",
+    "U2.2": "free pin of the controller; the program makes it an input with pull-up",
+    "U2.3": "free pin of the controller; the program makes it an input with pull-up",
+    "U2.6": "free pin of the controller; the program makes it an input with pull-up",
+    "U2.10": "free pin of the controller; the program makes it an input with pull-up",
+    "U2.11": "free pin of the controller; the program makes it an input with pull-up",
+    "U2.13": "free pin of the controller; the program makes it an input with pull-up"
+  },
+  "step4_voltages": {"V5": [4.3, 5.5], "V33": [3.23, 3.37]},
+  "step5_calculations": [
+    {
+      "what": "heat of the regulator",
+      "for": ["U1"],
+      "expression": "(5.5 - 3.3) * 0.0115",
+      "result": 0.0253,
+      "unit": "W",
+      "limit": "<= 0.2"
+    },
+    {
+      "what": "lowest input of the regulator",
+      "for": ["U1"],
+      "expression": "4.3 - 3.37",
+      "result": 0.93,
+      "unit": "V above the output",
+      "limit": ">= 0.4"
+    },
+    {
+      "what": "current of the light",
+      "for": ["R5", "D1"],
+      "expression": "(3.37 - 1.9) / 1000 * 1000",
+      "result": 1.47,
+      "unit": "mA",
+      "limit": "1 .. 5"
+    },
+    {
+      "what": "fuse against the lasting load",
+      "for": ["F1"],
+      "expression": "0.2 / 0.0115",
+      "result": 17.4,
+      "unit": "times",
+      "limit": ">= 1.5"
+    }
+  ],
+  "step6_board": {"width_mm": 40, "height_mm": 25, "layers": 2},
+  "step6_placement": {
+    "J1": {"x_mm": 3.3, "y_mm": 12.5, "rotation": 90, "side": "top", "overhang_mm": 0.5},
+    "F1": {"x_mm": 10.5, "y_mm": 12.5, "rotation": 0, "side": "top"},
+    "R1": {"x_mm": 9.5, "y_mm": 9, "rotation": 0, "side": "top"},
+    "R2": {"x_mm": 9.5, "y_mm": 16, "rotation": 0, "side": "top"},
+    "U1": {"x_mm": 17, "y_mm": 12.5, "rotation": 0, "side": "top"},
+    "C1": {"x_mm": 13.9, "y_mm": 10.2, "rotation": 90, "side": "top"},
+    "C2": {"x_mm": 20.1, "y_mm": 10.2, "rotation": 90, "side": "top"},
+    "U2": {"x_mm": 29, "y_mm": 12.5, "rotation": 0, "side": "top"},
+    "C3": {"x_mm": 24.6, "y_mm": 7.6, "rotation": 90, "side": "top"},
+    "R3": {"x_mm": 29, "y_mm": 19.2, "rotation": 0, "side": "top"},
+    "R4": {"x_mm": 27, "y_mm": 21.5, "rotation": 0, "side": "top"},
+    "SW1": {"x_mm": 20, "y_mm": 20.5, "rotation": 0, "side": "top"},
+    "R5": {"x_mm": 28.5, "y_mm": 5.5, "rotation": 0, "side": "top"},
+    "D1": {"x_mm": 31.7, "y_mm": 5.5, "rotation": 0, "side": "top"},
+    "J2": {"x_mm": 36, "y_mm": 12.5, "rotation": 0, "side": "top"},
+    "TP1": {"x_mm": 10, "y_mm": 3, "rotation": 0, "side": "top"},
+    "TP2": {"x_mm": 13, "y_mm": 3, "rotation": 0, "side": "top"},
+    "H1": {"x_mm": 36.9, "y_mm": 3.1, "rotation": 0, "side": "top"},
+    "H2": {"x_mm": 3.1, "y_mm": 21.9, "rotation": 0, "side": "top"}
+  },
+  "step6_capacitors": {"C1": ["U1.1"], "C2": ["U1.5"], "C3": ["U2.1"]},
+  "step7_tracks": {
+    "VBUS": {"width_mm": 0.5, "current_a": 0.2},
+    "V5": {"width_mm": 0.5, "current_a": 0.2},
+    "V33": {"width_mm": 0.5, "current_a": 0.05},
+    "GND": {"width_mm": 0.5, "current_a": 0.2}
+  },
+  "step7_layout": [
+    "The back of the board is one ground area without long cuts.",
+    "Route C1, U1 and C2 first, short and wide, then the supply of U2 with C3.",
+    "Keep all copper at least 0.5 mm away from the board edge."
+  ],
+  "step8_before_order": [
+    "Compare the pads of J1, U1 and U2 with the package drawings.",
+    "ERC and DRC without errors, schematic and board agree."
+  ],
+  "step10_first_power_up": [
+    "Look at the solder joints, then measure VBUS, V5 and V33 to GND: no short.",
+    "Feed 5 V limited to 50 mA into J1, measure 3.3 V at TP2.",
+    "Read the signature of U2 with the programmer, then load the program.",
+    "Press the button: the light goes on, after ten minutes it goes off."
+  ]
+}

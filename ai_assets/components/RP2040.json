@@ -1,0 +1,601 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "RP2040",
+  "manufacturer": "Raspberry Pi",
+  "description": "Dual Cortex-M0+ microcontroller without internal flash: boots from external QSPI flash, core supply from its own 1.1 V regulator, QFN-56 7x7 mm. RP2040 Datasheet, Release 14.",
+  "symbol": "MCU_RaspberryPi:RP2040",
+  "footprint": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/rp2040.pdf",
+    "sha256": "32288d6569556cc8347a978b71af030f9e6d317f87f89f29b0c841cf016462c0",
+    "source_url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "2",
+      "name": "GPIO0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 RX"
+    },
+    {
+      "number": "3",
+      "name": "GPIO1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "4",
+      "name": "GPIO2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "5",
+      "name": "GPIO3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 TX"
+    },
+    {
+      "number": "6",
+      "name": "GPIO4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 RX"
+    },
+    {
+      "number": "7",
+      "name": "GPIO5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "8",
+      "name": "GPIO6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "9",
+      "name": "GPIO7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 TX"
+    },
+    {
+      "number": "10",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "11",
+      "name": "GPIO8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 RX"
+    },
+    {
+      "number": "12",
+      "name": "GPIO9",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "13",
+      "name": "GPIO10",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "14",
+      "name": "GPIO11",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 TX"
+    },
+    {
+      "number": "15",
+      "name": "GPIO12",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 RX"
+    },
+    {
+      "number": "16",
+      "name": "GPIO13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "17",
+      "name": "GPIO14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "18",
+      "name": "GPIO15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 TX"
+    },
+    {
+      "number": "19",
+      "name": "TESTEN",
+      "function": "input",
+      "requirement": "must_tie",
+      "note": "Factory test mode; tie to GND. Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p14",
+      "tie_class": "GND"
+    },
+    {
+      "number": "20",
+      "name": "XIN",
+      "function": "input",
+      "requirement": "required",
+      "note": "Crystal input, or a square-wave clock with XOUT left open. The USB bootloader needs 12 MHz (p13).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "21",
+      "name": "XOUT",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Crystal output; left disconnected when XIN is driven by a clock (p13).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "22",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "23",
+      "name": "DVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Core supply 1.05-1.16 V (p599), normally from VREG_VOUT (p152); 100 nF at each DVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.05,
+      "supply_max_v": 1.16
+    },
+    {
+      "number": "24",
+      "name": "SWCLK",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Debug clock; pulled up at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "25",
+      "name": "SWD/SWDIO",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Debug data (SWDIO in the pin drawing p588, SWD in the table); pulled up at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "26",
+      "name": "RUN",
+      "function": "reset",
+      "requirement": "required",
+      "note": "Low holds the chip in reset, high runs it; may be tied straight to IOVDD (p14). Pulled up at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p14"
+    },
+    {
+      "number": "27",
+      "name": "GPIO16",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 RX"
+    },
+    {
+      "number": "28",
+      "name": "GPIO17",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "29",
+      "name": "GPIO18",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p589 pin table"
+    },
+    {
+      "number": "30",
+      "name": "GPIO19",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 TX"
+    },
+    {
+      "number": "31",
+      "name": "GPIO20",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 RX"
+    },
+    {
+      "number": "32",
+      "name": "GPIO21",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "33",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "34",
+      "name": "GPIO22",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "35",
+      "name": "GPIO23",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI0 TX"
+    },
+    {
+      "number": "36",
+      "name": "GPIO24",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 RX"
+    },
+    {
+      "number": "37",
+      "name": "GPIO25",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "38",
+      "name": "GPIO26/ADC0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset. ADC input: must not exceed IOVDD even when ADC_AVDD is higher (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "39",
+      "name": "GPIO27/ADC1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset. ADC input: must not exceed IOVDD even when ADC_AVDD is higher (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 TX"
+    },
+    {
+      "number": "40",
+      "name": "GPIO28/ADC2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset. ADC input: must not exceed IOVDD even when ADC_AVDD is higher (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table; p14-15 Table 2 column F1",
+      "spi_data": "SPI1 RX"
+    },
+    {
+      "number": "41",
+      "name": "GPIO29/ADC3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Pulled down at reset. ADC input: must not exceed IOVDD even when ADC_AVDD is higher (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "42",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "43",
+      "name": "ADC_AVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "ADC supply 1.62-3.63 V (p599); ADC performance is compromised below 2.97 V. 100 nF at the pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "44",
+      "name": "VREG_VIN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Core regulator input 1.62-3.63 V (p599). Also feeds power-on reset and brown-out detection, so it must be powered even when the regulator is not used (p151). Needs 1 uF.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "45",
+      "name": "VREG_VOUT",
+      "function": "power_out",
+      "requirement": "optional",
+      "note": "Core regulator output, 1.1 V nominal, 100 mA max (p14). Must be wired to both DVDD pins (p152) and needs 1 uF; left open only with an external 1.1 V core supply.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p14"
+    },
+    {
+      "number": "46",
+      "name": "USB_DM",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "USB D-; a 27 ohm series resistor is required for USB.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table"
+    },
+    {
+      "number": "47",
+      "name": "USB_DP",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "USB D+; a 27 ohm series resistor is required for USB.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table"
+    },
+    {
+      "number": "48",
+      "name": "USB_VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "USB PHY supply, 3.135-3.63 V for working USB (p599). Must not be left unconnected; without USB any 1.8-3.3 V supply will do (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "49",
+      "name": "IOVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital I/O supply 1.62-3.63 V (p599); 100 nF close to each IOVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.62,
+      "supply_max_v": 3.63
+    },
+    {
+      "number": "50",
+      "name": "DVDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Core supply 1.05-1.16 V (p599), normally from VREG_VOUT (p152); 100 nF at each DVDD pin (p151).",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table; p599 Table 655",
+      "supply_min_v": 1.05,
+      "supply_max_v": 1.16
+    },
+    {
+      "number": "51",
+      "name": "QSPI_SD3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Boot flash interface; usable as GPIO only when no flash is attached (p13). Reset state not given in the table.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "52",
+      "name": "QSPI_SCLK",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Boot flash interface; usable as GPIO only when no flash is attached (p13). Pulled down at reset.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "53",
+      "name": "QSPI_SD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Boot flash interface; usable as GPIO only when no flash is attached (p13). Reset state not given in the table.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "54",
+      "name": "QSPI_SD2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Boot flash interface; usable as GPIO only when no flash is attached (p13). Reset state not given in the table.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "55",
+      "name": "QSPI_SD1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Boot flash interface; usable as GPIO only when no flash is attached (p13). Reset state not given in the table.",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "56",
+      "name": "QSPI_CSn/QSPI_SS_N",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Flash chip select, pulled up at reset. If it is low at start the boot ROM skips the flash and enters USB boot (p132).",
+      "locator": "RP2040 datasheet p588 pin drawing; p590 pin table"
+    },
+    {
+      "number": "57",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "The only ground connection: the central pad.",
+      "locator": "RP2040 datasheet p588 pin drawing; p591 pin table"
+    }
+  ],
+  "limits": {
+    "vdd_max_v": 3.63,
+    "iovdd_min_v": 1.62,
+    "usb_vdd_min_v": 3.135,
+    "dvdd_min_v": 1.05,
+    "dvdd_max_v": 1.16,
+    "io_over_supply_v": 0.3,
+    "input_high_min_at_3v3_v": 2.0,
+    "core_reg_iout_max_a": 0.1,
+    "dvdd_current_max_a": 0.0166,
+    "iovdd_current_max_a": 0.0355
+  },
+  "limit_sources": {
+    "vdd_max_v": "RP2040 datasheet p599 Table 655: IOVDD, VREG_VIN, USB_VDD and ADC_AVDD max 3.63 V (also the absolute maximum of IOVDD, p591). DVDD has its own maximum, see dvdd_max_v",
+    "iovdd_min_v": "RP2040 datasheet p599 Table 655: IOVDD, VREG_VIN and ADC_AVDD min 1.62 V. Not named vdd_min_v because the DVDD pins run at 1.1 V; the supply range of each pin is on the pin",
+    "usb_vdd_min_v": "RP2040 datasheet p599 Table 655: USB_VDD min 3.135 V, for working USB",
+    "dvdd_min_v": "RP2040 datasheet p599 Table 655: DVDD min 1.05 V",
+    "dvdd_max_v": "RP2040 datasheet p599 Table 655: DVDD max 1.16 V",
+    "io_over_supply_v": "RP2040 datasheet p592 Table 646: VIH max IOVDD + 0.3 V, standard and fault tolerant pins (absolute maximum IOVDD + 0.5 V, same page). Fault tolerant pins may see 3.63 V with IOVDD at 0 V (p589)",
+    "input_high_min_at_3v3_v": "RP2040 datasheet p592 Table 646: VIH min 2 V at IOVDD = 3.3 V",
+    "core_reg_iout_max_a": "RP2040 datasheet p14 Table 1: VREG_VOUT 100 mA max current",
+    "dvdd_current_max_a": "RP2040 datasheet p601 Table 658: Popcorn demo, maximum average DVDD current 16.6 mA; an example program, not a guaranteed limit",
+    "iovdd_current_max_a": "RP2040 datasheet p601 Table 658: Popcorn demo, maximum average IOVDD current 35.5 mA; an example program, not a guaranteed limit"
+  },
+  "part_names": [
+    {
+      "pattern": "RP2040",
+      "packages": [
+        "QFN-56"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "RP2040 datasheet p588 QFN-56 pinout, the only package"
+    },
+    {
+      "pattern": "SC0914(\\((7|13)\\))?",
+      "packages": [
+        "QFN-56"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "RP2040 datasheet p611 Table 659: order codes SC0914(7) and SC0914(13)"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "44",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 1e-06,
+      "severity": "warning",
+      "reason": "The core regulator must have 1 uF close to its input",
+      "locator": "RP2040 datasheet p155, 2.10.1 Application Circuit; p151"
+    },
+    {
+      "pin": "45",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 1e-06,
+      "severity": "warning",
+      "reason": "The core regulator must have 1 uF close to its output",
+      "locator": "RP2040 datasheet p155, 2.10.1 Application Circuit"
+    },
+    {
+      "pin": "26",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "RUN low keeps the chip in reset",
+      "locator": "RP2040 datasheet p14 Table 1"
+    },
+    {
+      "pin": "56",
+      "kind": "boot_level",
+      "level": "high",
+      "severity": "blocker",
+      "reason": "The boot ROM skips the flash when this chip select is low at start",
+      "locator": "RP2040 datasheet p132 boot sequence"
+    }
+  ],
+  "order_codes": [
+    {
+      "mpn": "SC0914(7)",
+      "symbol": "MCU_RaspberryPi:RP2040",
+      "locator": "RP2040 datasheet p611 Table 659: 7 inch reel"
+    },
+    {
+      "mpn": "SC0914(13)",
+      "symbol": "MCU_RaspberryPi:RP2040",
+      "locator": "RP2040 datasheet p611 Table 659: 13 inch reel"
+    }
+  ]
+}

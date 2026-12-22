@@ -17,6 +17,7 @@ from pcbsmith.kicad.export_divider_highpass_led import (
 from pcbsmith.kicad.export_mpu6050 import _no_connect
 from pcbsmith.kicad.identity import stable_kicad_uuid
 from pcbsmith.kicad.montenegro_env_display_board import MONTENEGRO_RULE_PROFILE
+from pcbsmith.kicad.project_rules import write_custom_rules
 from pcbsmith.kicad.symbols import (
     instance_pin_position,
     load_symbol,
@@ -151,6 +152,9 @@ def export_montenegro_env_display_to_kicad(
     project_file = output_dir / f"{project_name}.kicad_pro"
     schematic_file = output_dir / f"{project_name}.kicad_sch"
     project_file.write_text(_render_project(profile=MONTENEGRO_RULE_PROFILE), encoding="utf-8")
+    write_custom_rules(
+        project_file, (component.footprint for component in circuit.components)
+    )
     schematic_file.write_text(_render_schematic(circuit, project_name), encoding="utf-8")
     return {"project_file": str(project_file), "schematic_file": str(schematic_file)}
 

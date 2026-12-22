@@ -1,0 +1,125 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "BME280",
+  "manufacturer": "Bosch Sensortec",
+  "description": "Humidity, pressure and temperature sensor, I2C or SPI, metal-lid LGA-8 2.5 x 2.5 mm, pins numbered clockwise in top view. CSB at VDDIO selects I2C; CSB pulled low once selects SPI until the next power-on reset. SDO sets the I2C address: GND 0x76, VDDIO 0x77. Inputs need 80 % of VDDIO for HIGH. BST-BME280-DS001-24, revision 1.24, February 2024 (page footers still say revision 1.23).",
+  "symbol": "Sensor:BME280",
+  "footprint": "Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bme280.pdf",
+    "sha256": "a2ccdb449fec94380742fe8eec851a11d9bd4142252d332b34682b4deecd7d89",
+    "source_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "BST-BME280-DS001 p38 Table 35"
+    },
+    {
+      "number": "2",
+      "name": "CSB",
+      "function": "input",
+      "requirement": "required",
+      "note": "Chip select, active low, 70-190 kOhm internal pull-up. I2C: connect directly to VDDIO; from a programmable pin it must already be at VDDIO during power-on reset, or the part locks in SPI mode. SPI: driven by the controller.",
+      "locator": "BST-BME280-DS001 p38 Table 35; p32 6.1; p39 7.2 notes; p35 Rpull"
+    },
+    {
+      "number": "3",
+      "name": "SDI",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "I2C: SDA, needs an external pull-up to VDDIO. SPI: data in (data in and out with 3 wires).",
+      "locator": "BST-BME280-DS001 p38 Table 35; p33 6.2"
+    },
+    {
+      "number": "4",
+      "name": "SCK",
+      "function": "input",
+      "requirement": "required",
+      "note": "I2C: SCL. SPI: clock.",
+      "locator": "BST-BME280-DS001 p38 Table 35"
+    },
+    {
+      "number": "5",
+      "name": "SDO",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "I2C: address bit 0, GND = 0x76, VDDIO = 0x77; must not float, or the address is undefined. 4-wire SPI: data out. 3-wire SPI is the exception: do not connect.",
+      "locator": "BST-BME280-DS001 p38 Table 35; p32-33 6.2"
+    },
+    {
+      "number": "6",
+      "name": "VDDIO",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Interface supply, 1.2-3.6 V. No interface pin may be high while VDDIO is off.",
+      "locator": "BST-BME280-DS001 p38 Table 35; p8 Table 1; p14 3.2",
+      "supply_min_v": 1.2,
+      "supply_max_v": 3.6
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "BST-BME280-DS001 p38 Table 35"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Main supply, 1.71-3.6 V.",
+      "locator": "BST-BME280-DS001 p38 Table 35; p8 Table 1",
+      "supply_min_v": 1.71,
+      "supply_max_v": 3.6
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vdd_max_v": 3.6,
+    "io_over_supply_v": 0.3,
+    "icc_max_a": 0.000714
+  },
+  "limit_sources": {
+    "vdd_max_v": "BST-BME280-DS001 p8 Table 1, VDD and VDDIO max 3.6 V (absolute maximum 4.25 V, p13)",
+    "io_over_supply_v": "BST-BME280-DS001 p13 Table 5, any interface pin -0.3 V to VDDIO + 0.3 V",
+    "icc_max_a": "BST-BME280-DS001 p8 Table 1, current during pressure measurement max 714 uA at -40 C"
+  },
+  "part_names": [
+    {
+      "pattern": "BME280",
+      "packages": [
+        "LGA-8-2.5x2.5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BST-BME280-DS001 p2 Key features, 2.5 x 2.5 mm LGA, the only package"
+    },
+    {
+      "pattern": "0 ?273 ?141 ?185",
+      "packages": [
+        "LGA-8-2.5x2.5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BST-BME280-DS001 p1 Sales Part Number 0 273 141 185"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "2",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "A grounded CSB disables I2C, and SPI transfers start and stop on CSB edges, so neither interface works. For I2C connect CSB directly to VDDIO.",
+      "locator": "BST-BME280-DS001 p32 6.1 Interface selection; p34 6.3 SPI interface"
+    }
+  ]
+}

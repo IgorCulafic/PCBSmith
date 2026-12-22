@@ -1,4 +1,4 @@
-"""One/two/four-layer rectangular Freerouting bridge; native validation stays mandatory."""
+"""One/two/four-layer Freerouting bridge, any outline; native validation stays mandatory."""
 
 from __future__ import annotations
 
@@ -6,11 +6,12 @@ import hashlib
 import json
 import math
 import subprocess
+from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import Field
 
@@ -34,6 +35,10 @@ from pcbsmith.routing_ir import RouteCandidateResult, RouteRequest
 from pcbsmith.rule_profiles import PcbRuleProfile
 from pcbsmith.semantic_ir import SemanticIrModel
 
+if TYPE_CHECKING:
+    from shapely.geometry import Polygon
+    from shapely.geometry.base import BaseGeometry
+
 
 class FreeroutingProductionConfig(SemanticIrModel):
     backend: Literal["router:freerouting-v2.3.0"] = "router:freerouting-v2.3.0"
@@ -42,6 +47,8 @@ class FreeroutingProductionConfig(SemanticIrModel):
     kicad_python: str
     process_seconds: int = Field(gt=0, le=900)
     max_passes: int = Field(gt=0, le=100)
+    # Lead every chip pin out to a via first. Helps dense chips, costs extra vias.
+    pin_escapes: bool = Field(default=False, exclude_if=lambda value: not value)
 
     def preflight(self) -> None:
         verify_external_tool_binding(self.binding)
@@ -50,8 +57,181 @@ class FreeroutingProductionConfig(SemanticIrModel):
                 raise ValueError("Freerouting native runtime is missing: " + path)
 
 
+def _dsn_points(points: Iterable[tuple[float, ...]]) -> list[str]:
+    o = BOARD_SHEET_ORIGIN_MM
+    return [f"{v:.1f}" for x, y, *_ in points for v in ((x + o) * 1000, -(y + o) * 1000)]
+
+
+def _is_hole(keepout: SList, layout: BoardLayout) -> bool:
+    """True for the exported form of a board cutout, false for any other blocked area."""
+    from shapely.geometry import Polygon
+
+    for polygon in _children(keepout, "polygon"):
+        values = [float(_atom(v)) / 1000 for v in polygon[3:]]
+        o = BOARD_SHEET_ORIGIN_MM
+        points = [(x - o, -y - o) for x, y in zip(values[::2], values[1::2], strict=True)]
+        shape = Polygon(points)
+        for cutout in layout.cutouts:
+            hole = Polygon(cutout.points)
+            if shape.symmetric_difference(hole).area < 0.05 * hole.area:
+                return True
+    return False
+
+
+def _convex_pieces(area: BaseGeometry) -> list[Polygon]:
+    """Split an area into few convex pieces: triangles, joined while they stay convex.
+
+    Few pieces matter: with 200 triangles Freerouting's optimizer needed five minutes
+    for a ring it had routed in twenty seconds.
+    """
+    import shapely
+    from shapely.geometry import Polygon
+
+    pieces = [
+        g
+        for g in shapely.constrained_delaunay_triangles(area).geoms
+        if isinstance(g, Polygon) and g.area > 1e-4
+    ]
+    joined = True
+    while joined:
+        joined = False
+        for i in range(len(pieces)):
+            j = i + 1
+            while j < len(pieces):
+                both = pieces[i].union(pieces[j])
+                if isinstance(both, Polygon) and both.convex_hull.area - both.area < 1e-3:
+                    # The hull adds less than 0.001 mm2 and is certainly convex.
+                    hull = both.convex_hull
+                    assert isinstance(hull, Polygon)
+                    pieces[i], joined = hull, True
+                    del pieces[j]
+                else:
+                    j += 1
+    return pieces
+
+
+def _shaped_keepouts(
+    layout: BoardLayout, edge_mm: float, clearance_mm: float, layers: tuple[str, ...]
+) -> list[SList]:
+    """Everything around and inside an odd outline that must stay free, as convex keepouts.
+
+    Freerouting accepts an outline with inward corners but then leaves easy connections
+    open (trial boards, 2026-12-22). It copes well with a rectangle and blocked areas.
+    The areas start where the router's own clearance adds up to the edge distance.
+    """
+    import shapely
+    from shapely.geometry import Polygon, box
+
+    grow = max(edge_mm - clearance_mm, 0.0) + 0.01
+    blocked: list[BaseGeometry] = [
+        Polygon(c.points).buffer(grow, join_style="mitre") for c in layout.cutouts
+    ]
+    if layout.outline is not None:
+        allowed = Polygon(layout.outline).buffer(-grow, join_style="mitre")
+        if allowed.is_empty or not isinstance(allowed, Polygon):
+            raise ValueError(
+                "the edge distance cuts this outline into separate routing areas; "
+                "widen the narrow place of the board"
+            )
+        x0, y0, x1, y1 = Polygon(layout.outline).bounds
+        blocked.append(box(x0 - 1, y0 - 1, x1 + 1, y1 + 1).difference(allowed))
+    # Curves are drawn with many short edges; 5 um keeps them exact enough and fast.
+    area = shapely.unary_union(blocked).simplify(0.005)
+    pieces = _convex_pieces(area)
+    return [
+        [
+            "keepout",
+            QuotedString(f"shape-{index}-{layer}"),
+            ["polygon", layer, "0", *_dsn_points(piece.exterior.coords)],
+        ]
+        for index, piece in enumerate(pieces)
+        for layer in layers
+    ]
+
+
+# A wide track may narrow to enter a pad, but only this close to that pad (guide: keep
+# neck-downs short). Beyond it a narrow piece would silently replace the wide track.
+NECK_REACH_MM = 3.0
+# Freerouting draws its pin escapes at three quarters of the net's width, and longer.
+ESCAPE_REACH_MM = 6.0
+ESCAPE_WIDTH_SHARE = 0.749
+
+
+def required_clearance_mm(board_text: str, profile: PcbRuleProfile) -> float:
+    """The gap the router must keep so KiCad's other distance rules hold as well.
+
+    Freerouting knows one gap between copper. KiCad also checks copper to drilled holes,
+    and some library parts ask for a larger gap of their own (trial boards, 2026-12-22).
+    """
+    geometry, spacing = profile.geometry, profile.fab_spacing
+    ring = (geometry.routing_via_diameter_mm - geometry.routing_via_drill_mm) / 2
+    parts = _children(parse_sexpr(board_text), "footprint")
+    own = [float(_atom(node[1])) for part in parts for node in _children(part, "clearance")]
+    wanted = max(spacing.minimum_hole_to_copper_mm - ring, *own, 0.0)
+    if wanted <= spacing.minimum_copper_clearance_mm:
+        return spacing.minimum_copper_clearance_mm
+    # Asking for more than the pins of a chip leave between them blocks every pin.
+    # The router's own neck-down is 0.2 um wider than the pad; KiCad forgives 0.5 um.
+    narrowest = min((_narrowest_pad_gap(part) for part in parts), default=math.inf) - 0.0004
+    return max(spacing.minimum_copper_clearance_mm, round(min(wanted, narrowest), 4))
+
+
+def _narrowest_pad_gap(part: SList) -> float:
+    """Smallest gap between two pads of one part that belong to different nets."""
+    from shapely.affinity import rotate, translate
+    from shapely.geometry import box
+
+    place = [float(_atom(v)) for v in _children(part, "at")[0][1:]]
+    turn = place[2] if len(place) > 2 else 0.0
+    shapes: list[tuple[str, BaseGeometry]] = []
+    for pad in _children(part, "pad"):
+        if _atom(pad[2]) == "np_thru_hole":
+            continue
+        at = [float(_atom(v)) for v in _children(pad, "at")[0][1:]]
+        w, h = (float(_atom(v)) / 2 for v in _children(pad, "size")[0][1:3])
+        angle = (at[2] if len(at) > 2 else 0.0) - turn
+        shape = translate(rotate(box(-w, -h, w, h), -angle, origin=(0, 0)), at[0], at[1])
+        net = _children(pad, "net")
+        shapes.append((_atom(net[0][-1]) if net else f"~{len(shapes)}", shape))
+    return min(
+        (
+            a.distance(b)
+            for i, (one, a) in enumerate(shapes)
+            for two, b in shapes[i + 1 :]
+            if one != two and not a.intersects(b)
+        ),
+        default=math.inf,
+    )
+
+
+def _pads_by_net(tree: SList) -> dict[str, list[tuple[float, float, float]]]:
+    """Centre and half diagonal of every component pad, per net, in board coordinates."""
+    from pcbsmith.kicad.library import rotate_offset
+
+    result: dict[str, list[tuple[float, float, float]]] = {}
+    for part in _children(tree, "footprint"):
+        place = [float(_atom(v)) for v in _children(part, "at")[0][1:]]
+        for pad in _children(part, "pad"):
+            net = _children(pad, "net")
+            if not net:
+                continue
+            at = [float(_atom(v)) for v in _children(pad, "at")[0][1:3]]
+            size = [float(_atom(v)) for v in _children(pad, "size")[0][1:3]]
+            dx, dy = rotate_offset(at[0], at[1], place[2] if len(place) > 2 else 0.0)
+            o = BOARD_SHEET_ORIGIN_MM
+            result.setdefault(_atom(net[0][-1]), []).append(
+                (place[0] + dx - o, place[1] + dy - o, math.hypot(*size) / 2)
+            )
+    return result
+
+
 def constrain_freerouting_dsn(
-    payload: str, layout: BoardLayout, request: RouteRequest, edge_mm: float
+    payload: str,
+    layout: BoardLayout,
+    request: RouteRequest,
+    edge_mm: float,
+    *,
+    clearance_mm: float = 0.0,
 ) -> bytes:
     from pcbsmith.copper_layers import ordered_copper_layers
 
@@ -68,8 +248,8 @@ def constrain_freerouting_dsn(
         raise ValueError(
             "Freerouting requires no vias for F.Cu and one through-via technology otherwise"
         )
-    if layout.outline is not None or layout.cutouts or layout.zones or layout.segments:
-        raise ValueError("production DSN translation requires an unrouted rectangle")
+    if layout.zones or layout.segments:
+        raise ValueError("production DSN translation requires an unrouted board")
     # SPECCTRA's quote declaration contains a bare quote, unlike KiCad S-expressions.
     tree = parse_sexpr(payload.replace('(string_quote ")', "(string_quote double_quote)"))
     if _atom(_children(tree, "unit")[0][1]) != "um":
@@ -166,16 +346,26 @@ def constrain_freerouting_dsn(
     via_choices(tree)
 
     widths = {name: c.preferred_width_mm for c in request.width_constraints for name in c.net_names}
-    clearance = max(c.minimum_clearance_mm for c in request.clearance_constraints)
+    clearance = max(
+        clearance_mm, *(c.minimum_clearance_mm for c in request.clearance_constraints)
+    )
     # A conservative centreline keep-in includes the largest trace radius.
     inset = (
         edge_mm + max([*widths.values(), *(v.diameter_mm for v in request.via_technologies)]) / 2
     )
     o = BOARD_SHEET_ORIGIN_MM
+    boundary = _children(structure, "boundary")[0]
     x0, x1 = (o + inset) * 1000, (o + layout.width_mm - inset) * 1000
     y0, y1 = -(o + inset) * 1000, -(o + layout.height_mm - inset) * 1000
-    boundary = _children(structure, "boundary")[0]
     boundary[:] = ["boundary", ["rect", "pcb", str(x0), str(y1), str(x1), str(y0)]]
+    if layout.outline is not None or layout.cutouts:
+        # KiCad exports board holes as nameless keepouts at their bare edge; ours replace them.
+        structure[:] = [
+            n
+            for n in structure
+            if not (isinstance(n, list) and n and _atom(n[0]) == "keepout" and _is_hole(n, layout))
+        ]
+        structure.extend(_shaped_keepouts(layout, edge_mm, clearance, copper_layers))
 
     def gaps(node: Any) -> None:
         if isinstance(node, list):
@@ -185,6 +375,10 @@ def constrain_freerouting_dsn(
                 gaps(child)
 
     gaps(tree)
+    # Pin escapes ignore the net classes and take the board-wide default width.
+    for rule in _children(structure, "rule"):
+        for width in _children(rule, "width"):
+            width[1] = str(min(widths.values()) * 1000)
     # Each exported class must carry exactly the requested width for its nets.
     network = _children(tree, "network")[0]
     restrictions = {n: c for c in request.net_layer_constraints for n in c.net_names}
@@ -351,7 +545,9 @@ def normalize_serialized_route_segments(tracks: list[TrackSegment]) -> tuple[Tra
 
 
 def read_single_sided_routes(
-    board: Path, source: Path, layout: BoardLayout, request: RouteRequest
+    board: Path, source: Path, layout: BoardLayout, request: RouteRequest,
+    *,
+    pin_escapes: bool = False,
 ) -> BoardLayout:
     from pcbsmith.production_routing import native_save_readback_matches
 
@@ -373,8 +569,19 @@ def read_single_sided_routes(
     tree = parse_sexpr(board.read_text(encoding="utf-8"))
     nets = {_atom(n[1]): _atom(n[2]) for n in _children(tree, "net") if len(n) > 2}
     widths = {name: c.preferred_width_mm for c in request.width_constraints for name in c.net_names}
+    minimums = {name: c.minimum_width_mm for c in request.width_constraints for name in c.net_names}
+    pads = _pads_by_net(tree)
+    reach = ESCAPE_REACH_MM if pin_escapes else NECK_REACH_MM
+    thinnest = ESCAPE_WIDTH_SHARE if pin_escapes else 1.0
     tracks = []
     restrictions = {n: c for c in request.net_layer_constraints for n in c.net_names}
+
+    def enters_pad(net: str, points: Iterable[tuple[float, float]]) -> bool:
+        ends = tuple(points)
+        return any(
+            all(math.hypot(x - px, y - py) <= half + reach for x, y in ends)
+            for px, py, half in pads.get(net, ())
+        )
 
     def coordinate(value: Any) -> float:
         return float(Decimal(_atom(value)) - Decimal(str(BOARD_SHEET_ORIGIN_MM)))
@@ -385,10 +592,12 @@ def read_single_sided_routes(
         net = nets.get(net, net)
         layer = _atom(_children(seg, "layer")[0][1])
         width = float(_atom(_children(seg, "width")[0][1]))
+        ends = tuple((coordinate(p[1]), coordinate(p[2])) for p in (start, end))
         if (
             layer not in request.allowed_layers
             or net not in widths
-            or width + 0.000001 < widths[net]
+            or width + 0.000001 < minimums[net] * thinnest
+            or (width + 0.000001 < widths[net] and not enters_pad(net, ends))
         ):
             raise ValueError("SES route violates layer or requested minimum width")
         if net in restrictions and layer not in restrictions[net].effective_trace_layers:
@@ -478,7 +687,11 @@ def route_freerouting_production(
         "export",
     )
     dsn = constrain_freerouting_dsn(
-        raw.read_text(), layout, request, profile.fab_spacing.minimum_copper_to_edge_mm
+        raw.read_text(),
+        layout,
+        request,
+        profile.fab_spacing.minimum_copper_to_edge_mm,
+        clearance_mm=required_clearance_mm(board.read_text(encoding="utf-8"), profile),
     )
     checked = False
 
@@ -497,7 +710,33 @@ def route_freerouting_production(
                 target = target.with_name("imported" + target.suffix)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((board.parent / relative).read_bytes())
-        result = read_single_sided_routes(imported, board, layout, request)
+        # Escapes come back thinner than asked; the caller widens them again
+        # (pcbsmith.track_widening) and must refuse what stays below the minimum.
+        result = read_single_sided_routes(
+            imported, board, layout, request, pin_escapes=config.pin_escapes
+        )
+        (work / "neck-downs.json").write_text(
+            json.dumps(
+                {
+                    "reach_mm": ESCAPE_REACH_MM if config.pin_escapes else NECK_REACH_MM,
+                    "narrower_than_asked": [
+                        {
+                            "net": s.net_name,
+                            "layer": s.layer,
+                            "from_mm": [s.x1, s.y1],
+                            "to_mm": [s.x2, s.y2],
+                            "width_mm": s.width_mm,
+                            "asked_mm": widths[s.net_name],
+                        }
+                        for s in result.segments
+                        if s.width_mm + 0.000001 < widths[s.net_name]
+                    ],
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
         (work / "serialized-segment-normalization.json").write_text(
             json.dumps(
                 {
@@ -530,4 +769,5 @@ def route_freerouting_production(
         ses_importer=importer,
         java_executable=config.java_executable,
         completion_verifier=lambda: checked,
+        pin_escapes=config.pin_escapes,
     )

@@ -629,6 +629,7 @@ def run_freerouting_dsn_ses_candidate(
     java_executable: str = "java",
     executor: ExternalProcessExecutor = run_external_process,
     completion_verifier: Callable[[], bool] | None = None,
+    pin_escapes: bool = False,
 ) -> RouteCandidateResult:
     """Run a pinned Freerouting JAR through the retained DSN/SES boundary."""
 
@@ -710,8 +711,10 @@ def run_freerouting_dsn_ses_candidate(
         "-mt",
         "1",
         "--gui.enabled=false",
-        "--router.fanout.enabled=false",
-        "--router.automatic_neckdown=false",
+        f"--router.fanout.enabled={'true' if pin_escapes else 'false'}",
+        # Only where a wide track enters a narrower pad; the import bounds and records it.
+        "--router.automatic_neckdown=true",
+        "--router.optimizer.enabled=false",
         "-da",
         "--logging.file.enabled=false",
         f"--user_data_path={candidate_directory / 'engine' / 'user-data'}",

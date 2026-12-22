@@ -106,3 +106,45 @@ def test_art_connector_is_vertical_with_polarity_marks() -> None:
     board_text = render_board_from_layout(netlist, layout)
     assert '(fp_text user "+"' in board_text
     assert '(fp_text user "-"' in board_text
+
+
+def test_embedded_footprint_zones_land_in_board_coordinates(tmp_path) -> None:
+    """Rulebook 14.16: a module keepout must be stored where KiCad enforces it.
+
+    KiCad keeps footprint zones in BOARD coordinates in board files. Before
+    2026-12-14 the embedding copied them local, so the ESP32 antenna keepout landed
+    near the board origin and KiCad never checked it.
+    """
+    from pcbsmith.kicad.library import render_embedded_footprint
+    from pcbsmith.kicad.saved_board import read_saved_board
+
+    for rotation, flip in ((0.0, False), (-90.0, False), (90.0, True)):
+        text = render_embedded_footprint(
+            load_footprint("RF_Module:ESP32-C3-WROOM-02"),
+            reference="U1",
+            value="ESP32",
+            x_mm=60.0,
+            y_mm=80.0,
+            rotation=rotation,
+            uuid_path="abcd-1234",
+            pad_nets={},
+            flip=flip,
+        )
+        board = tmp_path / f"esp-{rotation}-{flip}.kicad_pcb"
+        board.write_text(
+            '(kicad_pcb (version 20260206) (generator "pcbnew") '
+            '(layers (0 "F.Cu" signal) (2 "B.Cu" signal)) ' + text + ")",
+            encoding="utf-8",
+        )
+        module = read_saved_board(board).footprints[0]
+        keepout = next(z for z in module.zones if z.is_keepout)
+        assert not keepout.misplaced
+        (x0, y0), (x1, y1) = module.courtyard or ((0, 0), (0, 0))
+        assert all(x0 - 0.01 <= x <= x1 + 0.01 and y0 - 0.01 <= y <= y1 + 0.01
+                   for x, y in keepout.outline)
+        pads_x = [p.x for p in module.pads]
+        pads_y = [p.y for p in module.pads]
+        # The antenna end is beyond the pad field, never on top of it.
+        cx = sum(x for x, _ in keepout.outline) / len(keepout.outline)
+        cy = sum(y for _, y in keepout.outline) / len(keepout.outline)
+        assert not (min(pads_x) < cx < max(pads_x) and min(pads_y) < cy < max(pads_y))

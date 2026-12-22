@@ -1,0 +1,133 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "PCA9306DCUR",
+  "manufacturer": "Texas Instruments",
+  "description": "Two-channel bidirectional I2C voltage-level translator with enable, VSSOP-8 (DCU, 2.3 x 2 mm, 0.5 mm pitch). VREF1 is the lower side and VREF2 at least 0.6 V higher. SCPS113O, September 2023.",
+  "symbol": "Interface:PCA9306",
+  "footprint": "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/pca9306.pdf",
+    "sha256": "1cd97c734729f2bfca26ccaa93521c04c373568e4ebe6d892267dba2571e21e6",
+    "source_url": "https://www.ti.com/lit/gpn/pca9306"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1"
+    },
+    {
+      "number": "2",
+      "name": "VREF1",
+      "function": "reference",
+      "requirement": "required",
+      "note": "Low-side supply, joined directly to it; for translation 1.2 V up to VREF2 - 0.6 V. Receives the bias current from VREF2: an LDO that cannot sink it needs a weak pull-down here.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p5 section 6.3 note 1; p14-15 section 8.1.7"
+    },
+    {
+      "number": "3",
+      "name": "SCL1",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "Clock, low-voltage side; open-drain bus with its pull-up to VREF1.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p16 section 8.3.2"
+    },
+    {
+      "number": "4",
+      "name": "SDA1",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "Data, low-voltage side; open-drain bus with its pull-up to VREF1.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p16 section 8.3.2"
+    },
+    {
+      "number": "5",
+      "name": "SDA2",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "Data, high-voltage side; pull-up to the high-side supply required.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p18 section 9.2.2.1"
+    },
+    {
+      "number": "6",
+      "name": "SCL2",
+      "function": "gpio",
+      "requirement": "required",
+      "note": "Clock, high-voltage side; pull-up to the high-side supply required.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p18 section 9.2.2.1"
+    },
+    {
+      "number": "7",
+      "name": "VREF2",
+      "function": "reference",
+      "requirement": "required",
+      "note": "High-side reference, only through a resistor (typically 200 kOhm) to the high-side supply, never directly: the pass transistor to VREF1 could then carry a destructive current. It settles about 0.6 V above VREF1. 100 pF to ground is recommended.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p10-11 section 8.1.2; p18 section 9.2.2.1"
+    },
+    {
+      "number": "8",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "required",
+      "note": "For translation it must be joined to VREF2, so both share the 200 kOhm resistor. Low disconnects both channels; Figure 9-2 does this by feeding the 200 kOhm resistor from the enable signal instead of the supply. Only with VREF1 = VREF2 (switch use) is it driven on its own, up to VREF2 + 0.6 V.",
+      "locator": "SCPS113O p4 Figure 5-2 and Table 5-1; p18 section 9.2.2.1; p18 Figure 9-2; p13 Figure 8-5; p16 section 8.4"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 1.2,
+    "vcc_max_v": 5.5,
+    "io_max_v": 7.0,
+    "theta_ja_c_per_w": 275.5,
+    "tj_max_c": 125.0
+  },
+  "limit_sources": {
+    "vcc_min_v": "SCPS113O p5 section 6.3 note 1: VREF1 from 1.2 V for translation (VREF2 at least VREF1 + 0.6 V)",
+    "vcc_max_v": "SCPS113O p5 Recommended Operating Conditions, VREF1 and VREF2 max (absolute maximum 7 V)",
+    "io_max_v": "SCPS113O p5 Absolute Maximum Ratings, VI and VI/O (recommended maximum 5.5 V)",
+    "theta_ja_c_per_w": "SCPS113O p6 Thermal Information, RthJA, DCU",
+    "tj_max_c": "SCPS113O p5 Absolute Maximum Ratings, Tj(max)"
+  },
+  "part_names": [
+    {
+      "pattern": "PCA9306",
+      "packages": [
+        "VSSOP-8-SMALL"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SCPS113O p4 Figure 5-2; p24 orderable parts (also sold as SSOP DCT and X2SON DQE with the same pin order, and DSBGA)"
+    },
+    {
+      "pattern": "PCA9306DCU[RT]?",
+      "packages": [
+        "VSSOP-8-SMALL"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SCPS113O p24 orderable parts, VSSOP (DCU)"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "8",
+      "kind": "joined",
+      "to": "pin:7",
+      "severity": "warning",
+      "reason": "For level translation EN and VREF2 are joined and share one resistor of about 200 kOhm to the high-side supply. (Not for use as a plain switch with VREF1 = VREF2.)",
+      "locator": "SCPS113O p18 section 9.2.2.1"
+    },
+    {
+      "pin": "7",
+      "kind": "not_tied",
+      "to": "supply",
+      "severity": "blocker",
+      "reason": "Tied directly, the pass transistor between VREF2 and VREF1 can carry a destructive current; it needs about 200 kOhm in series.",
+      "locator": "SCPS113O p10-11 section 8.1.2"
+    }
+  ]
+}

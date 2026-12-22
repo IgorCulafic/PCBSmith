@@ -1,0 +1,100 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "BC847BLT1G",
+  "manufacturer": "onsemi",
+  "description": "45 V 100 mA NPN general-purpose transistor, gain group B, SOT-23. BC846ALT1/D Rev. 21, September 2026.",
+  "symbol": "Transistor_BJT:BC847",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bc847.pdf",
+    "sha256": "668fe38f247e001d410d1b1647b9847fe2bbf0ce020e9887e9016978e16818f6",
+    "source_url": "https://www.onsemi.com/pdf/datasheet/bc846alt1-d.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "BASE",
+      "function": "base",
+      "requirement": "required",
+      "note": "Base.",
+      "locator": "BC846ALT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 1; p16 STYLE 6"
+    },
+    {
+      "number": "2",
+      "name": "EMITTER",
+      "function": "emitter",
+      "requirement": "required",
+      "note": "Emitter.",
+      "locator": "BC846ALT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 2; p16 STYLE 6"
+    },
+    {
+      "number": "3",
+      "name": "COLLECTOR",
+      "function": "collector",
+      "requirement": "required",
+      "note": "Collector; the single lead on its own side of the package.",
+      "locator": "BC846ALT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 3; p16 STYLE 6"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vceo_v": 45.0,
+    "ic_max_a": 0.1,
+    "theta_ja_c_per_w": 556.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vceo_v": "BC846ALT1/D p1 Maximum Ratings, VCEO of BC847",
+    "ic_max_a": "BC846ALT1/D p1 Maximum Ratings, collector current continuous",
+    "theta_ja_c_per_w": "BC846ALT1/D p1 Thermal Characteristics, RthJA on FR-5 board (Note 1)",
+    "tj_max_c": "BC846ALT1/D p1 Junction and Storage Temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "BC847[ABC]?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "BC846ALT1/D p1 Maximum Ratings and SOT-23; p2 lists groups A, B, C"
+    },
+    {
+      "pattern": "BC847(ALT1|[BC]LT[13])G(-NC)?|SBC847[BC]LT1G(-NC)?|NSVBC847BLT3G(-NC)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BC846ALT1/D p12 Ordering Information (SOT-23)"
+    },
+    {
+      "pattern": "BC847ALT3G",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BC846ALT1/D p13 Ordering Information (SOT-23), discontinued"
+    },
+    {
+      "pattern": "BC84[68][ABC]?|BC849[BC]?|BC850[BC]?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "BC846ALT1/D p1 and p2: same leads, other voltage ratings or noise figure"
+    },
+    {
+      "pattern": "(BC846[AB]LT[13]|BC846CLT1|BC848ALT1|BC848[BC]LT[13]|BC849[BC]LT[13]|BC850[BC]LT1)G",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "BC846ALT1/D p12-13 Ordering Information (SOT-23)"
+    }
+  ]
+}

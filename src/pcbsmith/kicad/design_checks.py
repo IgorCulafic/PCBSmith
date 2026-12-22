@@ -56,6 +56,12 @@ _FAB_EPSILON_MM = 1e-9
 CONNECTOR_EDGE_ZONE_MM = 6.0
 SWITCHING_CLUSTER_SLACK_MM = 6.0
 SENSITIVE_INDUCTOR_CLEARANCE_MM = 8.0
+_OUTER_COPPER_LAYERS = frozenset({"F.Cu", "B.Cu"})
+# Mirrored layers of a balanced build-up may differ by ordinary rounding of
+# published stack tables, not by a different foil weight or prepreg ply.
+STACK_SYMMETRY_TOLERANCE = 0.05
+# Typical finished-thickness tolerance for rigid boards is +/-10 percent.
+STACK_THICKNESS_TOLERANCE = 0.10
 
 
 @dataclass(frozen=True)
@@ -148,9 +154,19 @@ def run_design_checks(
             geometry.minimum_finished_hole_mm,
             geometry.minimum_annular_ring_mm,
             geometry.minimum_hole_to_hole_web_mm,
+            geometry.maximum_plated_hole_aspect_ratio,
         )
     ):
         physical_items = _collect_items(layout, netlist, profile=profile)
+        if geometry.maximum_plated_hole_aspect_ratio is not None:
+            checks_run.append("plated_hole_aspect_ratio")
+            findings.extend(
+                _check_plated_hole_aspect_ratio(
+                    physical_items,
+                    geometry.maximum_plated_hole_aspect_ratio,
+                    profile,
+                )
+            )
         if geometry.minimum_finished_hole_mm is not None:
             checks_run.append("finished_hole")
             findings.extend(
@@ -179,6 +195,10 @@ def run_design_checks(
                     profile,
                 )
             )
+
+    if geometry.layer_stack is not None or geometry.copper_layer_count > 2:
+        checks_run.append("layer_stack")
+        findings.extend(_check_layer_stack(layout, profile))
 
     exposure_requirements = tuple(
         requirement
@@ -657,30 +677,332 @@ def _check_trace_currents(
                 )
             )
             continue
-        narrowest_mm = min(widths)
-        capacity = solve_trace_current_capacity(
-            trace_width_m=narrowest_mm / 1000.0,
-            copper_thickness_m=(profile.geometry.outer_copper_thickness_um * 1e-6),
-            temperature_rise_c=profile.geometry.trace_temperature_rise_c,
-        )
-        capacity_a = float(capacity["outputs"]["capacity_a"])
+        # The limiting conductor is the one with the lowest capacity, which is
+        # not necessarily the narrowest: an inner-layer track uses that layer's
+        # own (usually thinner) foil, so it can limit a net whose outer tracks
+        # are narrower. No separate internal derating is applied: the reviewed
+        # sources record the old "internal = half current" chart as unmeasured
+        # (docs/reference/current-materials-knowledge-base-2026-07-14.md).
+        narrowest_by_layer: dict[str, float] = {}
+        for segment in layout.segments:
+            if segment.net_name == net_name:
+                narrowest_by_layer[segment.layer] = min(
+                    segment.width_mm, narrowest_by_layer.get(segment.layer, math.inf)
+                )
+        limiting: tuple[float, float, str, bool] | None = None
+        for layer, layer_width_mm in sorted(narrowest_by_layer.items()):
+            internal = layer not in _OUTER_COPPER_LAYERS
+            thickness_um = (
+                profile.geometry.inner_copper_thickness_um
+                if internal
+                else profile.geometry.outer_copper_thickness_um
+            )
+            if thickness_um is None:
+                findings.append(
+                    ReviewFinding(
+                        rule="5.3",
+                        severity="blocker",
+                        scope="net",
+                        where=net_name,
+                        evidence=(
+                            f"{net_name} carries a declared {current_a:g}A on inner "
+                            f"layer {layer}, but the profile declares no inner copper "
+                            "thickness, so its capacity cannot be evaluated. Rating it "
+                            "as outer foil would overstate it."
+                        ),
+                        suggested_action=(
+                            "Declare inner_copper_thickness_um from the selected "
+                            "stackup, or keep this current path on the outer layers."
+                        ),
+                        source="check",
+                        net_refs=(net_name,),
+                        constraint_ids=("inner_copper_thickness_um",),
+                    )
+                )
+                continue
+            capacity = solve_trace_current_capacity(
+                trace_width_m=layer_width_mm / 1000.0,
+                copper_thickness_m=thickness_um * 1e-6,
+                temperature_rise_c=profile.geometry.trace_temperature_rise_c,
+            )
+            layer_capacity_a = float(capacity["outputs"]["capacity_a"])
+            if limiting is None or layer_capacity_a < limiting[0]:
+                limiting = (layer_capacity_a, layer_width_mm, layer, internal)
+        if limiting is None:
+            continue
+        capacity_a, limiting_mm, limiting_layer, limiting_internal = limiting
         if capacity_a < current_a:
+            if limiting_internal:
+                evidence = (
+                    f"The limiting {net_name} segment is {limiting_mm:g}mm on inner "
+                    f"layer {limiting_layer} "
+                    f"({profile.geometry.inner_copper_thickness_um:g}um copper), good "
+                    f"for {capacity_a:.2f}A at a "
+                    f"{profile.geometry.trace_temperature_rise_c:g}C rise "
+                    "(legacy IPC-2221A Figure 6-4 external fit applied to the inner "
+                    "foil thickness; stackup and adjacent-plane heat spreading are not "
+                    f"modelled), but the net carries {current_a:g}A."
+                )
+                action = (
+                    "Widen the inner track, move this current path to an outer "
+                    "layer or a plane, or reduce the load current."
+                )
+            else:
+                evidence = (
+                    f"The narrowest {net_name} segment is "
+                    f"{limiting_mm:g}mm, good for {capacity_a:.2f}A at "
+                    f"a {profile.geometry.trace_temperature_rise_c:g}C rise "
+                    "(legacy IPC-2221A Figure 6-4 external fit), "
+                    "but the net carries "
+                    f"{current_a:g}A."
+                )
+                action = "Widen the net's trace width or reduce the load current."
             findings.append(
                 ReviewFinding(
                     rule="5.3",
                     severity="blocker",
                     scope="net",
                     where=net_name,
-                    evidence=(
-                        f"The narrowest {net_name} segment is "
-                        f"{narrowest_mm:g}mm, good for {capacity_a:.2f}A at "
-                        f"a {profile.geometry.trace_temperature_rise_c:g}C rise "
-                        "(legacy IPC-2221A Figure 6-4 external fit), "
-                        "but the net carries "
-                        f"{current_a:g}A."
-                    ),
-                    suggested_action=("Widen the net's trace width or reduce the load current."),
+                    evidence=evidence,
+                    suggested_action=action,
                     source="check",
+                )
+            )
+    return tuple(findings)
+
+
+def _check_plated_hole_aspect_ratio(
+    items: list[_PhysicalStadium],
+    maximum_ratio: float,
+    profile: PcbRuleProfile,
+) -> tuple[ReviewFinding, ...]:
+    """Board thickness over finished plated-hole diameter, per physical hole.
+
+    Plating solution exchange falls off with depth-to-diameter, so a deep
+    narrow barrel plates thin or voids at its centre. The limit is a declared
+    process capability; this check never invents one.
+    """
+    thickness_mm = profile.geometry.board_thickness_mm
+    findings: list[ReviewFinding] = []
+    for hole in _iter_physical_holes(items):
+        if hole.kind is _PhysicalItemKind.BARE_HOLE:
+            continue
+        minor_axis_mm = 2 * hole.radius
+        ratio = thickness_mm / minor_axis_mm
+        if ratio <= maximum_ratio + _FAB_EPSILON_MM:
+            continue
+        findings.append(
+            ReviewFinding(
+                rule="fab.plated_hole_aspect_ratio",
+                severity="blocker",
+                scope="component" if hole.owner else "global",
+                where=hole.label,
+                evidence=(
+                    f"{hole.label} is a {minor_axis_mm:g}mm plated hole through a "
+                    f"{thickness_mm:g}mm board: aspect ratio {ratio:.2f}:1 exceeds "
+                    f"the profile limit {maximum_ratio:g}:1."
+                ),
+                suggested_action=(
+                    "Enlarge the finished hole, use a thinner board, or select a "
+                    "reviewed process that plates this aspect ratio."
+                ),
+                source="check",
+                object_ids=(_geometry_object_id(hole),),
+                component_refs=_geometry_component_refs(hole),
+                net_refs=_geometry_net_refs(hole),
+                constraint_ids=("maximum_plated_hole_aspect_ratio",),
+                evidence_refs=profile.geometry.evidence,
+            )
+        )
+    return tuple(findings)
+
+
+def _stack_finding(
+    rule: str,
+    severity: Literal["blocker", "warning"],
+    where: str,
+    evidence: str,
+    action: str,
+    profile: PcbRuleProfile,
+    net_refs: tuple[str, ...] = (),
+) -> ReviewFinding:
+    stack = profile.geometry.layer_stack
+    return ReviewFinding(
+        rule=rule,
+        severity=severity,
+        scope="global",
+        where=where,
+        evidence=evidence,
+        suggested_action=action,
+        source="check",
+        net_refs=net_refs,
+        constraint_ids=("layer_stack",),
+        evidence_refs=() if stack is None else stack.evidence,
+    )
+
+
+def layer_stack_findings(layout: BoardLayout, profile: PcbRuleProfile) -> tuple[ReviewFinding, ...]:
+    """Rulebook section 13 findings for consumers outside ``run_design_checks``."""
+    return _check_layer_stack(layout, profile)
+
+
+def _check_layer_stack(layout: BoardLayout, profile: PcbRuleProfile) -> tuple[ReviewFinding, ...]:
+    """Rulebook section 13: construction rules of a declared multilayer build-up."""
+    geometry = profile.geometry
+    stack = geometry.layer_stack
+    if stack is None:
+        return (
+            _stack_finding(
+                "13.1",
+                "warning",
+                profile.profile_id,
+                (
+                    f"The profile selects {geometry.copper_layer_count} copper layers "
+                    "but declares no layer stack, so construction symmetry, reference-"
+                    "plane adjacency and thickness closure were not checked."
+                ),
+                (
+                    "Declare the copper and dielectric build-up (layer_stack) from "
+                    "the selected fabricator stackup."
+                ),
+                profile,
+            ),
+        )
+    findings: list[ReviewFinding] = []
+    copper = stack.copper
+    dielectrics = stack.dielectrics
+
+    # 13.2 balanced construction: mirror image about the centre plane. Copper
+    # weights are already mirrored by the profile (one outer and one inner
+    # thickness), so the dielectrics are what can be declared unbalanced.
+    for index in range(len(dielectrics) // 2):
+        upper_d, lower_d = dielectrics[index], dielectrics[-1 - index]
+        if upper_d.kind != lower_d.kind or not math.isclose(
+            upper_d.thickness_mm, lower_d.thickness_mm, rel_tol=STACK_SYMMETRY_TOLERANCE
+        ):
+            findings.append(
+                _stack_finding(
+                    "13.2",
+                    "blocker",
+                    f"dielectric {index + 1} / {len(dielectrics) - index}",
+                    (
+                        f"Mirrored dielectrics differ: {upper_d.kind} "
+                        f"{upper_d.thickness_mm:g}mm against {lower_d.kind} "
+                        f"{lower_d.thickness_mm:g}mm. An unbalanced build-up bows and "
+                        "twists during lamination and reflow."
+                    ),
+                    "Use the same dielectric type and thickness mirrored about the centre.",
+                    profile,
+                )
+            )
+
+    # 13.3 the build-up must close on the declared finished thickness.
+    built_mm = stack.conductor_and_dielectric_thickness_mm
+    if not math.isclose(built_mm, geometry.board_thickness_mm, rel_tol=STACK_THICKNESS_TOLERANCE):
+        findings.append(
+            _stack_finding(
+                "13.3",
+                "blocker",
+                stack.stack_id,
+                (
+                    f"Declared copper and dielectric layers total {built_mm:.4g}mm "
+                    f"(solder mask excluded) but the profile board thickness is "
+                    f"{geometry.board_thickness_mm:g}mm; the two differ by more than "
+                    f"{STACK_THICKNESS_TOLERANCE:.0%}."
+                ),
+                (
+                    "Correct the layer stack or the board thickness; drill aspect "
+                    "ratio, connector fit and impedance all depend on it."
+                ),
+                profile,
+            )
+        )
+
+    plane_layers = {item.layer for item in copper if item.role == "plane"}
+    thinnest_mm = min(gap.thickness_mm for gap in dielectrics)
+    thickest_mm = max(gap.thickness_mm for gap in dielectrics)
+    for index, item in enumerate(copper):
+        if item.role == "plane":
+            continue
+        reference_gaps_mm = [
+            dielectrics[min(index, other)].thickness_mm
+            for other in (index - 1, index + 1)
+            if 0 <= other < len(copper) and copper[other].role == "plane"
+        ]
+        if len(copper) > 2 and not reference_gaps_mm:
+            # 13.4 every routing layer needs an adjacent plane for its return current.
+            findings.append(
+                _stack_finding(
+                    "13.4",
+                    "blocker",
+                    item.layer,
+                    (
+                        f"Routing layer {item.layer} has no physically adjacent plane "
+                        "layer in the declared stack, so its signals have no defined "
+                        "return path directly beneath them."
+                    ),
+                    (
+                        "Reorder the stack so each routing layer faces a ground or "
+                        "power plane (for four layers: signal / plane / plane / signal)."
+                    ),
+                    profile,
+                )
+            )
+        elif (
+            reference_gaps_mm
+            and min(reference_gaps_mm) >= thickest_mm
+            and thickest_mm > thinnest_mm * (1 + STACK_SYMMETRY_TOLERANCE)
+        ):
+            # 13.5 a routing layer must not see its only reference across the
+            # thickest dielectric (normally the core) when a thinner one exists.
+            findings.append(
+                _stack_finding(
+                    "13.5",
+                    "warning",
+                    item.layer,
+                    (
+                        f"Routing layer {item.layer} is {min(reference_gaps_mm):g}mm "
+                        f"from its nearest plane although the stack contains a "
+                        f"{thinnest_mm:g}mm dielectric. Loop inductance and crosstalk "
+                        "grow with trace-to-plane height."
+                    ),
+                    (
+                        "Place each routing layer across the thin dielectric from "
+                        "its reference plane."
+                    ),
+                    profile,
+                )
+            )
+
+    # 13.6 a reserved plane layer must stay unbroken by routed tracks.
+    for layer in sorted(plane_layers):
+        declared = stack.copper_layer(layer)
+        assert declared is not None
+        foreign = sorted(
+            {
+                segment.net_name
+                for segment in layout.segments
+                if segment.layer == layer and segment.net_name not in declared.plane_nets
+            }
+        )
+        if foreign:
+            findings.append(
+                _stack_finding(
+                    "13.6",
+                    "blocker",
+                    layer,
+                    (
+                        f"{layer} is declared a plane for "
+                        f"{', '.join(declared.plane_nets)} but carries routed tracks "
+                        f"of {', '.join(foreign)}. Each track cuts a slot in the plane "
+                        "and breaks the return path of every signal crossing it."
+                    ),
+                    (
+                        "Route these nets on a routing layer, or declare the layer "
+                        "'mixed' and review the resulting plane openings."
+                    ),
+                    profile,
+                    net_refs=tuple(foreign),
                 )
             )
     return tuple(findings)

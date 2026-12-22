@@ -2,13 +2,13 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "ATtiny84A-SSU",
   "manufacturer": "Microchip",
-  "description": "AVR 8-bit MCU, SOIC-14",
+  "description": "AVR 8-bit MCU, 8 KB flash, SOIC-14. Microchip DS40002269A (ATtiny24A/44A/84A).",
   "symbol": "MCU_Microchip_ATtiny:ATtiny84A-SS",
   "footprint": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
   "datasheet": {
-    "local_path": "ai_assets/datasheets/attiny84a.pdf",
-    "sha256": "304cec529f98f09c38f0dd70c7db169c76579ce214bd41f098ca0e3d62095be7",
-    "source_url": ""
+    "local_path": "ai_assets/datasheets/attiny84a-ds40002269a.pdf",
+    "sha256": "9adf6dee6ce06f4ee15955fb5b2585cd8968e879546470e0352d728567010229",
+    "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny24A-44A-84A-DataSheet-DS40002269A.pdf"
   },
   "support_status": "reviewed",
   "pins": [
@@ -17,104 +17,104 @@
       "name": "VCC",
       "function": "power_in",
       "requirement": "required",
-      "note": "1.8-5.5 V.",
-      "locator": "doc8006 p1"
+      "note": "1.8-5.5 V; the highest clock depends on the supply (p2).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "2",
       "name": "PB0",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Crystal pin XTAL1 when the clock fuses select it (p65). Tri-state at reset (p2).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "3",
       "name": "PB1",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Crystal pin XTAL2 when the clock fuses select it (p65). Tri-state at reset (p2).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "5",
       "name": "PB2",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p2).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "6",
       "name": "PA7",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "7",
       "name": "PA6",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "8",
       "name": "PA5",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "9",
       "name": "PA4",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "10",
       "name": "PA3",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "11",
       "name": "PA2",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "12",
       "name": "PA1",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "13",
       "name": "PA0",
       "function": "gpio",
       "requirement": "nc_allowed",
-      "note": "",
-      "locator": ""
+      "note": "Also AREF, the external ADC reference (p61). Tri-state at reset (p3).",
+      "locator": "DS40002269A p8 Figure 1-1"
     },
     {
       "number": "4",
       "name": "~{RESET}/PB3",
       "function": "reset",
       "requirement": "nc_allowed",
-      "note": "Internal pull-up; add 10k + ISP header before production.",
-      "locator": "doc8006 section 10.3"
+      "note": "Low resets the chip unless the RSTDISBL fuse is set (p2-3); internal pull-up 30-60 kohm (p174). 10k + ISP header before production is project advice, not from this document.",
+      "locator": "DS40002269A p8 Figure 1-1; p9 section 1.1.4"
     },
     {
       "number": "14",
@@ -122,7 +122,7 @@
       "function": "gnd",
       "requirement": "required",
       "note": "",
-      "locator": "doc8006 p2"
+      "locator": "DS40002269A p8 Figure 1-1"
     }
   ],
   "required_support": [
@@ -138,6 +138,56 @@
   "limits": {
     "vcc_min_v": 1.8,
     "vcc_max_v": 5.5,
-    "iol_ma_at_3v": 5.0
-  }
+    "iol_ma_at_3v": 5.0,
+    "icc_max_a": 0.007,
+    "io_over_supply_v": 0.5
+  },
+  "limit_sources": {
+    "vcc_min_v": "DS40002269A p2 and p278 Ordering Information, 1.8-5.5 V",
+    "vcc_max_v": "DS40002269A p2 and p278, 5.5 V (absolute maximum 6.0 V, p179)",
+    "iol_ma_at_3v": "DS40002269A p179 DC Characteristics: VOL max 0.5 V tested at IOL = 5 mA, VCC = 3 V (mA; a test condition, not a maximum)",
+    "icc_max_a": "DS40002269A p180 DC Characteristics, Active 8 MHz, VCC = 5 V",
+    "io_over_supply_v": "DS40002269A p179 Absolute Maximum Ratings: any pin except RESET, up to VCC + 0.5 V"
+  },
+  "part_names": [
+    {
+      "pattern": "ATtiny84A-SSUR?",
+      "packages": [
+        "SOIC-14"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS40002269A p278 Ordering Information, package 14S1"
+    },
+    {
+      "pattern": "ATtiny84A(-SS)?",
+      "packages": [
+        "SOIC-14",
+        "DIP-14"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS40002269A p8 one pinout for PDIP and SOIC; p278 packages"
+    },
+    {
+      "pattern": "ATtiny(84|24A?|44A?)V?(-SS)?|ATtiny84V?-(10|20)SSUR?",
+      "packages": [
+        "SOIC-14",
+        "DIP-14"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "DS40002269A p8 Figure 1-1: ATtiny24A/44A/84A share the pinout; the older types are pin compatible"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "4",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "RESET low keeps the chip in reset, unless the RSTDISBL fuse turns the pin into an I/O",
+      "locator": "DS40002269A p9 section 1.1.4"
+    }
+  ]
 }

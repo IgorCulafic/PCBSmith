@@ -1,6 +1,6 @@
 # Current public software state
 
-Updated 2026-10-02. This snapshot brings the maintained software forward from the July public branch. Private manuscripts, experiment histories, machine configuration and local board delivery archives are not part of this update.
+Updated 2026-12-22 ([what this update adds](github-update-2026-12-22.md)). The text below describes the state of 2026-10-02 and still holds. This snapshot brings the maintained software forward from the July public branch. Private manuscripts, experiment histories, machine configuration and local board delivery archives are not part of this update.
 
 ## Supported work
 

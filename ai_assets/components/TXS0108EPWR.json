@@ -1,0 +1,221 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "TXS0108EPWR",
+  "manufacturer": "Texas Instruments",
+  "description": "8-bit bidirectional voltage-level translator for open-drain and push-pull signals, A side 1.4-3.6 V, B side 1.65-5.5 V, VCCA not above VCCB, TSSOP-20. SCES642L, November 2024.",
+  "symbol": "Logic_LevelTranslator:TXS0108EPW",
+  "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/txs0108e.pdf",
+    "sha256": "509ad35bc8fe170756e16fde0b5dac2fd2fbffaa590a9fc228afcb20d8867b24",
+    "source_url": "https://www.ti.com/lit/gpn/txs0108e"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 1, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "2",
+      "name": "VCCA",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "A-side supply, 1.4-3.6 V (absolute maximum 4.6 V). Must be the lower one: VCCA <= VCCB at all times in operation.",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p6 section 5.3 note 3; p20 section 8.3",
+      "supply_min_v": 1.4,
+      "supply_max_v": 3.6
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 2, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "4",
+      "name": "A3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 3, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "5",
+      "name": "A4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 4, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "6",
+      "name": "A5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 5, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "7",
+      "name": "A6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 6, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "8",
+      "name": "A7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 7, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "9",
+      "name": "A8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 8, A side, referenced to VCCA (at most 4.6 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "10",
+      "name": "OE",
+      "function": "enable",
+      "requirement": "required",
+      "note": "High (at least 0.65 x VCCA, up to 5.5 V) enables, low makes all ports high-impedance; referenced to VCCA. For high impedance during power-up, pull it down to GND and enable only when both supplies are stable.",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p6 VIH; p20 section 8.3"
+    },
+    {
+      "number": "11",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1"
+    },
+    {
+      "number": "12",
+      "name": "B8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 8, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "13",
+      "name": "B7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 7, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "14",
+      "name": "B6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 6, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "15",
+      "name": "B5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 5, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "16",
+      "name": "B4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 4, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "17",
+      "name": "B3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 3, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "18",
+      "name": "B2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 2, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    },
+    {
+      "number": "19",
+      "name": "VCCB",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "B-side supply, 1.65-5.5 V (absolute maximum 6.5 V). Must not be below VCCA.",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p6 section 5.3 note 3",
+      "supply_min_v": 1.65,
+      "supply_max_v": 5.5
+    },
+    {
+      "number": "20",
+      "name": "B1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Channel 1, B side, referenced to VCCB (at most 6.5 V absolute). Internal pull-up 40 kOhm when low, 4 kOhm when high; an external pull-down lowers the high level. May stay open (supply current is specified with the ports open).",
+      "locator": "SCES642L p3 Figure 4-3; p4 Table 4-1; p5 section 5.1; p7 ICC with VI = VO = open; p18 section 7.3.5; p20 equation 1"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "icc_max_a": 8e-06,
+    "theta_ja_c_per_w": 88.9,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "icc_max_a": "SCES642L p7 ICCA + ICCB max over -40 to 85 C, inputs at VCCI or GND, no load; static only",
+    "theta_ja_c_per_w": "SCES642L p6 Thermal Information, RthJA, PW (TSSOP)",
+    "tj_max_c": "SCES642L p5 Absolute Maximum Ratings, junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "TXS0108E",
+      "packages": [
+        "TSSOP-20"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SCES642L p3 Figure 4-3; p24 orderable parts (the VSSOP DGS has the same pin order; the BGA packages differ)"
+    },
+    {
+      "pattern": "TXS0108EPW(R(G4)?)?",
+      "packages": [
+        "TSSOP-20"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SCES642L p24 orderable parts, TSSOP (PW)"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "2",
+      "kind": "not_above",
+      "to": "pin:19",
+      "severity": "blocker",
+      "reason": "VCCA is the lower supply: VCCA must not exceed VCCB in operation.",
+      "locator": "SCES642L p6 section 5.3 note 3"
+    }
+  ]
+}

@@ -2,44 +2,74 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "MMBT3904",
   "manufacturer": "onsemi (multi-source)",
-  "description": "NPN general-purpose transistor, SOT-23",
+  "description": "NPN general-purpose transistor, SOT-23. MMBT3904LT1/D Rev. 15, September 2026.",
   "symbol": "Transistor_BJT:MMBT3904",
   "footprint": "Package_TO_SOT_SMD:SOT-23",
   "datasheet": {
-    "local_path": "",
-    "sha256": "",
-    "source_url": ""
+    "local_path": "ai_assets/datasheets/mmbt3904.pdf",
+    "sha256": "36841c3e4613facaeda229a7a2e4a9dfdb01e7d3440c2a19422a2c7d582fbecd",
+    "source_url": "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf"
   },
-  "support_status": "needs_datasheet_review",
+  "support_status": "reviewed",
   "pins": [
     {
       "number": "1",
       "name": "B",
       "function": "base",
       "requirement": "required",
-      "note": "",
-      "locator": ""
+      "note": "Base.",
+      "locator": "MMBT3904LT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 1; p10 STYLE 6"
     },
     {
       "number": "2",
       "name": "E",
       "function": "emitter",
       "requirement": "required",
-      "note": "",
-      "locator": ""
+      "note": "Emitter.",
+      "locator": "MMBT3904LT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 2; p10 STYLE 6"
     },
     {
       "number": "3",
       "name": "C",
       "function": "collector",
       "requirement": "required",
-      "note": "",
-      "locator": ""
+      "note": "Collector; the single lead on its own side of the package.",
+      "locator": "MMBT3904LT1/D p1 symbol and SOT-23 drawing, STYLE 6 lead 3; p10 STYLE 6"
     }
   ],
   "required_support": [],
   "limits": {
     "vceo_v": 40.0,
-    "ic_max_ma": 200.0
-  }
+    "ic_max_ma": 200.0,
+    "ic_max_a": 0.2,
+    "theta_ja_c_per_w": 556.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vceo_v": "MMBT3904LT1/D p1 Maximum Ratings, VCEO",
+    "ic_max_ma": "MMBT3904LT1/D p1 Maximum Ratings, collector current continuous (mA)",
+    "ic_max_a": "MMBT3904LT1/D p1 Maximum Ratings, collector current continuous",
+    "theta_ja_c_per_w": "MMBT3904LT1/D p1 Thermal Characteristics, RthJA on FR-5 board (Note 1)",
+    "tj_max_c": "MMBT3904LT1/D p1 Junction and Storage Temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "S?MMBT3904L?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "MMBT3904LT1/D p1 title and SOT-23 (TO-236)"
+    },
+    {
+      "pattern": "S?MMBT3904LT[13]G(-NC)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "MMBT3904LT1/D p7 Ordering Information (SOT-23)"
+    }
+  ]
 }

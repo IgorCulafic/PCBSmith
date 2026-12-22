@@ -1,0 +1,118 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "MCP73831T-2ACI/OT",
+  "manufacturer": "Microchip",
+  "description": "Linear single-cell Li-ion/Li-polymer charger, 4.20 V, 15-500 mA set by one resistor, SOT-23-5. Charge current in mA = 1000 / RPROG in kOhm. The order code sets the charge voltage: -2 4.20 V, -3 4.35 V, -4 4.40 V, -5 4.50 V. DS20001984H, revision H, June 2020.",
+  "symbol": "Battery_Management:MCP73831-2-OT",
+  "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/mcp73831.pdf",
+    "sha256": "75297f2a5235599368381adfb63df2652cc22d757f171f388147b2ab3d32776f",
+    "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP73831-Family-Data-Sheet-DS20001984H.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "STAT",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Tri-state push-pull output: LOW while charging (preconditioning, constant current, constant voltage), driven HIGH to VDD when charge is complete, high impedance in shutdown or with no battery. The HIGH level is VDD, so a lower-voltage input needs protection. The MCP73832 is open-drain instead. Use is optional.",
+      "locator": "DS20001984H p11 Table 3-1 and 3.3; p15 5.2.1 and Table 5-1; p4 Status Indicator"
+    },
+    {
+      "number": "2",
+      "name": "VSS",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Battery management 0 V reference; to battery negative and input supply return.",
+      "locator": "DS20001984H p11 Table 3-1 and 3.4; p1 Package Types"
+    },
+    {
+      "number": "3",
+      "name": "VBAT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "Charge output to battery positive; bypass to VSS with at least 4.7 uF for loop stability when the battery is disconnected.",
+      "locator": "DS20001984H p11 Table 3-1 and 3.2; p1 Package Types"
+    },
+    {
+      "number": "4",
+      "name": "VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input supply, VREG + 0.3 V (4.5 V for the 4.20 V version) to 6 V recommended; bypass to VSS with at least 4.7 uF. It carries the charge current plus up to 1.5 mA.",
+      "locator": "DS20001984H p11 Table 3-1 and 3.1; p3 Supply Input"
+    },
+    {
+      "number": "5",
+      "name": "PROG",
+      "function": "other",
+      "requirement": "required",
+      "note": "Resistor of 2-67 kOhm to VSS sets the fast-charge current. Open, or driven to a logic high, disables the charger.",
+      "locator": "DS20001984H p11 Table 3-1 and 3.5; p13 4.3; p4 PROG Input"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vdd_min_v": 3.75,
+    "vdd_max_v": 6.0,
+    "vin_abs_max_v": 7.0,
+    "io_over_supply_v": 0.3,
+    "cin_min_f": 4.7e-06,
+    "cout_min_f": 4.7e-06,
+    "theta_ja_c_per_w": 230.0,
+    "tj_max_c": 125.0
+  },
+  "limit_sources": {
+    "vdd_min_v": "DS20001984H p3 DC Characteristics, supply voltage VDD min 3.75 V (a full charge needs VREG + 0.3 V, p11 3.1)",
+    "vdd_max_v": "DS20001984H p3 DC Characteristics, supply voltage VDD max 6 V",
+    "vin_abs_max_v": "DS20001984H p3 Absolute Maximum Ratings, VDD 7.0 V",
+    "io_over_supply_v": "DS20001984H p3 Absolute Maximum Ratings, all inputs and outputs -0.3 V to VDD + 0.3 V",
+    "cin_min_f": "DS20001984H p11 3.1, bypass VDD to VSS with a minimum of 4.7 uF",
+    "cout_min_f": "DS20001984H p11 3.2, bypass VBAT to VSS with a minimum of 4.7 uF; p18 6.1.1.4",
+    "theta_ja_c_per_w": "DS20001984H p5 Temperature Specifications, 5-lead SOT-23 theta-JA 230 C/W typical, minimum copper (Note 2: 130 C/W or better with large copper)",
+    "tj_max_c": "DS20001984H p5 Temperature Specifications, operating TJ max +125 C"
+  },
+  "part_names": [
+    {
+      "pattern": "MCP73831T?-(2(AC|AT|DC)|3AC|4AD|5AC)I/OT",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS20001984H p26 Product Identification System, /OT = SOT23 5-lead; p19 marking table"
+    },
+    {
+      "pattern": "MCP73831",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS20001984H p1 Package Types, SOT-23-5 (the DFN-8 has another pinout)"
+    },
+    {
+      "pattern": "MCP73831-[2-5]-OT",
+      "packages": [
+        "SOT-23-5"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS20001984H p26 voltage code 2-5 and package code OT, written as in the KiCad symbol name"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "5",
+      "kind": "resistor",
+      "to": "ground",
+      "min_value": 2000.0,
+      "max_value": 67000.0,
+      "severity": "warning",
+      "reason": "The PROG resistor to VSS enables charging and sets the current; with the pin open the charger is off, and 2-67 kOhm is the specified range.",
+      "locator": "DS20001984H p4 PROG Input, charge impedance range 2-67 kOhm; p13 4.3 Charge Qualification"
+    }
+  ]
+}

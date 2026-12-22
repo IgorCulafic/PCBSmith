@@ -1,0 +1,112 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LM4040D50IDBZR",
+  "manufacturer": "Texas Instruments",
+  "description": "5.0 V precision micropower shunt voltage reference, D grade (1 % at 25 C), -40 to 85 C, SOT-23 (DBZ). SLOS456Q, revised April 2026.",
+  "symbol": "Reference_Voltage:LM4040DBZ-5",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lm4040.pdf",
+    "sha256": "0a502243bdc01b8fe51f6952509226b5015b13fa2c61cc5a843a24318f489911",
+    "source_url": "https://www.ti.com/lit/gpn/lm4040"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CATHODE",
+      "function": "cathode",
+      "requirement": "required",
+      "note": "Positive terminal (+): reference output, fed through a series resistor from the supply.",
+      "locator": "SLOS456Q p4 Figure 5-1 and Table 5-1 (DBZ pin 1)"
+    },
+    {
+      "number": "2",
+      "name": "ANODE",
+      "function": "anode",
+      "requirement": "required",
+      "note": "Negative terminal (-), normally ground.",
+      "locator": "SLOS456Q p4 Figure 5-1 and Table 5-1 (DBZ pin 2)"
+    },
+    {
+      "number": "3",
+      "name": "*",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Must float or connect to the anode (pin 2), never to anything else: a parasitic Schottky diode joins pins 2 and 3. TI recommends tying it to the anode near strong interference.",
+      "locator": "SLOS456Q p4 Table 5-1 (DBZ pin 3) and note 1; p28 parasitic Schottky diode"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "reference_series_resistor",
+      "note": "Series resistor from the supply that keeps the cathode current between IZ,min (95 uA) plus load and 15 mA at every supply voltage. No capacitor is needed for stability.",
+      "locator": "SLOS456Q p5 cathode current; p18 IZ,min; p28 application",
+      "matches": [
+        "reference_series_resistor",
+        "series_resistor"
+      ]
+    }
+  ],
+  "limits": {
+    "vref_v": 5.0,
+    "ika_min_a": 9.5e-05,
+    "ika_max_a": 0.015,
+    "theta_ja_c_per_w": 206.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vref_v": "SLOS456Q p18 LM4040D50I VZ 5 V at 100 uA; D grade tolerance +-99 mV over -40 to 85 C",
+    "ika_min_a": "SLOS456Q p18 IZ,min maximum 95 uA over the full range",
+    "ika_max_a": "SLOS456Q p5 Recommended Operating Conditions, IZ 15 mA max (absolute maximum 25 mA)",
+    "theta_ja_c_per_w": "SLOS456Q p5 Thermal Information, 3 pins",
+    "tj_max_c": "SLOS456Q p5 Absolute Maximum Ratings, operating virtual junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "LM4040([ABCD]50I|[CD]50Q)DBZ[RT](1G4)?(\\.A)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLOS456Q p33, p35, p38, p41-42 orderable addendum, 5 V grades in SOT-23 (DBZ)"
+    },
+    {
+      "pattern": "LM4040DBZ-5(\\.0)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLOS456Q p4 DBZ pinout (KiCad symbol name of the 5 V version); p18 limits"
+    },
+    {
+      "pattern": "LM4040[ABCD](10|20|25|30|41|82)[IQ]DBZ[RT](1G4)?(\\.A)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLOS456Q p32-42 orderable addendum; p4 same DBZ pinout for every voltage grade"
+    },
+    {
+      "pattern": "LM4040DBZ-(2\\.0|2\\.5|3|4\\.1|8\\.2|10)",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLOS456Q p4 same DBZ pinout for every voltage grade (KiCad symbol names)"
+    },
+    {
+      "pattern": "LM4040[ABCD]?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLOS456Q p4 DBZ pinout; voltage grade not stated, so no limits"
+    }
+  ]
+}

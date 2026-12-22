@@ -32,16 +32,40 @@ class BoardLabelInput(BaseModel):
         return self
 
 
+def validate_outline(
+    points: tuple[tuple[float, float], ...], width: float, height: float
+) -> None:
+    from shapely.geometry import Polygon
+
+    if len(set(points)) != len(points) or len(points) < 3:
+        raise ValueError("outline requires distinct vertices without the closing point")
+    if any(v != round(v, 3) for point in points for v in point):
+        raise ValueError("outline exceeds the 0.001 mm native board precision")
+    polygon = Polygon(points)
+    if not polygon.is_valid or polygon.area <= 0 or polygon.bounds != (0, 0, width, height):
+        raise ValueError("outline must be a simple polygon matching the zero-origin board bounds")
+
+
 class ReviewedLayoutInput(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     width_mm: float = Field(gt=0)
     height_mm: float = Field(gt=0)
     placements: dict[str, tuple[float, float, float]]
+    outline: tuple[tuple[float, float], ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    part_flip: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     reference_positions: dict[str, tuple[float, float, float]] = {}
     labels: tuple[BoardLabelInput, ...] = ()
 
     @model_validator(mode="after")
     def finite(self) -> Self:
+        if self.outline is not None:
+            validate_outline(self.outline, self.width_mm, self.height_mm)
+        if len(set(self.part_flip)) != len(self.part_flip) or not set(self.part_flip) <= set(
+            self.placements
+        ):
+            raise ValueError("back-side references must be unique placed parts")
         for pose in (*self.placements.values(), *self.reference_positions.values()):
             if any(not math.isfinite(v) for v in pose):
                 raise ValueError("Finite pose coordinates required")
@@ -74,6 +98,8 @@ class ReviewedLayoutInput(BaseModel):
             part_y_mm=tuple((r, p[1]) for r, p in self.placements.items()),
             part_rotation=tuple((r, p[2]) for r, p in self.placements.items()),
             part_reference_at=tuple(self.reference_positions.items()),
+            part_flip=self.part_flip,
+            outline=self.outline,
             graphics=tuple(graphics),
         )
 
@@ -138,8 +164,13 @@ def synchronize_native_placement(
             return values[0], values[1], values[2] if len(values) == 3 else 0.0
 
         x, y, angle = pose(at[0])
-        poses[reference] = (x - BOARD_SHEET_ORIGIN_MM, y - BOARD_SHEET_ORIGIN_MM, angle)
         references[reference] = pose(text_at[0])
+        if _atom(_children(footprint, "layer")[0][1]) == "B.Cu":
+            # KiCad states back parts half a turn further on, see render_embedded_footprint.
+            angle = (angle + 180) % 360
+            text_x, text_y, text_angle = references[reference]
+            references[reference] = (0.0 - text_x, 0.0 - text_y, text_angle)
+        poses[reference] = (x - BOARD_SHEET_ORIGIN_MM, y - BOARD_SHEET_ORIGIN_MM, angle)
     expected = {component.reference for component in netlist.components}
     if set(poses) != expected or {c.reference for c, _ in base_layout.placements} != expected:
         raise ValueError("native, base layout and netlist component sets differ")

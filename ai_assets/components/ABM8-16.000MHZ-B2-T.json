@@ -1,0 +1,75 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "ABM8-16.000MHZ-B2-T",
+  "manufacturer": "Abracon",
+  "description": "16 MHz fundamental ceramic SMD crystal, 3.2 x 2.5 x 0.8 mm, standard 18 pF load (no CL option in the part number). Crystal between pins 1 and 3; pins 2 and 4 GND (datasheet top view). Footprint: the generic KiCad 3225 4-pin pattern; its pads (1.4 x 1.2 mm at +/-1.1, +/-0.85) fully cover the datasheet land (1.3 x 1.05 mm at +/-1.15, +/-0.875) with the same pin numbering. Revised 07-29-20.",
+  "symbol": "Device:Crystal_GND24",
+  "footprint": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/abracon-abm8.pdf",
+    "sha256": "564ac331d8bf38b4ae1222444b0d9cfea3a6ba29148a8be906b2e0ffe40471d8",
+    "source_url": "https://abracon.com/Resonators/abm8.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "function": "crystal",
+      "requirement": "required",
+      "note": "Crystal terminal (to pin 3).",
+      "locator": "ABM8 p2 Outline drawing, top view"
+    },
+    {
+      "number": "2",
+      "name": "G",
+      "function": "gnd",
+      "requirement": "must_tie",
+      "tie_class": "GND",
+      "note": "Case ground.",
+      "locator": "ABM8 p2 Outline drawing, top view (GND)"
+    },
+    {
+      "number": "3",
+      "name": "3",
+      "function": "crystal",
+      "requirement": "required",
+      "note": "Crystal terminal (to pin 1).",
+      "locator": "ABM8 p2 Outline drawing, top view"
+    },
+    {
+      "number": "4",
+      "name": "G",
+      "function": "gnd",
+      "requirement": "must_tie",
+      "tie_class": "GND",
+      "note": "Case ground.",
+      "locator": "ABM8 p2 Outline drawing, top view (GND)"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "load_capacitors",
+      "note": "Two equal capacitors to GND sized for the 18 pF load: C = 2 (CL - C_stray).",
+      "locator": "ABM8 p1 Standard specifications, Load capacitance (CL) 18.0 pF",
+      "matches": [
+        "crystal_load_capacitor",
+        "load_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "frequency_hz": 16000000.0,
+    "load_capacitance_f": 1.8e-11,
+    "shunt_capacitance_f": 3e-12,
+    "esr_max_ohm": 70.0,
+    "drive_level_max_w": 0.0001
+  },
+  "limit_sources": {
+    "frequency_hz": "ABM8 p1 part identification (frequency field 16.000 MHz)",
+    "load_capacitance_f": "ABM8 p1 Standard specifications, CL 18.0 pF standard",
+    "shunt_capacitance_f": "ABM8 p1 Standard specifications, C0 3.0 pF",
+    "esr_max_ohm": "ABM8 p1 Table 1, 16.000-19.999 MHz fundamental 70 ohm max",
+    "drive_level_max_w": "ABM8 p1 Standard specifications, drive level 100 uW max"
+  }
+}

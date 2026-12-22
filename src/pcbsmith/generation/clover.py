@@ -78,7 +78,7 @@ def compose_clover(
             kind="datasheet_fact",
             title="ATtiny84A operating voltage and I/O current",
             locator=(
-                "ai_assets/datasheets/attiny84a.pdf p1 (1.8-5.5V), p174 "
+                "ai_assets/datasheets/attiny84a-ds40002269a.pdf p2 (1.8-5.5V), p179 "
                 "(40 mA abs max per pin; IOL=5mA characterized at VCC=3V)"
             ),
         ),
