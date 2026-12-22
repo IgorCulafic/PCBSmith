@@ -1,0 +1,74 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "WS2812B",
+  "manufacturer": "Worldsemi",
+  "description": "RGB LED with built-in controller, one-wire 800 kbps data, 5050 package with 4 pads. The data input needs 0.7 x VDD for HIGH: 3.5 V at a 5 V supply, more than 3.3 V logic gives. Worldsemi WS2812B data sheet without document number, revision or date; the pinned file is a distributor's copy (Adafruit).",
+  "symbol": "LED:WS2812B",
+  "footprint": "LED_SMD:LED_WS2812B_PLCC4_5.0x5.0mm_P3.2mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/ws2812.pdf",
+    "sha256": "670517e400d01f76e91187e173c9bb105e5470741604f81243364c5f13d37448",
+    "source_url": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "LED and control supply. The ratings table gives 3.5-5.3 V; the characteristics are stated for 4.5-5.5 V.",
+      "locator": "WS2812B p2 PIN function and Absolute Maximum Ratings"
+    },
+    {
+      "number": "2",
+      "name": "DOUT",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Reshaped data to DIN of the next LED; nothing follows the last LED of a chain.",
+      "locator": "WS2812B p2 PIN function; p4 Cascade method"
+    },
+    {
+      "number": "3",
+      "name": "VSS",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "WS2812B p2 PIN function"
+    },
+    {
+      "number": "4",
+      "name": "DIN",
+      "function": "input",
+      "requirement": "required",
+      "note": "Data input; HIGH from 0.7 x VDD, LOW up to 0.3 x VDD; at most VDD + 0.5 V.",
+      "locator": "WS2812B p2 PIN function; p3 VIH and VIL"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vdd_min_v": 3.5,
+    "vdd_max_v": 5.3,
+    "io_over_supply_v": 0.5,
+    "input_high_min_supply_ratio": 0.7,
+    "tj_max_c": 80.0
+  },
+  "limit_sources": {
+    "vdd_min_v": "WS2812B p2 Absolute Maximum Ratings, power supply voltage +3.5 to +5.3 V (no recommended range is given; characteristics hold for 4.5-5.5 V)",
+    "vdd_max_v": "WS2812B p2 Absolute Maximum Ratings, power supply voltage +3.5 to +5.3 V",
+    "io_over_supply_v": "WS2812B p2 Absolute Maximum Ratings, input voltage -0.5 V to VDD + 0.5 V",
+    "input_high_min_supply_ratio": "WS2812B p3 Electrical Characteristics, VIH min 0.7 VDD at DIN",
+    "tj_max_c": "WS2812B p2 Absolute Maximum Ratings, operation junction temperature -25 to +80 C"
+  },
+  "part_names": [
+    {
+      "pattern": "WS2812B",
+      "packages": [
+        "WS2812B-5050"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "WS2812B p1 General description, package of 5050 components; p2 Mechanical Dimensions"
+    }
+  ]
+}

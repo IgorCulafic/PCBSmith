@@ -1,0 +1,356 @@
+{
+  "schema_id": "pcbsmith-native-project-v1",
+  "project_id": "readablefixture",
+  "title": "Readable schematic regression fixture",
+  "user_request": "Synthetic fixture, not a deliverable",
+  "width_mm": 80.0,
+  "height_mm": 65.0,
+  "profile": {
+    "profile_id": "cornerstep-home-two-layer-v1",
+    "geometry": {
+      "profile_id": "home-two-layer-mechanical-v1",
+      "basis": "project_requirement",
+      "manufacturer_process_id": "owner-qualified-home-process-required",
+      "minimum_trace_width_mm": 0.4,
+      "default_signal_trace_width_mm": 0.5,
+      "default_power_trace_width_mm": 0.8,
+      "routing_via_diameter_mm": 1.8,
+      "routing_via_drill_mm": 1.0,
+      "power_via_diameter_mm": 1.8,
+      "power_via_drill_mm": 1.0,
+      "board_thickness_mm": 1.6,
+      "copper_layer_count": 2,
+      "outer_copper_thickness_um": 35.0,
+      "inner_copper_thickness_um": null,
+      "substrate_description": "FR-4",
+      "trace_thermal_model_id": "not_declared",
+      "trace_temperature_rise_c": 10.0,
+      "minimum_finished_hole_mm": 0.8,
+      "minimum_annular_ring_mm": 0.3,
+      "minimum_hole_to_hole_web_mm": 0.4,
+      "default_pad_solder_mask_expansion_mm": null,
+      "minimum_solder_mask_web_mm": null,
+      "minimum_component_body_to_edge_mm": 1.0,
+      "minimum_silkscreen_line_width_mm": null,
+      "minimum_silkscreen_text_height_mm": null,
+      "minimum_silkscreen_to_mask_clearance_mm": null,
+      "solder_mask_process": "none",
+      "silkscreen_process": "none",
+      "plated_through_vias_available": false,
+      "via_process": "manual_rivet_or_wire",
+      "assembly_process": "hand_soldering",
+      "evidence": []
+    },
+    "fab_spacing": {
+      "profile_id": "home-two-layer-spacing-v1",
+      "basis": "project_requirement",
+      "manufacturer_process_id": "owner-qualified-home-process-required",
+      "minimum_copper_clearance_mm": 0.4,
+      "minimum_copper_to_edge_mm": 1.0,
+      "minimum_hole_to_copper_mm": 0.3,
+      "pairwise_clearances": [],
+      "evidence": []
+    },
+    "insulation": {
+      "profile_id": "home-low-voltage-unspecified-v1",
+      "status": "not_applicable",
+      "product_standard": null,
+      "coordination_standards": [],
+      "overvoltage_category": "unknown",
+      "pollution_degree": null,
+      "material_group": null,
+      "minimum_cti_v": null,
+      "maximum_altitude_m": null,
+      "field_case": "unknown",
+      "protection_regime": "unknown",
+      "protection_qualification_rule_ids": [],
+      "barriers": [],
+      "review": {
+        "status": "needs_human_review",
+        "reviewer": null,
+        "review_record_id": null,
+        "reviewed_on": null
+      }
+    }
+  },
+  "parts": [
+    {
+      "reference": "U1",
+      "symbol": "Timer:TLC555xP",
+      "value": "TLC555CP",
+      "footprint": "Package_DIP:DIP-8_W7.62mm",
+      "mpn": "TLC555CP",
+      "role": "CMOS astable clock",
+      "pins": {
+        "1": "GND",
+        "2": "TIMING",
+        "3": "CLOCK",
+        "4": "+5V",
+        "5": "CONTROL",
+        "6": "TIMING",
+        "7": "DISCHARGE",
+        "8": "+5V"
+      },
+      "schematic_at": [
+        64.77,
+        85.09
+      ],
+      "board_at": [
+        27.0,
+        24.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "J1",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "value": "5V INPUT",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "mpn": "2.54mm straight male header 1x02",
+      "role": "regulated power input",
+      "pins": {
+        "1": "+5V",
+        "2": "GND"
+      },
+      "schematic_at": [
+        30.48,
+        80.01
+      ],
+      "board_at": [
+        34.0,
+        7.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "R1",
+      "symbol": "Device:R",
+      "value": "10k 1%",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "mpn": "10k 1% axial 0.25W",
+      "role": "timing charge resistor",
+      "pins": {
+        "1": "+5V",
+        "2": "DISCHARGE"
+      },
+      "schematic_at": [
+        30.48,
+        124.46
+      ],
+      "board_at": [
+        21.0,
+        27.0,
+        90.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "R2",
+      "symbol": "Device:R",
+      "value": "330k 1%",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "mpn": "330k 1% axial 0.25W",
+      "role": "timing discharge resistor",
+      "pins": {
+        "1": "DISCHARGE",
+        "2": "TIMING"
+      },
+      "schematic_at": [
+        64.77,
+        124.46
+      ],
+      "board_at": [
+        18.0,
+        41.0,
+        90.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "C1",
+      "symbol": "Device:C",
+      "value": "1uF 10% film",
+      "footprint": "Capacitor_THT:C_Rect_L7.2mm_W5.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2",
+      "mpn": "1uF 10% film 50V 5mm pitch",
+      "role": "timing capacitor",
+      "pins": {
+        "1": "TIMING",
+        "2": "GND"
+      },
+      "schematic_at": [
+        100.33,
+        124.46
+      ],
+      "board_at": [
+        23.0,
+        40.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "C2",
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+      "mpn": "10nF 50V ceramic 5mm pitch",
+      "role": "555 control bypass",
+      "pins": {
+        "1": "CONTROL",
+        "2": "GND"
+      },
+      "schematic_at": [
+        100.33,
+        80.01
+      ],
+      "board_at": [
+        38.0,
+        35.0,
+        90.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+      "mpn": "100nF 50V ceramic 5mm pitch",
+      "role": "555 local decoupling",
+      "pins": {
+        "1": "+5V",
+        "2": "GND"
+      },
+      "schematic_at": [
+        30.48,
+        158.75
+      ],
+      "board_at": [
+        30.0,
+        18.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "C5",
+      "symbol": "Device:C_Polarized",
+      "value": "10uF 16V",
+      "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+      "mpn": "10uF 16V radial electrolytic 2mm pitch",
+      "role": "input bulk capacitor",
+      "pins": {
+        "1": "+5V",
+        "2": "GND"
+      },
+      "schematic_at": [
+        100.33,
+        158.75
+      ],
+      "board_at": [
+        42.0,
+        8.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "D1",
+      "symbol": "Device:LED",
+      "value": "RED 1",
+      "footprint": "LED_THT:LED_D5.0mm",
+      "mpn": "5mm high-efficiency red LED 2mA rated",
+      "role": "clock indication",
+      "pins": {
+        "1": "LED1_K",
+        "2": "LED1_A"
+      },
+      "schematic_at": [
+        35.56,
+        210.82
+      ],
+      "board_at": [
+        5.0,
+        5.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "R4",
+      "symbol": "Device:R",
+      "value": "1.8k 1%",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "mpn": "1.8k 1% axial 0.25W",
+      "role": "LED current limit",
+      "pins": {
+        "1": "+5V",
+        "2": "LED1_A"
+      },
+      "schematic_at": [
+        35.56,
+        184.15
+      ],
+      "board_at": [
+        5.0,
+        21.0,
+        90.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "Q1",
+      "symbol": "Transistor_BJT:2N3904",
+      "value": "2N3904",
+      "footprint": "Package_TO_SOT_THT:TO-92_Inline_Wide",
+      "mpn": "2N3904BU",
+      "role": "LED low-side driver",
+      "pins": {
+        "1": "GND",
+        "2": "BASE1",
+        "3": "LED1_K"
+      },
+      "schematic_at": [
+        35.56,
+        237.49
+      ],
+      "board_at": [
+        13.0,
+        13.0,
+        0.0
+      ],
+      "populated": true
+    },
+    {
+      "reference": "R8",
+      "symbol": "Device:R",
+      "value": "12k 1%",
+      "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+      "mpn": "12k 1% axial 0.25W",
+      "role": "base current limit",
+      "pins": {
+        "1": "CLOCK",
+        "2": "BASE1"
+      },
+      "schematic_at": [
+        69.85,
+        219.71
+      ],
+      "board_at": [
+        24.0,
+        6.0,
+        180.0
+      ],
+      "populated": true
+    }
+  ],
+  "driven_power_nets": [
+    "+5V",
+    "GND"
+  ],
+  "notes": [
+    "Synthetic fixture: 555 clock driving one LED through a transistor."
+  ]
+}

@@ -68,6 +68,9 @@ def substitution_context_files(
         "component-model-selection.json",
         f".pcbsmith/kicad/{board.stem}.net.xml",
     }
+    for name in ("electrical-review.json", "netlist-rules.json", "schematic-layout.json"):
+        if (root / name).is_file():
+            paths.add(name)
     for name in ("component-pin-evidence.json", "component-package-geometry.json"):
         for value in json.loads((root / name).read_bytes()).values():
             evidence = (
@@ -255,7 +258,25 @@ def plan_part_substitutions(
     changed_spec = spec.model_copy(
         update={"parts": tuple(updated_parts[p.reference] for p in spec.parts)}
     )
+    reports: dict[str, bytes] = {}
+    if children(schematic, "lib_symbols") or "electrical-review.json" in context:
+        from pcbsmith.native_project import (
+            electrical_report,
+            embedded_symbols,
+            require_electrical_report,
+        )
+        from pcbsmith.readable_schematic import refresh_derived_notes
+
+        definitions = embedded_symbols(changed_spec, schematic)
+        review = electrical_report(changed_spec, definitions)
+        require_electrical_report(review)
+        refresh_derived_notes(schematic, spec, changed_spec, definitions)
+        for name, data in (("electrical-review.json", review),
+                           ("netlist-rules.json", review["findings"])):
+            if name in context:
+                reports[name] = (json.dumps(data, indent=2) + "\n").encode()
     return {
+        **reports,
         board.name: (serialize_sexpr(pcb) + "\n").encode(),
         sch_path.name: (serialize_sexpr(schematic) + "\n").encode(),
         "design-spec.json": (changed_spec.model_dump_json(indent=2) + "\n").encode(),

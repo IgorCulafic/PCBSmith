@@ -1,0 +1,75 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "BAV99LT1G",
+  "manufacturer": "onsemi",
+  "description": "100 V dual switching diode in series, SOT-23. BAV99LT1/D Rev. 14, September 2026.",
+  "symbol": "Diode:BAV99",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bav99.pdf",
+    "sha256": "df5ff4f4a23e5fbb9cd48cf2c8f14470f5095dcff391c65ef3da3cdc880c680a",
+    "source_url": "https://www.onsemi.com/pdf/datasheet/bav99lt1-d.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "ANODE",
+      "function": "anode",
+      "requirement": "optional",
+      "note": "Anode of diode 1, the low end of the pair. The KiCad symbol draws this right but names the pin K. May stay open when this diode is not used: an open diode carries no current (engineering judgement, not a datasheet statement).",
+      "locator": "BAV99LT1/D p1 STYLE 11 schematic, lead 1; p6 STYLE 11"
+    },
+    {
+      "number": "2",
+      "name": "CATHODE",
+      "function": "cathode",
+      "requirement": "optional",
+      "note": "Cathode of diode 2, the high end of the pair. The KiCad symbol draws this right but names the pin A. May stay open when this diode is not used: an open diode carries no current (engineering judgement, not a datasheet statement).",
+      "locator": "BAV99LT1/D p1 STYLE 11 schematic, lead 2; p6 STYLE 11"
+    },
+    {
+      "number": "3",
+      "name": "CATHODE/ANODE",
+      "function": "other",
+      "requirement": "required",
+      "note": "Middle: cathode of diode 1 and anode of diode 2.",
+      "locator": "BAV99LT1/D p1 STYLE 11 schematic, lead 3; p6 STYLE 11"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vrrm_v": 100.0,
+    "if_avg_a": 0.215,
+    "vf_v": 1.25,
+    "theta_ja_c_per_w": 556.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vrrm_v": "BAV99LT1/D p1 Maximum Ratings (each diode), VRRM",
+    "if_avg_a": "BAV99LT1/D p1 Maximum Ratings (each diode), forward current IF 215 mAdc; the same table gives IF(AV) 715 mA averaged over any 20 ms, above the continuous rating, so the lower one is used",
+    "vf_v": "BAV99LT1/D p2 VF max 1250 mV at IF 150 mA, TA 25 C",
+    "theta_ja_c_per_w": "BAV99LT1/D p1 Thermal Characteristics, RthJA on FR-5 board (Note 1)",
+    "tj_max_c": "BAV99LT1/D p1 Junction and Storage Temperature Range"
+  },
+  "part_names": [
+    {
+      "pattern": "S?BAV99L?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "BAV99LT1/D p1 title and SOT-23"
+    },
+    {
+      "pattern": "S?BAV99LT[13]G(-NC)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "BAV99LT1/D p3 Ordering Information (SOT-23)"
+    }
+  ]
+}

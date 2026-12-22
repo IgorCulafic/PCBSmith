@@ -1,0 +1,231 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "ULN2003ADR",
+  "manufacturer": "Texas Instruments",
+  "description": "Seven Darlington low-side drivers with clamp diodes, 50 V, 500 mA, inputs for 3.3 V and 5 V logic, SOIC-16. SLRS027T, March 2025.",
+  "symbol": "Transistor_Array:ULN2003A",
+  "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/uln2003a.pdf",
+    "sha256": "fea9230aff7048dcfaf07a27de3be5c5b8abec3cbb23f31b8700a98077a11969",
+    "source_url": "https://www.ti.com/lit/gpn/uln2003a"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 1, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "2",
+      "name": "2B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 2, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "3",
+      "name": "3B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 3, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "4",
+      "name": "4B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 4, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "5",
+      "name": "5B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 5, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "6",
+      "name": "6B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 6, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "7",
+      "name": "7B",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Input of channel 7, 2.7 kOhm to the Darlington base, for 3.3 V or 5 V logic; needs up to 3 V for 300 mA. Open means off (internal pull-down resistors; leakage is specified with the input open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p5 VI(on); p12 Figure 6-1; p14-15"
+    },
+    {
+      "number": "8",
+      "name": "E",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Common emitter of all channels, tied to ground; carries the sum of the channel currents (at most 2.5 A).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 total emitter-terminal current"
+    },
+    {
+      "number": "9",
+      "name": "COM",
+      "function": "passive",
+      "requirement": "optional",
+      "note": "Common cathode of the clamp diodes. Required for inductive loads: tie it to the coil supply. May float only with resistive loads.",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p15 sections 7.4.1 and 7.4.2"
+    },
+    {
+      "number": "10",
+      "name": "7C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 7, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "11",
+      "name": "6C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 6, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "12",
+      "name": "5C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 5, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "13",
+      "name": "4C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 4, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "14",
+      "name": "3C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 3, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "15",
+      "name": "2C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 2, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    },
+    {
+      "number": "16",
+      "name": "1C",
+      "function": "collector",
+      "requirement": "optional",
+      "note": "Open-collector output of channel 1, sinks up to 500 mA, 50 V. Its diode to COM conducts when it rises above COM. May stay open (tested open).",
+      "locator": "SLRS027T p3 Figure 4-1 and Table 4-1; p4 section 5.1; p12 Figure 6-4; p19 section 8.4"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vceo_v": 50.0,
+    "ic_max_a": 0.5,
+    "io_max_v": 30.0,
+    "theta_ja_c_per_w": 88.6,
+    "tj_max_c": 125.0
+  },
+  "limit_sources": {
+    "vceo_v": "SLRS027T p4 Recommended Operating Conditions and Absolute Maximum Ratings, collector-emitter voltage",
+    "ic_max_a": "SLRS027T p4 Absolute Maximum Ratings, peak collector current of one output (less with several channels on: Figures 5-4 and 5-5)",
+    "io_max_v": "SLRS027T p4 Absolute Maximum Ratings, input voltage VI",
+    "theta_ja_c_per_w": "SLRS027T p4 Thermal Information, RthJA, D (SOIC)",
+    "tj_max_c": "SLRS027T p4 Recommended Operating Conditions, junction temperature max; p17 section 8.2.2.3 (absolute maximum 150 C)"
+  },
+  "part_names": [
+    {
+      "pattern": "UL[NQ]2003A",
+      "packages": [
+        "SOIC-16",
+        "TSSOP-16",
+        "DIP-16"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLRS027T p3 Figure 4-1 (one pinout for D, N, PW); p23-24 orderable parts"
+    },
+    {
+      "pattern": "ULN2003AI",
+      "packages": [
+        "SOIC-16",
+        "TSSOP-16",
+        "DIP-16"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLRS027T p3 Figure 4-1; p23 orderable parts"
+    },
+    {
+      "pattern": "ULN2003",
+      "packages": [
+        "SOIC-16",
+        "TSSOP-16",
+        "DIP-16"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLRS027T p3 Figure 4-1; the number without A is not in this datasheet, KiCad Transistor_Array:ULN2003 has the same pins"
+    },
+    {
+      "pattern": "UL[NQ]2004A",
+      "packages": [
+        "SOIC-16",
+        "DIP-16"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLRS027T p3 Figure 4-1; p24 orderable parts; its inputs are for 6-15 V logic (p1)"
+    },
+    {
+      "pattern": "ULN2003AD(R(G3)?)?|ULN2003AID(R(G4)?)?|ULQ2003AD(G4)?|ULN2004AD(R(G4)?)?|ULQ2004ADR?(G4)?",
+      "packages": [
+        "SOIC-16"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLRS027T p23-24 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "ULN2003AI?PW(R(G4)?)?",
+      "packages": [
+        "TSSOP-16"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLRS027T p23-24 orderable parts, TSSOP (PW)"
+    },
+    {
+      "pattern": "ULN2003AI?N|ULN2004AN(E4)?|ULQ200[34]AN",
+      "packages": [
+        "DIP-16"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLRS027T p23-24 orderable parts, PDIP (N)"
+    }
+  ]
+}

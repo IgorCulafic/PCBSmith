@@ -23,7 +23,13 @@ from pcbsmith.kicad.component_readiness import (
     inspect_component_readiness,
     require_component_readiness_snapshot,
 )
-from pcbsmith.kicad.concept_review import ConceptItem, examine_concept, write_concept_review_package
+from pcbsmith.kicad.concept_review import (
+    ConceptItem,
+    ConceptItemResult,
+    examine_concept,
+    write_concept_review_package,
+)
+from pcbsmith.kicad.library import rotate_offset
 from pcbsmith.manufacturing_lineage import file_sha256
 from pcbsmith.native_project import NativeProjectSpec, require_native_input_closure
 from pcbsmith.predesign_contract import (
@@ -53,6 +59,26 @@ from pcbsmith.project_brief import (
 )
 from pcbsmith.prompt_examiner import ExaminedClaim, PromptResolution, SourceSpan, examine_prompt
 from pcbsmith.workflow_feasibility import NeckSection, PlacementEnvelope, PreRouteNetDemand
+
+
+def _board_holes(
+    spec: NativeProjectSpec, components: list[dict[str, Any]]
+) -> dict[str, tuple[tuple[float, float, float], ...]]:
+    """Every drilled hole of every part as (x, y, diameter) on the board."""
+    at = {p.reference: (p.board_at, p.side) for p in spec.parts}
+    found = {}
+    for item in components:
+        (x, y, rotation), side = at[item["reference"]]
+        holes = []
+        for pad in item["cad_pads"]:
+            if pad["drill_mm"] <= 0:
+                continue
+            back = side == "back"
+            dx, dy = rotate_offset(
+                pad["x_mm"], pad["y_mm"], (360.0 - rotation) % 360.0 if back else rotation)
+            holes.append((x - dx if back else x + dx, y + dy, pad["drill_mm"]))
+        found[item["reference"]] = tuple(holes)
+    return found
 
 
 def prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> dict[str, Any]:
@@ -85,20 +111,26 @@ def _prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> d
     mounting_by_ref = {
         item["reference"]: item["mounting"] for item in component_readiness["components"]
     }
+    holes_by_ref = _board_holes(spec, component_readiness["components"])
     output.mkdir(parents=True)
     (output / "component-readiness.json").write_text(
         json.dumps(component_readiness, indent=2) + "\n", encoding="utf-8"
     )
-    outline = (
+    outline = spec.outline or (
         (0.0, 0.0),
         (spec.width_mm, 0.0),
         (spec.width_mm, spec.height_mm),
         (0.0, spec.height_mm),
     )
+    points = " ".join(f"{x},{y}" for x, y in outline)
+    shape = (
+        f'<polygon points="{points}" ' if spec.outline else
+        f'<rect width="{spec.width_mm}" height="{spec.height_mm}" '
+    )
     (output / "outline.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{spec.width_mm}mm" '
         f'height="{spec.height_mm}mm" viewBox="0 0 {spec.width_mm} {spec.height_mm}">'
-        f'<rect width="{spec.width_mm}" height="{spec.height_mm}" '
+        f'{shape}'
         'fill="none" stroke="black" stroke-width="0.1"/></svg>',
         encoding="utf-8",
     )
@@ -147,7 +179,7 @@ def _prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> d
                     role=p.role,
                     selection=p.mpn,
                     footprint_id=p.footprint,
-                    side="front",
+                    side=p.side,
                     mounting=mounting_by_ref[p.reference],
                     source="engineering",
                     resolution="derived",
@@ -159,7 +191,7 @@ def _prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> d
                     placement_id="placement." + p.reference.lower(),
                     subject=p.reference,
                     relation=f"Anchor {p.board_at}",
-                    side="front",
+                    side=p.side,
                     anchor_semantics="native footprint origin",
                     tolerance_mm=0.01,
                     resolution="derived",
@@ -210,7 +242,7 @@ def _prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> d
             ConceptItem(
                 item_id=p.reference,
                 label=p.reference + " " + p.value,
-                side="front",
+                side=p.side,
                 kind="footprint",
                 anchor_mm=p.board_at[:2],
                 rotation_deg=p.board_at[2],
@@ -223,11 +255,27 @@ def _prepare_predesign_inputs(spec_file: Path, project: Path, output: Path) -> d
         ),
         tight_clearance_mm=0.5,
     )
-    from shapely.geometry import Polygon
+    from shapely.geometry import Point, Polygon
+
+    def pierced(one: ConceptItemResult, other: ConceptItemResult) -> bool:
+        """A peg or screw hole goes through the board and through what sits behind it."""
+        body = Polygon(other.envelope)
+        return any(
+            body.distance(Point(x, y)) < drill / 2 for x, y, drill in holes_by_ref[one.item.item_id]
+        )
 
     conflicts = []
     for index, a in enumerate(concept.items):
         for b in concept.items[index + 1 :]:
+            if a.item.side != b.item.side and all(
+                mounting_by_ref[part.item.item_id] == "smd" for part in (a, b)
+            ):
+                if pierced(a, b) or pierced(b, a):
+                    conflicts.append(
+                        f"Hole goes through a part on the other side: "
+                        f"{a.item.item_id}/{b.item.item_id}"
+                    )
+                continue
             if Polygon(a.envelope).intersection(Polygon(b.envelope)).area > 1e-8:
                 conflicts.append(
                     f"Overlapping component courtyards: {a.item.item_id}/{b.item.item_id}"
@@ -511,11 +559,26 @@ def _approve_prepared_predesign(
         engineering, expected_references=refs, artifact_root=root
     )
     require_design_readiness(readiness)
+    bound_files = dict(engineering.evidence_files)
+    for name, key in (("design-spec.json", "design-spec"),
+                      ("electrical-review.json", "electrical-review")):
+        original = Path(project_path) / name
+        if not original.is_file():
+            continue
+        destination = root / name
+        if not destination.exists():
+            destination.write_bytes(original.read_bytes())
+        digest = file_sha256(original)
+        if file_sha256(destination) != digest:
+            raise ValueError(f"Predesign {name} differs from the native project")
+        if key in bound_files and bound_files[key].sha256 != digest:
+            raise ValueError(f"Conflicting engineering evidence for {name}")
+        bound_files[key] = ReadinessEvidenceFile(relative_path=name, sha256=digest)
     bundle = PredesignReadinessBundle(
         approval=approval,
         readiness=readiness,
         evidence_files={
-            **engineering.evidence_files,
+            **bound_files,
             "component-readiness": ReadinessEvidenceFile(
                 relative_path="component-readiness.json",
                 sha256=file_sha256(root / "component-readiness.json"),

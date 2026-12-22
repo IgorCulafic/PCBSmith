@@ -15,7 +15,7 @@
     {
       "number": "1",
       "name": "GND",
-      "function": "power_in",
+      "function": "gnd",
       "requirement": "required",
       "note": "Ground reference.",
       "locator": "SLFS022 pin functions p3"
@@ -99,6 +99,88 @@
   "limits": {
     "vcc_min_v": 4.5,
     "vcc_max_v": 16.0,
-    "iout_max_a": 0.2
-  }
+    "iout_max_a": 0.2,
+    "icc_max_a": 0.015,
+    "io_over_supply_v": 0.0
+  },
+  "limit_sources": {
+    "vcc_min_v": "SLFS022K p4, section 5.3 Recommended Operating Conditions, VCC min 4.5 V",
+    "vcc_max_v": "SLFS022K p4, section 5.3 Recommended Operating Conditions, VCC max 16 V for NA555, NE555 and SA555 (absolute maximum 18 V)",
+    "iout_max_a": "SLFS022K p4, section 5.3 Recommended Operating Conditions, output current +/-200 mA (absolute maximum +/-225 mA)",
+    "icc_max_a": "SLFS022K p6, section 5.5 Electrical Characteristics (continued), Supply current: output low, no load, VCC=15 V, NA555/NE555/SA555 max 15 mA (typ 10); VCC=5 V max 6 mA; TA 25 C",
+    "io_over_supply_v": "SLFS022K p4, section 5.1 Absolute Maximum Ratings: VI (CONT, RESET, THRES, TRIG) max = VCC (zero margin above supply)"
+  },
+  "order_codes": [
+    {
+      "mpn": "NE555DR",
+      "symbol": "Timer:NE555D",
+      "locator": "SLFS022 p21 orderable addendum: SOIC (D), tape and reel; p3 one pin table for D, P, PS and PW",
+      "other_package": true
+    },
+    {
+      "mpn": "NE555P",
+      "symbol": "Timer:NE555P",
+      "locator": "SLFS022 p21 orderable addendum: PDIP (P)"
+    }
+  ],
+  "part_names": [
+    {
+      "pattern": "NE555",
+      "packages": [
+        "DIP-8",
+        "SOIC-8",
+        "TSSOP-8",
+        "SOIC-8-WIDE"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLFS022K p3 Table 4-1, one pin table for D, P, PS and PW; generic name used by several makers"
+    },
+    {
+      "pattern": "[NS]A555",
+      "packages": [
+        "DIP-8",
+        "SOIC-8"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLFS022K p3 Table 4-1, D and P; generic name used by several makers"
+    },
+    {
+      "pattern": "(N[AE]555P(E4)?|SA555P)(\\.A)?",
+      "packages": [
+        "DIP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLFS022K p21-22 orderable addendum, PDIP (P) 8"
+    },
+    {
+      "pattern": "(N[AE]|SA)555D(R(\\.A)?)?|(NE|SA)555DRG4|NE555DR1G4(\\.A)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLFS022K p21-22 orderable addendum, SOIC (D) 8"
+    },
+    {
+      "pattern": "NE555PW(R(\\.A)?)?",
+      "packages": [
+        "TSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLFS022K p21 orderable addendum, TSSOP (PW) 8"
+    },
+    {
+      "pattern": "NE555PSR?(\\.A)?",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLFS022K p21 orderable addendum, SO (PS) 8; p31 drawing, body 5.3 mm wide"
+    }
+  ]
 }

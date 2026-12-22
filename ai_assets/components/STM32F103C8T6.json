@@ -1,0 +1,502 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "STM32F103C8T6",
+  "manufacturer": "STMicroelectronics",
+  "description": "Cortex-M3 72 MHz microcontroller with 64 KB flash, 2.0-3.6 V, LQFP-48 7x7 mm. DS5319 Rev 20, July 2025.",
+  "symbol": "MCU_ST_STM32F1:STM32F103C8Tx",
+  "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/stm32.pdf",
+    "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+    "source_url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VBAT",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Backup supply 1.8-3.6 V for the RTC, the 32 kHz oscillator and the backup registers when VDD is off (p15).",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p15; p38",
+      "supply_min_v": 1.8,
+      "supply_max_v": 3.6
+    },
+    {
+      "number": "2",
+      "name": "PC13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Datasheet name PC13-TAMPER-RTC. At most 3 mA sink and 2 MHz, must not be used as a current source, e.g. for an LED (p33 note 5). Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "3",
+      "name": "PC14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Datasheet name PC14-OSC32_IN. At most 3 mA sink and 2 MHz, must not be used as a current source, e.g. for an LED (p33 note 5). Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "4",
+      "name": "PC15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Datasheet name PC15-OSC32_OUT. At most 3 mA sink and 2 MHz, must not be used as a current source, e.g. for an LED (p33 note 5). Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "5",
+      "name": "OSC_IN/PD0",
+      "function": "input",
+      "requirement": "optional",
+      "note": "HSE oscillator input after reset; PD0 only after a software remap (p33 note 7). The chip starts on its internal 8 MHz oscillator (p15). Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p33, p38"
+    },
+    {
+      "number": "6",
+      "name": "OSC_OUT/PD1",
+      "function": "output",
+      "requirement": "optional",
+      "note": "HSE oscillator output after reset; PD1 only after a software remap (p33 note 7). Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p33, p38"
+    },
+    {
+      "number": "7",
+      "name": "NRST",
+      "function": "reset",
+      "requirement": "optional",
+      "note": "Low resets the chip; internal pull-up 30-50 kohm (p66). A 0.1 uF capacitor to ground is recommended against parasitic resets (p67). Not 5 V tolerant: at most VDD + 0.5 V (p66).",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p66-67"
+    },
+    {
+      "number": "8",
+      "name": "VSSA",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Analog ground; must be connected to VSS (p15).",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p15"
+    },
+    {
+      "number": "9",
+      "name": "VDDA",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Analog supply for ADC, reset, RC oscillators and PLL. Must be connected to VDD, at most 300 mV apart; 2.4 V minimum when the ADC is used (p15, p38). 1 uF and 10 nF to ground (p36, p78).",
+      "locator": "DS5319 Rev 20 p28 Table 5; p26 Figure 8; p15, p38",
+      "supply_min_v": 2.0,
+      "supply_max_v": 3.6
+    },
+    {
+      "number": "10",
+      "name": "PA0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Datasheet name PA0-WKUP: wake-up input. Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "11",
+      "name": "PA1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "12",
+      "name": "PA2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "13",
+      "name": "PA3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "14",
+      "name": "PA4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "15",
+      "name": "PA5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "16",
+      "name": "PA6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "17",
+      "name": "PA7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "18",
+      "name": "PB0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "19",
+      "name": "PB1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p29 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "20",
+      "name": "PB2/BOOT1",
+      "function": "boot",
+      "requirement": "optional",
+      "note": "PB2, read as BOOT1 at reset. The datasheet does not give the levels for each boot source (reference manual). 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "21",
+      "name": "PB10",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "22",
+      "name": "PB11",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "23",
+      "name": "VSS_1",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8"
+    },
+    {
+      "number": "24",
+      "name": "VDD_1",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply 2.0-3.6 V; 100 nF at each VDD pin (p36).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8"
+    },
+    {
+      "number": "25",
+      "name": "PB12",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "26",
+      "name": "PB13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "27",
+      "name": "PB14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "28",
+      "name": "PB15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p30 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "29",
+      "name": "PA8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "30",
+      "name": "PA9",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "31",
+      "name": "PA10",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "32",
+      "name": "PA11",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "33",
+      "name": "PA12",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "34",
+      "name": "PA13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Starts as debug pin JTMS/SWDIO after reset. 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "35",
+      "name": "VSS_2",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8"
+    },
+    {
+      "number": "36",
+      "name": "VDD_2",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply 2.0-3.6 V; 100 nF at each VDD pin (p36).",
+      "locator": "DS5319 Rev 20 p31 Table 5; p26 Figure 8"
+    },
+    {
+      "number": "37",
+      "name": "PA14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Starts as debug pin JTCK/SWCLK after reset. 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "38",
+      "name": "PA15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Starts as debug pin JTDI after reset. 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "39",
+      "name": "PB3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Starts as debug pin JTDO after reset. 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "40",
+      "name": "PB4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Starts as debug pin JNTRST after reset. 5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "41",
+      "name": "PB5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "Not 5 V tolerant: at most VDD + 0.3 V.",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38"
+    },
+    {
+      "number": "42",
+      "name": "PB6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "43",
+      "name": "PB7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "44",
+      "name": "BOOT0",
+      "function": "boot",
+      "requirement": "required",
+      "note": "Selects the boot source with BOOT1 (p15). The datasheet does not give the levels (reference manual). Input 0-5.5 V (p38).",
+      "locator": "DS5319 Rev 20 p32 Table 5; p26 Figure 8; p15, p38"
+    },
+    {
+      "number": "45",
+      "name": "PB8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p33 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "46",
+      "name": "PB9",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "5 V tolerant (FT): up to 5.5 V, with the internal pull resistors off above VDD + 0.3 V (p38).",
+      "locator": "DS5319 Rev 20 p33 Table 5; p26 Figure 8; p38",
+      "io_max_v": 5.5
+    },
+    {
+      "number": "47",
+      "name": "VSS_3",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "DS5319 Rev 20 p33 Table 5; p26 Figure 8"
+    },
+    {
+      "number": "48",
+      "name": "VDD_3",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply 2.0-3.6 V; 100 nF at each VDD pin (p36). The 4.7 uF capacitor must sit on this pin (p36).",
+      "locator": "DS5319 Rev 20 p33 Table 5; p26 Figure 8"
+    }
+  ],
+  "limits": {
+    "vdd_min_v": 2.0,
+    "vdd_max_v": 3.6,
+    "vdd_abs_max_v": 4.0,
+    "vbat_min_v": 1.8,
+    "vdda_adc_min_v": 2.4,
+    "io_ft_max_v": 5.5,
+    "icc_max_a": 0.0503,
+    "theta_ja_c_per_w": 55.0,
+    "tj_max_c": 105.0
+  },
+  "limit_sources": {
+    "vdd_min_v": "DS5319 Rev 20 p38 Table 9: VDD standard operating voltage min 2 V. VBAT alone may go down to 1.8 V",
+    "vdd_max_v": "DS5319 Rev 20 p38 Table 9: VDD, VDDA and VBAT max 3.6 V",
+    "vdd_abs_max_v": "DS5319 Rev 20 p37 Table 6: VDD - VSS absolute maximum 4.0 V",
+    "vbat_min_v": "DS5319 Rev 20 p38 Table 9: VBAT min 1.8 V",
+    "vdda_adc_min_v": "DS5319 Rev 20 p38 Table 9: VDDA min 2.4 V when the ADC is used",
+    "io_ft_max_v": "DS5319 Rev 20 p38 Table 9: input voltage of 5 V tolerant (FT) pins and BOOT0 max 5.5 V for VDD above 2 V. Only the pins whose note says so; all others stop at VDD + 0.3 V, so no common I/O limit is stored",
+    "icc_max_a": "DS5319 Rev 20 p41 Table 13: run mode from flash, 72 MHz, all peripherals on, 50.3 mA at 105 C; without I/O load",
+    "theta_ja_c_per_w": "DS5319 Rev 20 p101 Table 63: LQFP48 7x7 mm, 55 C/W",
+    "tj_max_c": "DS5319 Rev 20 p38 Table 9: junction temperature, suffix 6 version, 105 C (absolute maximum 150 C, p37)"
+  },
+  "part_names": [
+    {
+      "pattern": "STM32F103C[8B](Tx?)?",
+      "packages": [
+        "LQFP-48"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS5319 Rev 20 p104 ordering scheme: C = 48 pins, T = LQFP; p26 Figure 8"
+    },
+    {
+      "pattern": "STM32F103C[8B]T[67](TR)?",
+      "packages": [
+        "LQFP-48"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS5319 Rev 20 p104 ordering scheme: C = 48 pins, 8/B = 64/128 KB, T = LQFP, 6/7 = temperature range, TR = reel"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "9",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 1e-06,
+      "severity": "warning",
+      "reason": "Decoupling of the analog supply must be done as drawn: 1 uF in parallel with 10 nF",
+      "locator": "DS5319 Rev 20 p77 General PCB design guidelines; p78 Figure 40"
+    },
+    {
+      "pin": "48",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 4.7e-06,
+      "severity": "warning",
+      "reason": "The 4.7 uF supply capacitor must be connected to VDD_3",
+      "locator": "DS5319 Rev 20 p36 Figure 14 and Caution"
+    },
+    {
+      "pin": "7",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "NRST low keeps the chip in reset",
+      "locator": "DS5319 Rev 20 p66 Table 39: input low level max 0.8 V; p67 Figure 31"
+    }
+  ],
+  "order_codes": [
+    {
+      "mpn": "STM32F103C8T6TR",
+      "symbol": "MCU_ST_STM32F1:STM32F103C8Tx",
+      "locator": "DS5319 Rev 20 p104: TR = tape and reel"
+    }
+  ]
+}

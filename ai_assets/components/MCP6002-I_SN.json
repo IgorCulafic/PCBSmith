@@ -1,0 +1,139 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "MCP6002-I/SN",
+  "manufacturer": "Microchip Technology",
+  "description": "Dual rail-to-rail input and output operational amplifier, 1 MHz, 1.8-6.0 V, -40 to 85 C, SOIC-8. DS20001733L, 2020.",
+  "symbol": "Amplifier_Operational:MCP6002-xSN",
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/mcp6002.pdf",
+    "sha256": "4f879ab31115ecfa149dfea62073c9efdbc4beccbdfc3a8d7e10281f3877f8fb",
+    "source_url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VOUTA",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Rail-to-rail output (within 25 mV of the rails at 10 kOhm load). Above about 100 pF load at gain 1, use a series resistor. May stay unloaded (IQ is specified at IO = 0).",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 output swing, IQ; p14 section 4.3"
+    },
+    {
+      "number": "2",
+      "name": "VINA-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Rail-to-rail input, usable from 0.3 V below VSS to 0.3 V above VDD. Inverting input A.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 VCMR"
+    },
+    {
+      "number": "3",
+      "name": "VINA+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Rail-to-rail input, usable from 0.3 V below VSS to 0.3 V above VDD. Non-inverting input A.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 VCMR"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Negative supply; ground with a single supply.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1 and section 3.3"
+    },
+    {
+      "number": "5",
+      "name": "VINB+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Rail-to-rail input, usable from 0.3 V below VSS to 0.3 V above VDD. Non-inverting input B.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 VCMR"
+    },
+    {
+      "number": "6",
+      "name": "VINB-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Rail-to-rail input, usable from 0.3 V below VSS to 0.3 V above VDD. Inverting input B.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 VCMR"
+    },
+    {
+      "number": "7",
+      "name": "VOUTB",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Rail-to-rail output (within 25 mV of the rails at 10 kOhm load). Above about 100 pF load at gain 1, use a series resistor. May stay unloaded (IQ is specified at IO = 0).",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 output swing, IQ; p14 section 4.3"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Positive supply, 1.8-6.0 V above VSS (absolute maximum 7.0 V). 0.01-0.1 uF within 2 mm and 1 uF or more within 100 mm.",
+      "locator": "DS20001733L p1 Package Types; p11 Table 3-1; p3 supply voltage; p14 section 4.4"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vdd_min_v": 1.8,
+    "vdd_max_v": 6.0,
+    "vicm_min_v": -0.3,
+    "vicm_below_supply_v": -0.3,
+    "io_over_supply_v": 0.3,
+    "theta_ja_c_per_w": 163.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vdd_min_v": "DS20001733L p3 DC Electrical Specifications, Supply Voltage VDD min",
+    "vdd_max_v": "DS20001733L p3 DC Electrical Specifications, Supply Voltage VDD max (absolute maximum 7.0 V)",
+    "vicm_min_v": "DS20001733L p3 VCMR min = VSS - 0.3 V; the table is for 25 C, no value over temperature is given",
+    "vicm_below_supply_v": "DS20001733L p3 VCMR max = VDD + 0.3 V (inputs may go above VDD); the table is for 25 C, no value over temperature is given",
+    "io_over_supply_v": "DS20001733L p3 VCMR max = VDD + 0.3 V for operation; p13 section 4.1.3 (absolute maximum VDD + 1.0 V with at most 2 mA, p3)",
+    "theta_ja_c_per_w": "DS20001733L p4 Thermal Resistance, 8-Lead SOIC (150 mil), typical",
+    "tj_max_c": "DS20001733L p3 Absolute Maximum Ratings, maximum junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "MCP6002",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8",
+        "DIP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS20001733L p1 Package Types (one pinout for PDIP, SOIC, MSOP); the 2x3 DFN has an extra pad and is not included"
+    },
+    {
+      "pattern": "MCP6002T?-[IEx]/?SN",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS20001733L p49 Product Identification System, SN = SOIC 3.90 mm"
+    },
+    {
+      "pattern": "MCP6002T?-[IEx]/?MS",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS20001733L p49 Product Identification System, MS = MSOP"
+    },
+    {
+      "pattern": "MCP6002-[IEx]/?P",
+      "packages": [
+        "DIP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS20001733L p49 Product Identification System, P = PDIP"
+    }
+  ]
+}

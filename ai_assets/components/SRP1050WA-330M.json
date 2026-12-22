@@ -1,0 +1,47 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "SRP1050WA-330M",
+  "manufacturer": "Bourns",
+  "description": "33 uH +/-20 % shielded metal-alloy-powder SMD power inductor, 11.0 x 10.0 x 5.1 mm body, for a 3 A buck (e.g. LM2596 33 uH). Bourns SRP1050WA datasheet (AEC-Q200). Footprint Inductor_SMD:L_Bourns_SRP1050WA checked against the datasheet Recommended Layout (p2): KiCad pads 1/2 at x=-4.45/+4.45, 3.4 x 5.0 mm each, so overall land width = 8.9 + 3.4 = 12.3 mm (datasheet 12.3), gap between pads = 8.9 - 3.4 = 5.5 mm (datasheet 5.5), pad height 5.0 mm (datasheet 5.0): exact match. Terminals are 2.3 +/-0.3 mm wide, 6.6 +/-0.3 mm across the end (p2 Product Dimensions). The part is non-polar; pad numbers 1 and 2 are interchangeable. Symbol Device:L pins 1 and 2.",
+  "symbol": "Device:L",
+  "footprint": "Inductor_SMD:L_Bourns_SRP1050WA",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bourns-srp1050wa.pdf",
+    "sha256": "4a7bc374f1d90984205a28d61a270b36ce0ddc13d12c49fe5a65f52c436ac801",
+    "source_url": "https://www.bourns.com/docs/product-datasheets/srp1050wa.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Winding terminal; non-polar, interchangeable with pin 2.",
+      "locator": "SRP1050WA p2 Electrical Schematic"
+    },
+    {
+      "number": "2",
+      "name": "2",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Winding terminal; non-polar, interchangeable with pin 1.",
+      "locator": "SRP1050WA p2 Electrical Schematic"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "inductance_h": 3.3e-5,
+    "inductance_tolerance": 0.2,
+    "isat_a": 7.6,
+    "irms_a": 5.0,
+    "dcr_ohm": 0.0753
+  },
+  "limit_sources": {
+    "inductance_h": "SRP1050WA p1 Electrical Specifications, SRP1050WA-330M L = 33 uH at 100 kHz / 1 V",
+    "inductance_tolerance": "SRP1050WA p1 Electrical Specifications, SRP1050WA-330M Tol. 20 %",
+    "isat_a": "SRP1050WA p1 Electrical Specifications, Isat 7.6 A typical for -330M; p1 General Specifications: rated current, inductance drops 30 % at Isat (typical value, not a minimum)",
+    "irms_a": "SRP1050WA p1 Electrical Specifications, Irms 5 A typical for -330M; p1 General Specifications: temperature rise 40 C at rated Irms (typical value)",
+    "dcr_ohm": "SRP1050WA p1 Electrical Specifications, DCR max 75.3 mOhm (typical 66 mOhm) for -330M, at 25 C"
+  }
+}

@@ -1,0 +1,487 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "ESP32-S3-WROOM-1",
+  "manufacturer": "Espressif",
+  "description": "ESP32-S3 Wi-Fi/Bluetooth LE module with internal flash (some variants with PSRAM), 3.0-3.6 V. ESP32-S3-WROOM-1 & ESP32-S3-WROOM-1U Datasheet v1.8.",
+  "symbol": "RF_Module:ESP32-S3-WROOM-1",
+  "footprint": "RF_Module:ESP32-S3-WROOM-1",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/esp32s3.pdf",
+    "sha256": "27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435",
+    "source_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "2",
+      "name": "3V3",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply 3.0-3.6 V from a source of at least 0.5 A (p27).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "required",
+      "note": "High enables, low powers the chip off; must not float. An RC delay is advised, usually 10 kohm to the supply and 1 uF to ground (p41).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "4",
+      "name": "IO4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO4/TOUCH4/ADC1_CH3.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "5",
+      "name": "IO5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO5/TOUCH5/ADC1_CH4.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "6",
+      "name": "IO6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO6/TOUCH6/ADC1_CH5.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "7",
+      "name": "IO7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO7/TOUCH7/ADC1_CH6.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "8",
+      "name": "IO15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO15/ADC2_CH4.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "9",
+      "name": "IO16",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO16/ADC2_CH5.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "10",
+      "name": "IO17",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO17/ADC2_CH6.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "11",
+      "name": "IO18",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO18/ADC2_CH7.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "12",
+      "name": "IO8",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO8/TOUCH8/ADC1_CH7.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "13",
+      "name": "IO19",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO19/ADC2_CH8/USB_D-.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "14",
+      "name": "IO20",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO20/ADC2_CH9/USB_D+.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "15",
+      "name": "IO3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO3/TOUCH3/ADC1_CH2. Strapping pin without internal pull (p13): selects the JTAG source only when EFUSE_STRAP_JTAG_SEL is set, not the boot mode (p15-16).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p13"
+    },
+    {
+      "number": "16",
+      "name": "IO46",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO46. Strapping pin, internal weak pull-down at reset (p13): any level for a flash boot, must be low for a download boot (p14).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p13-14"
+    },
+    {
+      "number": "17",
+      "name": "IO9",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO9/TOUCH9/ADC1_CH8.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "18",
+      "name": "IO10",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO10/TOUCH10/ADC1_CH9.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "19",
+      "name": "IO11",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO11/TOUCH11/ADC2_CH0.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "20",
+      "name": "IO12",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO12/TOUCH12/ADC2_CH1.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "21",
+      "name": "IO13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO13/TOUCH13/ADC2_CH2.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "22",
+      "name": "IO14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO14/TOUCH14/ADC2_CH3.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "23",
+      "name": "IO21",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO21.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "24",
+      "name": "IO47",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO47. On the -N16R16VA variant it works at 1.8 V, not 3.3 V.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note c"
+    },
+    {
+      "number": "25",
+      "name": "IO48",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO48. On the -N16R16VA variant it works at 1.8 V, not 3.3 V.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note c"
+    },
+    {
+      "number": "26",
+      "name": "IO45",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO45. Strapping pin, internal weak pull-down at reset (p13): high selects a 1.8 V flash supply on modules without PSRAM; modules with PSRAM ignore it (p39).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p13, p39"
+    },
+    {
+      "number": "27",
+      "name": "IO0",
+      "function": "boot",
+      "requirement": "optional",
+      "note": "GPIO0. Strapping pin, internal weak pull-up at reset (p13): high boots from flash, low with IO46 low enters download (p14).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p13-14"
+    },
+    {
+      "number": "28",
+      "name": "IO35",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO35. On variants with Octal PSRAM (-N4R8, -N8R8, -N16R8, -N16R16VA) it belongs to the PSRAM and is not usable.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    },
+    {
+      "number": "29",
+      "name": "IO36",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO36. On variants with Octal PSRAM (-N4R8, -N8R8, -N16R8, -N16R16VA) it belongs to the PSRAM and is not usable.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    },
+    {
+      "number": "30",
+      "name": "IO37",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO37. On variants with Octal PSRAM (-N4R8, -N8R8, -N16R8, -N16R16VA) it belongs to the PSRAM and is not usable.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    },
+    {
+      "number": "31",
+      "name": "IO38",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO38.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "number": "32",
+      "name": "IO39",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO39/MTCK.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "33",
+      "name": "IO40",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO40/MTDO.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "34",
+      "name": "IO41",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO41/MTDI.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "35",
+      "name": "IO42",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO42/MTMS.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "36",
+      "name": "RXD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO44/U0RXD.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "37",
+      "name": "TXD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO43/U0TXD.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "38",
+      "name": "IO2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO2/TOUCH2/ADC1_CH1.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "39",
+      "name": "IO1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO1/TOUCH1/ADC1_CH0.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "40",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table"
+    },
+    {
+      "number": "41",
+      "name": "EPAD",
+      "function": "gnd",
+      "requirement": "optional",
+      "note": "Exposed pad. Soldering it to ground is not a must but improves cooling (p41).",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p12 pin table; p41"
+    }
+  ],
+  "limits": {
+    "vdd_min_v": 3.0,
+    "vdd_max_v": 3.6,
+    "io_over_supply_v": 0.3,
+    "icc_typ_a": 0.1079,
+    "icc_peak_a": 0.355,
+    "supply_min_a": 0.5
+  },
+  "limit_sources": {
+    "vdd_min_v": "ESP32-S3-WROOM-1 datasheet v1.8 p27 Table 6-2: VDD33 min 3.0 V",
+    "vdd_max_v": "ESP32-S3-WROOM-1 datasheet v1.8 p27 Tables 6-1 and 6-2: VDD33 max 3.6 V, recommended and absolute maximum",
+    "io_over_supply_v": "ESP32-S3-WROOM-1 datasheet v1.8 p27 Table 6-3: VIH max VDD + 0.3 V; no absolute maximum is given for I/O pins",
+    "icc_typ_a": "ESP32-S3-WROOM-1 datasheet v1.8 p29 Table 6-6: modem-sleep, both cores at 240 MHz with 128-bit data access, all peripheral clocks on, typical 107.9 mA; PSRAM variants may take more",
+    "icc_peak_a": "ESP32-S3-WROOM-1 datasheet v1.8 p28 Table 6-4: Wi-Fi TX 802.11b 1 Mbps at 20.5 dBm, peak 355 mA, 3.3 V, 25 C",
+    "supply_min_a": "ESP32-S3-WROOM-1 datasheet v1.8 p27 Table 6-2: the external supply must deliver at least 0.5 A"
+  },
+  "part_names": [
+    {
+      "pattern": "ESP32-S3-WROOM-1U?",
+      "packages": [
+        "ESP32-S3-WROOM-1"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Tables 1-1 and 1-2; p11-12 one pin table for both"
+    },
+    {
+      "pattern": "ESP32-S3-WROOM-1U?-(N4|N8|N16|H4|N4R2|N8R2|N16R2|N4R8|N8R8|N16R8|N16R16VA?)",
+      "packages": [
+        "ESP32-S3-WROOM-1"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Tables 1-1 and 1-2; p51 N16R16VA was named N16R16V"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "3",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "EN low powers the chip off",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table"
+    },
+    {
+      "pin": "27",
+      "kind": "boot_level",
+      "level": "high",
+      "severity": "blocker",
+      "reason": "GPIO0 must be high at reset to boot from flash",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p14 Table 4-3"
+    },
+    {
+      "pin": "26",
+      "kind": "boot_level",
+      "level": "low",
+      "severity": "warning",
+      "reason": "On modules without PSRAM, GPIO45 high at power-up sets the flash supply to 1.8 V; modules with PSRAM fix that voltage by eFuse and ignore the pin",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p39 note above the schematic; p15 Table 4-4"
+    },
+    {
+      "pin": "28",
+      "kind": "unused",
+      "order_code": "ESP32-S3-WROOM-1U?-(N\\d+R8|N16R16VA?)",
+      "severity": "warning",
+      "reason": "GPIO35 belongs to the Octal PSRAM on this variant; it is free only while that memory stays switched off",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    },
+    {
+      "pin": "29",
+      "kind": "unused",
+      "order_code": "ESP32-S3-WROOM-1U?-(N\\d+R8|N16R16VA?)",
+      "severity": "warning",
+      "reason": "GPIO36 belongs to the Octal PSRAM on this variant; it is free only while that memory stays switched off",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    },
+    {
+      "pin": "30",
+      "kind": "unused",
+      "order_code": "ESP32-S3-WROOM-1U?-(N\\d+R8|N16R16VA?)",
+      "severity": "warning",
+      "reason": "GPIO37 belongs to the Octal PSRAM on this variant; it is free only while that memory stays switched off",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p11 pin table; p12 note b"
+    }
+  ],
+  "order_codes": [
+    {
+      "mpn": "ESP32-S3-WROOM-1-N4",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N8",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N16",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-H4",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N4R2",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N8R2",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N16R2",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N4R8",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N8R8",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N16R8",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    },
+    {
+      "mpn": "ESP32-S3-WROOM-1-N16R16VA",
+      "symbol": "RF_Module:ESP32-S3-WROOM-1",
+      "locator": "ESP32-S3-WROOM-1 datasheet v1.8 p3 Table 1-1"
+    }
+  ]
+}

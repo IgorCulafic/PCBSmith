@@ -1,0 +1,171 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "AP63203WU-7",
+  "manufacturer": "Diodes Incorporated",
+  "description": "2 A synchronous buck converter, fixed 3.3 V, 1.1 MHz, 3.8-32 V input, TSOT26 (KiCad TSOT-23-6). DS41326 Rev. 3-2, November 2024.",
+  "symbol": "Regulator_Switching:AP63203WU",
+  "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/ap63203.pdf",
+    "sha256": "ef99daa3789d835bc025dfcb4c605c5c2e6d3e7223e86d40b33e6b497ea5a722",
+    "source_url": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "FB",
+      "function": "feedback",
+      "requirement": "required",
+      "note": "Output sense. The fixed 3.3 V version connects straight to the output rail, without a divider.",
+      "locator": "DS41326 p2 Pin Descriptions; p9 Figure 21 (AP63203); p12 section 9"
+    },
+    {
+      "number": "2",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "optional",
+      "note": "Above 1.23 V = on, below 1.05 V = off. Attach to VIN or leave open for automatic start-up; a divider sets the input undervoltage lockout. Absolute maximum 35 V.",
+      "locator": "DS41326 p2 Pin Descriptions; p5 VEN_H, VEN_L; p4 VEN"
+    },
+    {
+      "number": "3",
+      "name": "VIN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input, 3.8-32 V; bypass to GND with a large ceramic capacitor. KiCad calls this pin IN.",
+      "locator": "DS41326 p2 Pin Descriptions; p4 Recommended Operating Conditions"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Power ground.",
+      "locator": "DS41326 p2 Pin Descriptions"
+    },
+    {
+      "number": "5",
+      "name": "SW",
+      "function": "output",
+      "requirement": "required",
+      "note": "Switching node to the inductor and the bootstrap capacitor. Synchronous: no catch diode.",
+      "locator": "DS41326 p2 Pin Descriptions; p1 Description"
+    },
+    {
+      "number": "6",
+      "name": "BST",
+      "function": "boot",
+      "requirement": "required",
+      "note": "High-side gate supply; 100 nF ceramic capacitor to SW.",
+      "locator": "DS41326 p2 Pin Descriptions; p14 section 13"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "bootstrap_capacitor",
+      "note": "Ceramic capacitor between BST and SW, required; 100 nF is sufficient.",
+      "locator": "DS41326 p14 section 13; p2 Pin Descriptions",
+      "matches": [
+        "bootstrap_capacitor"
+      ]
+    },
+    {
+      "role": "output_inductor",
+      "note": "3.9 uH recommended; saturation current above the peak current, DC rating at least 35 % above the load.",
+      "locator": "DS41326 p13 Table 2 and section 10",
+      "matches": [
+        "power_inductor",
+        "output_inductor"
+      ]
+    },
+    {
+      "role": "input_capacitor",
+      "note": "10 uF or more, low-ESR ceramic, for most applications.",
+      "locator": "DS41326 p13 Table 2 and section 11",
+      "matches": [
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "2 x 22 uF ceramic recommended; 22-68 uF is sufficient for most applications.",
+      "locator": "DS41326 p13 Table 2; p14 section 12",
+      "matches": [
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 3.8,
+    "vin_max_v": 32.0,
+    "vin_abs_max_v": 35.0,
+    "vout_v": 3.3,
+    "iout_max_a": 2.0,
+    "icc_typ_a": 2.2e-05,
+    "fsw_hz": 1100000.0,
+    "theta_ja_c_per_w": 89.0,
+    "tj_max_c": 125.0,
+    "cin_min_f": 1e-05
+  },
+  "limit_sources": {
+    "vin_min_v": "DS41326 p4 Recommended Operating Conditions, VIN min",
+    "vin_max_v": "DS41326 p4 Recommended Operating Conditions, VIN max",
+    "vin_abs_max_v": "DS41326 p4 Absolute Maximum Ratings, VIN DC (40 V for 400 ms)",
+    "vout_v": "DS41326 p5 VFB AP63203 3.27/3.30/3.33 V; p12 section 9, fixed 3.3 V",
+    "iout_max_a": "DS41326 p1 Features, 2A Continuous Output Current",
+    "icc_typ_a": "DS41326 p5 quiescent supply current typ, not switching (no maximum given)",
+    "fsw_hz": "DS41326 p5 oscillator frequency AP63203/AP63205 1100 kHz typ",
+    "theta_ja_c_per_w": "DS41326 p4 Thermal Resistance, TSOT26, single-layer board",
+    "tj_max_c": "DS41326 p12 section 8, junction should not exceed +125 C (the p4 table lists +160 C)",
+    "cin_min_f": "DS41326 p13 Table 2, recommended C1 10 uF; section 11"
+  },
+  "part_names": [
+    {
+      "pattern": "AP63203WU-7",
+      "packages": [
+        "SOT-23-6"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS41326 p16 Ordering Information (TSOT26)"
+    },
+    {
+      "pattern": "AP63203(WU)?",
+      "packages": [
+        "SOT-23-6"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS41326 p16 Ordering Information, only sold in TSOT26"
+    },
+    {
+      "pattern": "AP6320[015]WU-7",
+      "packages": [
+        "SOT-23-6"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "DS41326 p16 Ordering Information; p2 same pinout, other voltage or frequency"
+    },
+    {
+      "pattern": "AP6320[015](WU)?",
+      "packages": [
+        "SOT-23-6"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "DS41326 p16 Ordering Information; p2 same pinout, other voltage or frequency"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "6",
+      "kind": "capacitor",
+      "to": "pin:5",
+      "severity": "blocker",
+      "reason": "The high-side switch gets its gate drive from this capacitor; without it the converter does not run. 100 nF ceramic is sufficient.",
+      "locator": "DS41326 p14 section 13 'a ceramic capacitor must be connected between the BST and SW pins'"
+    }
+  ]
+}

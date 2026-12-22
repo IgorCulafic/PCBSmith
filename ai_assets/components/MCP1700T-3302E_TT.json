@@ -1,0 +1,133 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "MCP1700T-3302E/TT",
+  "manufacturer": "Microchip Technology",
+  "description": "250 mA low quiescent current LDO, fixed 3.3 V, no enable pin, SOT-23. DS20001826F, 2020.",
+  "symbol": "Regulator_Linear:MCP1700x-330xxTT",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/mcp1700.pdf",
+    "sha256": "44919ee695b5d6ef69aeb81f6b1b50a2d3d7197accd5db08a8a0d83f15d10918",
+    "source_url": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP1700-Data-Sheet-20001826F.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "DS20001826F p1 Package Types, 3-Pin SOT-23; p11 Table 3-1"
+    },
+    {
+      "number": "2",
+      "name": "VOUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "3.3 V output; needs at least 1 uF (ESR 0-2 Ohm) for stability.",
+      "locator": "DS20001826F p1 Package Types, 3-Pin SOT-23; p11 Table 3-1; p13 section 5.2"
+    },
+    {
+      "number": "3",
+      "name": "VIN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input, 2.3-6.0 V and at least VOUT + 3 % + dropout.",
+      "locator": "DS20001826F p1 Package Types, 3-Pin SOT-23; p11 Table 3-1; p3 Note 1"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "input_capacitor",
+      "note": "The source impedance must be low (about 10 Ohm); 1 uF ceramic is sufficient for most applications up to 100 mA, more at higher current.",
+      "locator": "DS20001826F p13 section 5.1",
+      "matches": [
+        "ldo_input_capacitor",
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "At least 1.0 uF, ceramic, tantalum or aluminium electrolytic, ESR 0 to 2 Ohm, required for stability.",
+      "locator": "DS20001826F p13 section 5.2",
+      "matches": [
+        "ldo_output_capacitor",
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 2.3,
+    "vin_max_v": 6.0,
+    "vin_abs_max_v": 6.5,
+    "vout_v": 3.3,
+    "dropout_v": 0.35,
+    "iout_max_a": 0.25,
+    "icc_typ_a": 1.6e-06,
+    "icc_max_a": 4e-06,
+    "theta_ja_c_per_w": 212.0,
+    "tj_max_c": 125.0,
+    "cout_min_f": 1e-06
+  },
+  "limit_sources": {
+    "vin_min_v": "DS20001826F p3 Input Operating Voltage min",
+    "vin_max_v": "DS20001826F p3 Input Operating Voltage max",
+    "vin_abs_max_v": "DS20001826F p3 Absolute Maximum Ratings, VDD",
+    "vout_v": "DS20001826F p29 Product Identification System, 330 = 3.3V",
+    "dropout_v": "DS20001826F p3 Dropout Voltage max 350 mV at 250 mA, VR > 2.5 V, over temperature",
+    "iout_max_a": "DS20001826F p3 Maximum Output Current 250 mA for VR >= 2.5 V",
+    "icc_typ_a": "DS20001826F p3 Input Quiescent Current typ",
+    "icc_max_a": "DS20001826F p3 Input Quiescent Current max over temperature",
+    "theta_ja_c_per_w": "DS20001826F p4 Thermal Resistance, SOT-23, 4-layer JESD51-7 board",
+    "tj_max_c": "DS20001826F p3 Operating Junction Temperature (absolute maximum 150 C)",
+    "cout_min_f": "DS20001826F p13 section 5.2, minimum output capacitance 1.0 uF"
+  },
+  "part_names": [
+    {
+      "pattern": "MCP1700T?-3302E/TT(VAO)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS20001826F p29 Product Identification System, TT = SOT-23 (listed SOT-23 codes carry the T)"
+    },
+    {
+      "pattern": "MCP1700x-330xxTT",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS20001826F p29 Product Identification System (KiCad symbol name)"
+    },
+    {
+      "pattern": "MCP1700T?-3302E",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS20001826F p1 SOT-23 pinout; p29 order code without package"
+    },
+    {
+      "pattern": "MCP1700T?-(?!330)\\d{3}2E/TT(VAO)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "DS20001826F p29 Product Identification System, other output voltages in SOT-23; p1 same pinout"
+    },
+    {
+      "pattern": "MCP1700x-(?!330)\\d{3}xxTT",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "DS20001826F p29 other output voltages in SOT-23 (KiCad symbol names); p1 same pinout"
+    }
+  ]
+}

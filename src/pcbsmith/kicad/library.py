@@ -86,7 +86,8 @@ def _tokenize(text: str) -> list[str | QuotedString]:
             chars: list[str] = []
             while index < length and text[index] != '"':
                 if text[index] == "\\" and index + 1 < length:
-                    chars.append(text[index + 1])
+                    escape = text[index + 1]
+                    chars.append({"n": "\n", "r": "\r", "t": "\t"}.get(escape, escape))
                     index += 2
                 else:
                     chars.append(text[index])
@@ -106,6 +107,7 @@ def _tokenize(text: str) -> list[str | QuotedString]:
 def serialize_sexpr(node: SExpr, indent: int = 0) -> str:
     if isinstance(node, QuotedString):
         escaped = node.value.replace("\\", "\\\\").replace('"', '\\"')
+        escaped = escaped.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
         return f'"{escaped}"'
     if isinstance(node, str):
         return node
@@ -254,6 +256,30 @@ class SilkText:
 
 
 @dataclass(frozen=True)
+class KeepoutSpec:
+    """A footprint rule area (module keepout) in footprint-local coordinates.
+
+    ``layers`` are the names drawn in the library file, valid for a front-side
+    placement; a back-side placement swaps F./B. ``forbids`` holds the item
+    kinds KiCad rejects inside the area (tracks, vias, pads, copperpour,
+    footprints).
+    """
+
+    layers: tuple[str, ...]
+    polygon: tuple[tuple[float, float], ...]
+    forbids: frozenset[str]
+
+    def placed_layers(self, flipped: bool) -> tuple[str, ...]:
+        return tuple(_swap_layer(layer) for layer in self.layers) if flipped else self.layers
+
+    def covers_layer(self, layer: str, flipped: bool) -> bool:
+        return any(
+            name in (layer, "*.Cu") or (name == "F&B.Cu" and layer in ("F.Cu", "B.Cu"))
+            for name in self.placed_layers(flipped)
+        )
+
+
+@dataclass(frozen=True)
 class FootprintSpec:
     pads: tuple[PadSpec, ...]
     fab_rect: tuple[float, float, float, float]
@@ -279,6 +305,9 @@ class FootprintSpec:
     # Default Reference label placement from the footprint file:
     # (local x, local y, font size). None when the file hides it.
     reference_label: tuple[float, float, float] | None = None
+    # Rule areas the footprint file draws (antenna and no-copper keepouts).
+    # KiCad enforces them as items_not_allowed; rulebook 14.16.
+    keepouts: tuple[KeepoutSpec, ...] = ()
 
     def pads_named(self, name: str) -> tuple[PadSpec, ...]:
         matches = tuple(pad for pad in self.pads if pad.name == name)
@@ -667,7 +696,44 @@ def _measure(tree: SList, library_id: str) -> FootprintSpec:
         courtyard_hull=courtyard_hull,
         fab_hull=fab_hull,
         reference_label=reference_label,
+        keepouts=_keepout_specs(tree),
     )
+
+
+def _keepout_specs(tree: SList) -> tuple[KeepoutSpec, ...]:
+    """Read the footprint's rule areas that forbid something.
+
+    A polygon with arcs is skipped: its straight chords would not be the area
+    KiCad enforces, and a pre-filter must never report what KiCad accepts.
+    """
+    keepouts: list[KeepoutSpec] = []
+    for zone in _children(tree, "zone"):
+        rules = _children(zone, "keepout")
+        polygons = _children(zone, "polygon")
+        if not rules or len(polygons) != 1:
+            continue
+        forbids = frozenset(
+            _atom(rule[0])
+            for rule in rules[0][1:]
+            if isinstance(rule, list) and len(rule) == 2 and _atom(rule[1]) == "not_allowed"
+        )
+        layers = tuple(
+            _atom(name)
+            for node in (*_children(zone, "layer"), *_children(zone, "layers"))
+            for name in node[1:]
+            if not isinstance(name, list)
+        )
+        points: list[tuple[float, float]] = []
+        exact = True
+        for pts in _children(polygons[0], "pts"):
+            for child in pts[1:]:
+                if isinstance(child, list) and _safe_head(child) == "xy" and len(child) == 3:
+                    points.append((float(_atom(child[1])), float(_atom(child[2]))))
+                else:
+                    exact = False
+        if forbids and layers and exact and len(points) >= 3:
+            keepouts.append(KeepoutSpec(layers=layers, polygon=tuple(points), forbids=forbids))
+    return tuple(keepouts)
 
 
 def _custom_pad_extents(
@@ -885,6 +951,11 @@ def render_embedded_footprint(
             flags = [_atom(flag) for flag in child[1:] if not isinstance(flag, list)]
             if "board_only" not in flags:
                 child.insert(1, "board_only")
+        if isinstance(child, list) and _safe_head(child) == "zone":
+            # Footprint zones (module keepouts) are stored in BOARD coordinates in
+            # board files, unlike pads and texts; written local, KiCad places them
+            # away from the part and never enforces them (rulebook 14.16).
+            _place_footprint_zone(child, x_mm, y_mm, rotation)
         if isinstance(child, list) and _safe_head(child) == "pad":
             pad_name = _atom(child[1])
             pad_occurrence = pad_occurrences.get(pad_name, 0)
@@ -1130,6 +1201,46 @@ def _stable_schematic_path(uuid_path: str, footprint_uuid: str) -> str:
     return "/" + "/".join(stable_atoms)
 
 
+def _place_footprint_zone(
+    zone: SList, x_mm: float, y_mm: float, rotation: float, *,
+    old_origin: tuple[float, float] = (0.0, 0.0),
+    maximum_displacement_mm: float | None = None,
+) -> None:
+    """Move a footprint zone's local points to board coordinates by the footprint pose.
+
+    Uses the board-file pad transform (KiCad degrees, counter-clockwise on a y-down
+    sheet): X = x + px cos(r) + py sin(r), Y = y - px sin(r) + py cos(r). Back-side
+    zones are already mirrored by ``_flip_tree``. For an existing board pass
+    the old anchor and the change in angle, since its points are absolute.
+    """
+    angle = math.radians(rotation)
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+
+    def visit(node: SList) -> None:
+        for child in node:
+            if not isinstance(child, list) or not child:
+                continue
+            head = _safe_head(child)
+            if head in {"xy", "start", "mid", "end"} and len(child) >= 3 and not isinstance(
+                child[1], list
+            ):
+                px, py = float(_atom(child[1])), float(_atom(child[2]))
+                dx, dy = px - old_origin[0], py - old_origin[1]
+                x = x_mm + dx * cos_a + dy * sin_a
+                y = y_mm - dx * sin_a + dy * cos_a
+                if maximum_displacement_mm is not None and (
+                    math.hypot(x - px, y - py) > maximum_displacement_mm + 1e-9
+                ):
+                    raise ValueError("footprint zone exceeds displacement budget")
+                child[1], child[2] = _fmt(x), _fmt(y)
+            else:
+                visit(child)
+
+    for part in zone:
+        if isinstance(part, list) and _safe_head(part) in {"polygon", "filled_polygon"}:
+            visit(part)
+
+
 def _add_rotation(node: SList, rotation: float) -> None:
     for at in _children(node, "at"):
         while len(at) < 4:
@@ -1265,6 +1376,7 @@ LIBRARY_FOOTPRINT_IDS = (
     "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
     "Capacitor_THT:C_Disc_D9.0mm_W5.0mm_P10.00mm",
     "Varistor:RV_Disc_D7mm_W3.5mm_P5mm",
+    "Package_SO:SOIC-8-N7_3.9x4.9mm_P1.27mm",
     "Package_SO:SOIC-8_5.3x6.2mm_P1.27mm",
     "Package_DIP:DIP-4_W7.62mm",
     "Transformer_THT:Transformer_Breve_TEZ-22x24",
@@ -1356,6 +1468,7 @@ def _default_footprint_spec(library_id: str) -> FootprintSpec:
             courtyard_hull=spec.courtyard_hull,
             fab_hull=spec.fab_hull,
             reference_label=spec.reference_label,
+            keepouts=spec.keepouts,
         )
     return spec
 

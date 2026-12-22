@@ -1,0 +1,201 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LM393DR",
+  "manufacturer": "Texas Instruments",
+  "description": "Dual comparator, open-collector outputs, input range includes ground but not the positive supply, 2-30 V, 0 to 70 C, SOIC-8. SLCS005AH, April 2025.",
+  "symbol": "Comparator:LM393",
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lm393.pdf",
+    "sha256": "8d2053d8de92f1e87b74dd27cb561f11f3a15b1ac32d8be17921f6858f8b0213",
+    "source_url": "https://www.ti.com/lit/gpn/lm393"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1OUT",
+      "function": "open_drain",
+      "requirement": "optional",
+      "note": "Open-collector output of comparator 1, only pulls low; needs a pull-up, to any voltage up to 36 V. May stay unloaded (ICC is specified without load).",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p17 output stage; p4 VO; p8 ICC"
+    },
+    {
+      "number": "2",
+      "name": "1IN-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from 0 V to 2 V below VCC over temperature; the comparison stays correct while the other input is inside that range. Not below -0.3 V. Inverting input 1.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p8 VICR and note 2"
+    },
+    {
+      "number": "3",
+      "name": "1IN+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from 0 V to 2 V below VCC over temperature; the comparison stays correct while the other input is inside that range. Not below -0.3 V. Non-inverting input 1.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p8 VICR and note 2"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1"
+    },
+    {
+      "number": "5",
+      "name": "2IN+",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from 0 V to 2 V below VCC over temperature; the comparison stays correct while the other input is inside that range. Not below -0.3 V. Non-inverting input 2.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p8 VICR and note 2"
+    },
+    {
+      "number": "6",
+      "name": "2IN-",
+      "function": "input",
+      "requirement": "required",
+      "note": "Usable from 0 V to 2 V below VCC over temperature; the comparison stays correct while the other input is inside that range. Not below -0.3 V. Inverting input 2.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p8 VICR and note 2"
+    },
+    {
+      "number": "7",
+      "name": "2OUT",
+      "function": "open_drain",
+      "requirement": "optional",
+      "note": "Open-collector output of comparator 2; see pin 1.",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p17 output stage; p4 VO; p8 ICC"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply, 2-30 V (absolute maximum 36 V).",
+      "locator": "SLCS005AH p3 Figure 4-1 and Table 4-1; p4 VS"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 2.0,
+    "vcc_max_v": 30.0,
+    "vicm_min_v": 0.0,
+    "vicm_below_supply_v": 2.0,
+    "io_max_v": 36.0,
+    "iout_pin_max_a": 0.02,
+    "icc_max_a": 0.0025,
+    "theta_ja_c_per_w": 148.5,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vcc_min_v": "SLCS005AH p4 Recommended Operating Conditions, VS min, non-V devices",
+    "vcc_max_v": "SLCS005AH p4 Recommended Operating Conditions, VS max, non-V devices (absolute maximum 36 V)",
+    "vicm_min_v": "SLCS005AH p8 VICR 0 V min over full range; p4 VIVR min, non-B devices",
+    "vicm_below_supply_v": "SLCS005AH p8 VICR max VCC - 2 over full range (VCC - 1.5 only at 25 C); one input inside the range is enough (note 2)",
+    "io_max_v": "SLCS005AH p4 Absolute Maximum Ratings, VI of either input, non-B versions; not tied to VCC",
+    "iout_pin_max_a": "SLCS005AH p4 Absolute Maximum Ratings, IO, non-B versions (guaranteed sink only 6 mA at VOL = 1.5 V, p8)",
+    "icc_max_a": "SLCS005AH p8 ICC max at VCC = 30 V, no load, full range, both comparators",
+    "theta_ja_c_per_w": "SLCS005AH p5 Thermal Information, RthJA, D (SOIC)",
+    "tj_max_c": "SLCS005AH p4 Absolute Maximum Ratings, operating virtual-junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "LM393A?",
+      "packages": [
+        "SOIC-8",
+        "SOIC-8-WIDE",
+        "VSSOP-8",
+        "TSSOP-8",
+        "DIP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLCS005AH p3 Figure 4-1 (one pinout for D, DGK, P, PS, PW); p25-28 orderable parts"
+    },
+    {
+      "pattern": "LM393B",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8",
+        "TSSOP-8"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLCS005AH p3 Figure 4-1; p26-27 orderable parts; other ratings than LM393 (p4)"
+    },
+    {
+      "pattern": "LM393A?D(R(G4)?)?|LM393DRG3",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLCS005AH p25-27 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "LM393A?DGKR(G4)?",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLCS005AH p26-27 orderable parts, VSSOP (DGK)"
+    },
+    {
+      "pattern": "LM393PW|LM393A?PWR(G4)?|LM393PWRG3",
+      "packages": [
+        "TSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLCS005AH p26-28 orderable parts, TSSOP (PW)"
+    },
+    {
+      "pattern": "LM393A?P(E4)?|LM393PE3",
+      "packages": [
+        "DIP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLCS005AH p26-27 orderable parts, PDIP (P)"
+    },
+    {
+      "pattern": "LM393A?PSR|LM393PS(RG4)?",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLCS005AH p26-27 orderable parts, SO (PS)"
+    },
+    {
+      "pattern": "LM393BIDR(G4)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLCS005AH p26 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "LM393BIDGKR",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLCS005AH p26 orderable parts, VSSOP (DGK)"
+    },
+    {
+      "pattern": "LM393BIPWR",
+      "packages": [
+        "TSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SLCS005AH p27 orderable parts, TSSOP (PW)"
+    }
+  ]
+}

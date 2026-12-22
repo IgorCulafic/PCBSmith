@@ -16,8 +16,7 @@ from pydantic import Field, model_validator
 
 from pcbsmith.calculators.passive import (
     led_current_limit_bounds,
-    parse_capacitance_farads,
-    parse_resistance_ohms,
+    parse_capacitance_value,
     parse_resistance_value,
 )
 from pcbsmith.kicad.board import parse_board_netlist
@@ -109,7 +108,9 @@ class CircuitPattern(SemanticIrModel):
             capacitor = self.parts["capacitor"]
             if len(capacitor.pins) != 2 or set(capacitor.pins.values()) != rails:
                 raise ValueError("bypass capacitor must bridge the declared supply and return")
-            nominal = parse_capacitance_farads(capacitor.value)
+            nominal, voltage = parse_capacitance_value(capacitor.value)
+            if voltage is not None and self.limits["voltage"].allowed_maximum > voltage:
+                raise ValueError("bypass allowed voltage exceeds native capacitor rating")
             envelope = self.limits["capacitance"]
             if not envelope.minimum <= nominal <= envelope.maximum:
                 raise ValueError("capacitance envelope must conservatively include native nominal")
@@ -129,14 +130,14 @@ class CircuitPattern(SemanticIrModel):
                 or (led_nets | resistor_nets) - shared != rails
             ):
                 raise ValueError("indicator must be one series resistor and LED between rails")
+            resistance, tolerance = parse_resistance_value(resistor.value)
             if self.indicator is not None and not math.isclose(
-                parse_resistance_ohms(resistor.value),
+                resistance,
                 self.indicator.resistance_ohms,
                 rel_tol=1e-12,
                 abs_tol=0,
             ):
                 raise ValueError("indicator calculation resistance differs from native value")
-            _, tolerance = parse_resistance_value(resistor.value)
             if (
                 self.indicator is not None
                 and tolerance is not None

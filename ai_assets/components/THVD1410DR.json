@@ -1,0 +1,157 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "THVD1410DR",
+  "manufacturer": "Texas Instruments",
+  "description": "Half-duplex RS-485 transceiver, 3-5.5 V, up to 500 kbps, +/-18 kV IEC ESD, SOIC-8. KiCad has no THVD1410 symbol; the card uses the pin-compatible SN65HVD1781 symbol, whose pin numbers and names equal those of the THVD1410 datasheet. SLLSEY3E, May 2018, revised May 2019.",
+  "symbol": "Interface_UART:SN65HVD1781",
+  "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/thvd1410.pdf",
+    "sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+    "source_url": "https://www.ti.com/lit/gpn/thvd1410"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "R",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Receive data output; high impedance while /RE is high or open.",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 Table 2"
+    },
+    {
+      "number": "2",
+      "name": "/RE",
+      "function": "enable",
+      "requirement": "optional",
+      "note": "Receiver enable, active low. Internal 2 MOhm pull-up: left open, the receiver is disabled.",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 Table 2"
+    },
+    {
+      "number": "3",
+      "name": "DE",
+      "function": "enable",
+      "requirement": "optional",
+      "note": "Driver enable, active high. Internal 2 MOhm pull-down: left open, the driver is disabled.",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 Table 1"
+    },
+    {
+      "number": "4",
+      "name": "D",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Driver data input with internal pull-up: left open with DE high, the bus is driven high.",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 Table 1"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SLLSEY3E p5 Pin Functions"
+    },
+    {
+      "number": "6",
+      "name": "A",
+      "function": "other",
+      "requirement": "required",
+      "note": "Bus line A (complementary to B); above B when D is high.",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 9.4.1"
+    },
+    {
+      "number": "7",
+      "name": "B",
+      "function": "other",
+      "requirement": "required",
+      "note": "Bus line B (complementary to A).",
+      "locator": "SLLSEY3E p5 Pin Functions; p19 9.4.1"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply, 3-5.5 V; absolute maximum 7 V.",
+      "locator": "SLLSEY3E p5 Pin Functions; p9 7.4"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 3.0,
+    "vcc_max_v": 5.5,
+    "io_max_v": 5.7,
+    "input_high_min_v": 2.0,
+    "icc_max_a": 0.003,
+    "theta_ja_c_per_w": 114.3,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vcc_min_v": "SLLSEY3E p9 7.4 Recommended Operating Conditions, VCC min 3 V",
+    "vcc_max_v": "SLLSEY3E p9 7.4 Recommended Operating Conditions, VCC max 5.5 V (absolute maximum 7 V, p8)",
+    "io_max_v": "SLLSEY3E p8 7.1 Absolute Maximum Ratings, logic pins D, DE and /RE max 5.7 V whatever VCC is (the recommended VIH ends at VCC, p9)",
+    "input_high_min_v": "SLLSEY3E p9 7.4 Recommended Operating Conditions, VIH min 2 V (D, DE, /RE)",
+    "icc_max_a": "SLLSEY3E p10 7.7 Supply current max 3 mA, driver and receiver enabled, no load; the bus load current comes on top",
+    "theta_ja_c_per_w": "SLLSEY3E p9 7.5 Thermal Information, RthJA 114.3 C/W, D (SOIC) 8 pins",
+    "tj_max_c": "SLLSEY3E p9 7.4 Recommended Operating Conditions, TJ max 150 C"
+  },
+  "part_names": [
+    {
+      "pattern": "THVD1410DR?(\\.A)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLLSEY3E p32 Packaging Information, SOIC (D) 8"
+    },
+    {
+      "pattern": "THVD1410DGK(\\.A|R(G4)?(\\.[AB])?)?",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLLSEY3E p32 Packaging Information, VSSOP (DGK) 8; p5 same pins"
+    },
+    {
+      "pattern": "THVD1410",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLLSEY3E p5 Pin Functions, D and DGK; p1 Device Information"
+    },
+    {
+      "pattern": "THVD1450D(\\.[AB]|R(G4)?(\\.[AB])?)?",
+      "packages": [
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLLSEY3E p32-33 Packaging Information, SOIC (D) 8; p5 same pins"
+    },
+    {
+      "pattern": "THVD1450DGK(\\.A|R(\\.[AB])?)?",
+      "packages": [
+        "VSSOP-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLLSEY3E p32 Packaging Information, VSSOP (DGK) 8; p5 same pins"
+    },
+    {
+      "pattern": "THVD1450",
+      "packages": [
+        "SOIC-8",
+        "VSSOP-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLLSEY3E p5 Pin Functions, D and DGK; p1 Device Information"
+    }
+  ]
+}

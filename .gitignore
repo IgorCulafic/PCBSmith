@@ -53,6 +53,9 @@ Spice64/
 *.kicad_prl
 _autosave-*
 
+# Datasheet PDFs: cards hold the official address and SHA-256. Older pinned files stay tracked.
+ai_assets/datasheets/*.pdf
+
 # Local session/tooling artifacts.
 .claude/
 ai-context.json

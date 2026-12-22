@@ -1,0 +1,227 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "DRV8833PWPR",
+  "manufacturer": "Texas Instruments",
+  "description": "Dual H-bridge motor driver, 2.7-10.8 V, 1.5 A RMS per bridge, HTSSOP-16 with thermal pad (PWP). SLVSAR1E, July 2015.",
+  "symbol": "Driver_Motor:DRV8833PWP",
+  "footprint": "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask2.46x2.31mm_ThermalVias",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/drv8833.pdf",
+    "sha256": "3e400e333f08f1b93ec99a2d52a6af2a864e88462cc892282208548d9e9f0de4",
+    "source_url": "https://www.ti.com/lit/gpn/drv8833"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "nSLEEP",
+      "function": "enable",
+      "requirement": "required",
+      "note": "High (at least 2.5 V) runs the driver, low sleeps. Internal 500 kOhm pull-down: left open, the driver stays asleep. A 6.5 V Zener clamps the pin and more than 250 uA damages it, so a pull-up to VM must be a resistor, recommended 20-75 kOhm.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p6 VIH, RPD; p11 section 7.3.4"
+    },
+    {
+      "number": "2",
+      "name": "AOUT1",
+      "function": "output",
+      "requirement": "required",
+      "note": "Bridge output to motor winding A.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing"
+    },
+    {
+      "number": "3",
+      "name": "AISEN",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Ground end of bridge A: current-sense resistor (0.2 V / limit current) to ground, or straight to ground without current control. At most 0.5 V.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing; p5 section 6.1; p10 section 7.3.3"
+    },
+    {
+      "number": "4",
+      "name": "AOUT2",
+      "function": "output",
+      "requirement": "required",
+      "note": "Bridge output to motor winding A.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing"
+    },
+    {
+      "number": "5",
+      "name": "BOUT2",
+      "function": "output",
+      "requirement": "required",
+      "note": "Bridge output to motor winding B.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing"
+    },
+    {
+      "number": "6",
+      "name": "BISEN",
+      "function": "passive",
+      "requirement": "required",
+      "note": "Ground end of bridge B: current-sense resistor (0.2 V / limit current) to ground, or straight to ground without current control. At most 0.5 V.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing; p5 section 6.1; p10 section 7.3.3"
+    },
+    {
+      "number": "7",
+      "name": "BOUT1",
+      "function": "output",
+      "requirement": "required",
+      "note": "Bridge output to motor winding B.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing"
+    },
+    {
+      "number": "8",
+      "name": "nFAULT",
+      "function": "open_drain",
+      "requirement": "optional",
+      "note": "Open-drain fault output, low on overtemperature or overcurrent; needs a pull-up when used. Shown open in the typical application.",
+      "locator": "SLVSAR1E p4 Pin Functions; p3 PWP drawing; p6 nFAULT; p12 Figure 7"
+    },
+    {
+      "number": "9",
+      "name": "BIN1",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Logic input for BOUT1; internal 150 kOhm pull-down, so open reads low.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p6 RPD"
+    },
+    {
+      "number": "10",
+      "name": "BIN2",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Logic input for BOUT2; internal 150 kOhm pull-down, so open reads low.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p6 RPD"
+    },
+    {
+      "number": "11",
+      "name": "VCP",
+      "function": "other",
+      "requirement": "required",
+      "note": "Charge-pump output for the high-side gates: 0.01 uF, at least 16 V, X7R, to VM.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p15 section 10.1"
+    },
+    {
+      "number": "12",
+      "name": "VM",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Motor and device supply, 2.7-10.8 V (absolute maximum 11.8 V); at least 10 uF ceramic to ground.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p5 section 6.3; p15 section 10.1"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground; pin 13 and the thermal pad must both be grounded.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions"
+    },
+    {
+      "number": "14",
+      "name": "VINT",
+      "function": "other",
+      "requirement": "required",
+      "note": "Internal supply, only for its bypass capacitor: 2.2 uF, 6.3 V, to ground.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p15 section 10.1"
+    },
+    {
+      "number": "15",
+      "name": "AIN2",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Logic input for AOUT2; internal 150 kOhm pull-down, so open reads low.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p6 RPD"
+    },
+    {
+      "number": "16",
+      "name": "AIN1",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Logic input for AOUT1; internal 150 kOhm pull-down, so open reads low.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p6 RPD"
+    },
+    {
+      "number": "17",
+      "name": "PPAD",
+      "function": "gnd",
+      "requirement": "must_tie",
+      "note": "Thermal pad; must be connected to ground and to copper on the board.",
+      "locator": "SLVSAR1E p3 PWP drawing and Pin Functions; p15 section 10.1.1",
+      "tie_class": "GND"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vin_min_v": 2.7,
+    "vin_max_v": 10.8,
+    "vin_abs_max_v": 11.8,
+    "iout_max_a": 1.5,
+    "icc_max_a": 0.003,
+    "input_high_min_v": 2.5,
+    "io_max_v": 7.0,
+    "theta_ja_c_per_w": 40.5,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vin_min_v": "SLVSAR1E p5 Recommended Operating Conditions, VM min",
+    "vin_max_v": "SLVSAR1E p5 Recommended Operating Conditions, VM max",
+    "vin_abs_max_v": "SLVSAR1E p5 Absolute Maximum Ratings, VM",
+    "iout_max_a": "SLVSAR1E p1 Output Current: 1.5 A RMS per bridge, PWP and RTY packages, at VM = 5 V and 25 C (2 A peak); thermal limits apply",
+    "icc_max_a": "SLVSAR1E p6 IVM max at VM = 5 V, 25 C, inputs low, without motor current",
+    "input_high_min_v": "SLVSAR1E p6 VIH min of nSLEEP (2 V for the other inputs)",
+    "io_max_v": "SLVSAR1E p5 Absolute Maximum Ratings, digital input pin voltage (recommended maximum 5.75 V)",
+    "theta_ja_c_per_w": "SLVSAR1E p5 Thermal Information, RthJA, PWP (HTSSOP)",
+    "tj_max_c": "SLVSAR1E p5 Absolute Maximum Ratings, operating junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "DRV8833",
+      "packages": [
+        "HTSSOP-16"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLVSAR1E p3 PWP drawing; p18 orderable parts (the QFN has another pin order; the TSSOP PW has the same pins 1-16 but no pad)"
+    },
+    {
+      "pattern": "DRV8833PWP(R(G4)?)?",
+      "packages": [
+        "HTSSOP-16"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVSAR1E p18 orderable parts, HTSSOP (PWP)"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "11",
+      "kind": "capacitor",
+      "to": "pin:12",
+      "min_value": 1e-08,
+      "max_value": 1e-08,
+      "severity": "warning",
+      "reason": "The charge pump for the high-side transistors needs 0.01 uF between VCP and VM.",
+      "locator": "SLVSAR1E p3 Pin Functions, VCP; p15 section 10.1"
+    },
+    {
+      "pin": "14",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 2.2e-06,
+      "max_value": 2.2e-06,
+      "severity": "warning",
+      "reason": "The internal supply needs 2.2 uF to ground.",
+      "locator": "SLVSAR1E p3 Pin Functions, VINT; p15 section 10.1"
+    },
+    {
+      "pin": "12",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 1e-05,
+      "severity": "warning",
+      "reason": "The motor supply needs at least 10 uF of ceramic capacitance at the pin.",
+      "locator": "SLVSAR1E p3 Pin Functions, VM; p15 section 10.1"
+    }
+  ]
+}

@@ -71,7 +71,7 @@
   {
    "number": "8",
    "name": "GND",
-   "function": "power_in",
+   "function": "gnd",
    "requirement": "required",
    "note": "Ground.",
    "locator": "SN74HC595 datasheet pin table p3 (D/PW packages)"
@@ -140,6 +140,91 @@
    "requirement": "required",
    "note": "2-6V; 100nF decoupling.",
    "locator": "p1 (range), p3"
+  }
+ ],
+ "limits": {
+  "icc_max_a": 8e-05,
+  "iout_pin_max_a": 0.035,
+  "vcc_total_current_max_a": 0.07,
+  "io_over_supply_v": 0.0,
+  "vcc_min_v": 2.0,
+  "vcc_max_v": 6.0
+ },
+ "limit_sources": {
+  "icc_max_a": "SCLS041J p5, section 6.5 Electrical Characteristics, ICC VI=VCC or 0, IO=0, VCC=6 V, SN74HC595 max 80 uA (typ 8 uA at 25 C); static only, no dynamic/switching or output-load current given",
+  "iout_pin_max_a": "SCLS041J p4, section 6.1 Absolute Maximum Ratings, IO continuous output current VO=0 to VCC: +/-35 mA",
+  "vcc_total_current_max_a": "SCLS041J p4, section 6.1 Absolute Maximum Ratings, continuous current through VCC or GND: +/-70 mA",
+  "io_over_supply_v": "SCLS041J p4, section 6.3 Recommended Operating Conditions: VI 0 to VCC (no overshoot margin; Abs Max note 2 permits exceeding voltage ratings only within +/-20 mA clamp current)",
+  "vcc_min_v": "SCLS041J p4, section 6.3 Recommended Operating Conditions, VCC min 2 V",
+  "vcc_max_v": "SCLS041J p4, section 6.3 Recommended Operating Conditions, VCC max 6 V (absolute maximum 7 V)"
+ },
+ "order_codes": [
+  {
+   "mpn": "SN74HC595PWR",
+   "symbol": "74xx:74HC595",
+   "locator": "SCLS041J p18 orderable addendum: same TSSOP (PW), tape and reel; the plain PW code is listed obsolete"
+  }
+ ],
+ "part_names": [
+  {
+   "pattern": "SN74HC595PW(R(G4)?(\\.A)?)?",
+   "packages": [
+    "TSSOP-16"
+   ],
+   "orderable": true,
+   "same_limits": true,
+   "locator": "SCLS041 p18 orderable addendum, TSSOP (PW) 16; plain PW is obsolete"
+  },
+  {
+   "pattern": "SN74HC595D(T|R(G[34])?(\\.A)?)?",
+   "packages": [
+    "SOIC-16"
+   ],
+   "orderable": true,
+   "same_limits": true,
+   "locator": "SCLS041 p17 orderable addendum, SOIC (D) 16; p1 Device Information; p3 same pins"
+  },
+  {
+   "pattern": "SN74HC595DW(R(\\.A)?)?",
+   "packages": [
+    "SOIC-16W"
+   ],
+   "orderable": true,
+   "same_limits": true,
+   "locator": "SCLS041 p18 orderable addendum, SOIC (DW) 16; p1 same pin numbers"
+  },
+  {
+   "pattern": "SN74HC595N(E4|\\.A)?",
+   "packages": [
+    "DIP-16"
+   ],
+   "orderable": true,
+   "same_limits": true,
+   "locator": "SCLS041 p18 orderable addendum, PDIP (N) 16; p3 same pins"
+  },
+  {
+   "pattern": "SN74HC595",
+   "packages": [
+    "TSSOP-16",
+    "SOIC-16",
+    "SOIC-16W",
+    "DIP-16"
+   ],
+   "orderable": false,
+   "same_limits": true,
+   "locator": "SCLS041 p1 Device Information; p3 pin table, D, N, NS, DB and PW"
+  },
+  {
+   "pattern": "74HC595",
+   "packages": [
+    "TSSOP-16",
+    "SOIC-16",
+    "SOIC-16W",
+    "DIP-16"
+   ],
+   "orderable": false,
+   "same_limits": false,
+   "locator": "SCLS041 p3 pin table; generic name used by several makers"
   }
  ]
 }

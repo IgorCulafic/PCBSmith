@@ -3,7 +3,8 @@
 Written 2026-07-12 as institutional memory. Format: WHAT went wrong →
 HOW it was discovered → THE FIX → WATCH OUT. The rulebook holds the
 enforced form; this file holds the stories so successors understand
-why the checks exist and where the next mistakes will come from.
+why the checks exist and where the next mistakes will come from. For designing a board, start with
+[How to design a PCB](how-to-design-a-pcb.md); section H below holds the December 2026 lessons on circuits.
 
 ## A. Geometry modeling mistakes (the biggest class)
 
@@ -192,3 +193,40 @@ why the checks exist and where the next mistakes will come from.
 - When a fetched source contradicts a book, record BOTH with
   locators in the notes and pick explicitly (Ott same-value decap
   arrays vs decade-pair lore is the worked example).
+
+## H. Circuit mistakes and wrong checks (December 2026)
+
+1. **A clean ERC and DRC says little about the circuit.** 68 documented mistakes on other people's
+   boards: our frozen checks caught 4. A second blind set: 11 of 95 in total. WATCH: compare each pin
+   with the datasheet, not with your own symbol. (record kept locally)
+2. **Most "stop" messages on foreign boards were false**: 215 of 251 over three unseen sets. Causes were
+   mostly wrong reading (values such as `R_4k7_0402`, bridges and switches taken for loads), not wrong
+   electronics. FIX: only rule 7.29 (transistor orientation, 9 of 9 real) blocks there; the others say
+   "please check". WATCH: fixing each cause on known boards did not help on 40 new ones (43 false before,
+   41 after). Measure on unseen boards. ([record](implementation/false-stops-2026-12-22.md))
+3. **Active-low pins.** Nine 74HCT4067 with `~{E}` on +5 V could never switch on. Plain `EN` is no proof
+   either: XL1509, BQ25060 and STWD100 switch on with a low level. Only the datasheet decides.
+4. **An LED straight across a supply** on a reset line, and swapped drain/source, passed every normal check.
+5. **Our own "accepted" work had such faults too**: `outputs/flyback-r001` and `r002` hold two circuit
+   faults that card rules found later. They must not be built.
+6. **Exit code 0 can mean "nothing ran".** A golden-board run ended with 0 and had run no test. FIX: count
+   the tests in the result files.
+7. **"There is no rule for that" was wrong**: the rule existed and missed one pin name (`E`). Search
+   the code before claiming a gap.
+8. **A sensor's ground pour ruins its isolation**, a slot alone does not help: a 10 x 10 mm piece of pour
+   is about 73 K/W, the same FR-4 800 to 2,000 K/W.
+9. **AI models agree on wrong things.** Three models plus the moderator discussed limits for loop size,
+   feedback length and ringing; several were withdrawn when attacked, and the moderator was wrong about
+   ringing above twice the supply. Agreement is not evidence.
+10. **A default number beats better information.** With our guide, small-model designs ignored a 3 A charger that
+   the customer supplied (guide: 0.5 A) and a datasheet's inductor (guide: ripple of the load). FIX: write where the
+   real value is found first, the default only as a fallback, and test the text on a model.
+11. **Boards that plug onto another board get mirrored rows.** Five of six Raspberry Pi add-on designs swapped odd
+   and even pins, so 5 V met 3.3 V. FIX: compare both boards seen from above, position by position.
+12. **More text did not make a small model better** (0.89 against 0.67 serious mistakes per design). Pin counting,
+   overlaps and distances belong in a program, not in advice.
+13. **Close to the chip is not close to the pin.** In 16 of 35 AI designs a supply capacitor sat near the chip but far from
+   the pin, often on the wrong side. FIX: measure to the pin (`tools/check_design.py`).
+14. **A form that cannot express the truth changes the design.** A model added four needless pull-ups because there was no
+   field for the ones on the other board. FIX: watch a small model use each new form or check, and ask what it had to write
+   against its belief.

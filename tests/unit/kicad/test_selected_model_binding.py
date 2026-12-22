@@ -116,11 +116,47 @@ def test_invalid_selection_rejected_before_layout(inventory, change):
         inspect_component_readiness(spec, root)
 
 
+def synthetic_sheet():
+    """The publication adapter now requires actual pin facts on the saved test sheet."""
+    pins = "".join(
+        f'(pin passive line (name "~") (number "{i}"))' for i in range(1, 4)
+    )
+    return (
+        '(kicad_sch (lib_symbols (symbol "Project:Test__Part" '
+        f'(symbol "Test__Part_1_1" {pins}))) '
+        '(symbol (lib_id "Project:Test__Part") (in_bom yes) '
+        '(property "Reference" "U1") (property "Value" "PART") '
+        '(property "Footprint" "Test:DIP") (property "MPN" "PART-A")))'
+    )
+
+
+def export_from_fixture(monkeypatch, xml):
+    """KiCad cannot open the stub sheet, so its export is the fixture's own netlist.
+
+    The pin-by-pin comparison still runs; the real export is exercised on a real sheet in
+    ``test_review_fixes_2026_12.py``.
+    """
+    monkeypatch.setattr("pcbsmith.native_project.export_kicad_netlist_xml", lambda sheet: xml)
+
+
 def publication_fixture(tmp_path, inventory):
+    from pcbsmith.native_project import inspect_native_input_closure
+
     spec, root, fp = inventory
+    spec = spec.model_copy(update={"project_id": "fixture"})
+    spec_file = root / "design-spec.json"
+    spec_file.write_text(spec.model_dump_json(), encoding="utf-8")
+    sheet = root / "fixture.kicad_sch"
+    sheet.write_text(synthetic_sheet())
+    xml = root / ".pcbsmith/kicad/fixture.net.xml"
+    xml.write_bytes(xml.with_name("closure.net.xml").read_bytes())
+    _, closure = inspect_native_input_closure(spec, sheet, xml)
+    (root / "netlist-vs-intent.json").write_text(json.dumps(closure))
     policy_fixture(root)
     early = inspect_component_readiness(spec, root)
     board, evidence, request = readiness_fixture(tmp_path / "publication")
+    board.with_suffix(".kicad_sch").write_bytes(sheet.read_bytes())
+    (evidence / spec_file.name).write_bytes(spec_file.read_bytes())
     # Selected footprint itself is the saved-board fixture, with its exact model clauses.
     board.write_text(
         "(kicad_pcb "
@@ -137,6 +173,10 @@ def publication_fixture(tmp_path, inventory):
         update={
             "evidence_files": {
                 **request.predesign.evidence_files,
+                "design-spec": ReadinessEvidenceFile(
+                    relative_path=spec_file.name,
+                    sha256=hashlib.sha256(spec_file.read_bytes()).hexdigest(),
+                ),
                 "component-readiness": ReadinessEvidenceFile(
                     relative_path=record.name,
                     sha256=hashlib.sha256(record.read_bytes()).hexdigest(),
@@ -213,6 +253,8 @@ def test_complete_prepare_approve_publish_with_bound_inventory(
         ),
         encoding="utf-8",
     )
+    export_from_fixture(monkeypatch, xml)
+    (root / "closure.kicad_sch").write_text(synthetic_sheet())
     _, closure = inspect_native_input_closure(spec, root / "closure.kicad_sch", xml)
     (root / "netlist-vs-intent.json").write_text(json.dumps(closure), encoding="utf-8")
     policy_fixture(root)
@@ -220,6 +262,7 @@ def test_complete_prepare_approve_publish_with_bound_inventory(
     prepared = root / "complete-preparation"
     prepare_predesign_inputs(root / "design-spec.json", root, prepared)
     fixture_board, fixture_evidence, fixture_request = readiness_fixture(tmp_path / "publication")
+    fixture_board.with_suffix(".kicad_sch").write_text(synthetic_sheet())
     prior = fixture_request.predesign.readiness
     engineering = {
         "component_alternatives": [
@@ -390,7 +433,9 @@ def test_only_single_terminal_nets_stop_before_output(inventory, monkeypatch):
     assert not output.exists()
 
 
-def test_public_publication_boundary_rejects_weakened_model_report(inventory, tmp_path):
+def test_public_publication_boundary_rejects_weakened_model_report(
+    inventory, tmp_path, monkeypatch
+):
     from pcbsmith.design_readiness import VisualSubjectRequirement
     from pcbsmith.manufacturing_lineage import file_sha256, native_input_hashes
     from pcbsmith.production_readiness import (
@@ -399,6 +444,7 @@ def test_public_publication_boundary_rejects_weakened_model_report(inventory, tm
     )
 
     board, evidence, bundle, actual = publication_fixture(tmp_path, inventory)
+    export_from_fixture(monkeypatch, inventory[1] / ".pcbsmith/kicad/closure.net.xml")
     board.write_text(
         board.read_text(encoding="utf-8").replace(
             "(kicad_pcb ", '(kicad_pcb (layers (0 "F.Cu" signal) (31 "B.Cu" signal)) '

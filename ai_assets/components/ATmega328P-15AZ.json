@@ -1,0 +1,329 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "ATmega328P-15AZ",
+  "manufacturer": "Microchip",
+  "description": "AVR 8-bit microcontroller, 32 KB flash, 2.7-5.5 V, TQFP-32 7x7 mm. This is the automotive edition (-40 to 125 C): its limits do not cover the commercial ATmega328P-AU, which only shares the pinout. Atmel-7810D-AVR-ATmega328P, 01/15.",
+  "symbol": "MCU_Microchip_ATmega:ATmega328P-A",
+  "footprint": "Package_QFP:TQFP-32_7x7mm_P0.8mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/atmega328p.pdf",
+    "sha256": "fb84858d0b12c695a12b13f0c74b962d81210247d440c7a24c0ed23dfabfdfaf",
+    "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "PD3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT19/OC2B/INT1. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "2",
+      "name": "PD4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT20/XCK/T0. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "4",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital supply 2.7-5.5 V (p258).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "6",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Digital supply 2.7-5.5 V (p258).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "7",
+      "name": "PB6/XTAL1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "TOSC1/PCINT6. Crystal or clock input, by fuse setting (p4). Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "8",
+      "name": "PB7/XTAL2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "TOSC2/PCINT7. Crystal output, by fuse setting (p4). Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "9",
+      "name": "PD5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT21/OC0B/T1. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "10",
+      "name": "PD6",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT22/OC0A/AIN0. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "11",
+      "name": "PD7",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT23/AIN1. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "12",
+      "name": "PB0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT0/CLKO/ICP1. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "13",
+      "name": "PB1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT1/OC1A. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "14",
+      "name": "PB2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT2/SS/OC1B. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "15",
+      "name": "PB3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT3/OC2A/MOSI. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "16",
+      "name": "PB4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "PCINT4/MISO. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "17",
+      "name": "PB5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "SCK/PCINT5. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "18",
+      "name": "AVCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply of the ADC, PC3-PC0 and ADC7-ADC6. Must be connected to VCC, within 0.3 V (p265), even when the ADC is not used; through a low-pass filter when it is (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4, p265"
+    },
+    {
+      "number": "19",
+      "name": "ADC6",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Analog input only, supplied from AVCC (p5).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p5"
+    },
+    {
+      "number": "20",
+      "name": "AREF",
+      "function": "reference",
+      "requirement": "optional",
+      "note": "ADC reference. With an internal reference selected only a capacitor may be connected; a capacitor to ground lowers noise, no value given (p211). An external voltage here rules out the internal references.",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p211"
+    },
+    {
+      "number": "21",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "22",
+      "name": "ADC7",
+      "function": "input",
+      "requirement": "optional",
+      "note": "Analog input only, supplied from AVCC (p5).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p5"
+    },
+    {
+      "number": "23",
+      "name": "PC0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC0/PCINT8. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "24",
+      "name": "PC1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC1/PCINT9. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "25",
+      "name": "PC2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC2/PCINT10. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "26",
+      "name": "PC3",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC3/PCINT11. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "27",
+      "name": "PC4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC4/SDA/PCINT12. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "28",
+      "name": "PC5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "ADC5/SCL/PCINT13. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "29",
+      "name": "PC6/RESET",
+      "function": "reset",
+      "requirement": "optional",
+      "note": "Low resets the chip unless the RSTDISBL fuse is set (p4); internal pull-up 30-60 kohm (p259). The only pin that takes more than VCC + 0.5 V: up to 13 V for programming (p258).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4, p259"
+    },
+    {
+      "number": "30",
+      "name": "PD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "RXD/PCINT16. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "31",
+      "name": "PD1",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "TXD/PCINT17. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    },
+    {
+      "number": "32",
+      "name": "PD2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "INT0/PCINT18. Tri-state at reset (p4).",
+      "locator": "Atmel 7810D-AVR-01/15 p3 Figure 1-1; p4"
+    }
+  ],
+  "limits": {
+    "vcc_min_v": 2.7,
+    "vcc_max_v": 5.5,
+    "vcc_abs_max_v": 6.0,
+    "io_over_supply_v": 0.5,
+    "icc_max_a": 0.014,
+    "io_pin_max_a": 0.04,
+    "supply_pin_max_a": 0.2
+  },
+  "limit_sources": {
+    "vcc_min_v": "Atmel 7810D-AVR-01/15 p258 DC characteristics: VCC 2.7-5.5 V. At most 8 MHz at 2.7 V, 16 MHz from 4.5 V (p260 Figure 28-1)",
+    "vcc_max_v": "Atmel 7810D-AVR-01/15 p258 DC characteristics: VCC 2.7-5.5 V",
+    "vcc_abs_max_v": "Atmel 7810D-AVR-01/15 p258 Absolute Maximum Ratings: maximum operating voltage 6.0 V",
+    "io_over_supply_v": "Atmel 7810D-AVR-01/15 p258 Absolute Maximum Ratings: any pin except RESET VCC + 0.5 V (RESET 13.0 V)",
+    "icc_max_a": "Atmel 7810D-AVR-01/15 p260: active, 16 MHz, VCC = 5 V, max 14 mA; power reduction on, without I/O load",
+    "io_pin_max_a": "Atmel 7810D-AVR-01/15 p258 Absolute Maximum Ratings: DC current per I/O pin 40.0 mA",
+    "supply_pin_max_a": "Atmel 7810D-AVR-01/15 p258 Absolute Maximum Ratings: DC current VCC and GND pins 200.0 mA"
+  },
+  "part_names": [
+    {
+      "pattern": "ATmega328P-15AZ",
+      "packages": [
+        "TQFP-32"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "Atmel 7810D-AVR-01/15 p285 ordering information: package MA; p286 TQFP 0.8 mm pitch"
+    },
+    {
+      "pattern": "ATmega328P-(AU|AUR|AN|ANR)",
+      "packages": [
+        "TQFP-32"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "Atmel 7810D-AVR-01/15 p3 pinout; the commercial numbers are not in this document"
+    },
+    {
+      "pattern": "ATmega328P(-A)?",
+      "packages": [
+        "TQFP-32"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "Atmel 7810D-AVR-01/15 p3 TQFP pinout; the plain name does not say which grade"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "29",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "RESET low keeps the chip in reset, unless the RSTDISBL fuse turns the pin into an I/O",
+      "locator": "Atmel 7810D-AVR-01/15 p4, 1.1.5 PC6/RESET"
+    }
+  ]
+}

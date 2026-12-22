@@ -1,0 +1,123 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LM317DCYR",
+  "manufacturer": "Texas Instruments",
+  "description": "1.5 A adjustable linear regulator, 1.25 V reference, 0 to 125 C junction, SOT-223 (DCY). SLVS044Z, revised April 2025.",
+  "symbol": "Regulator_Linear:LM317_SOT-223",
+  "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lm317.pdf",
+    "sha256": "1646fb2e4f8cf8c2cbd93aaf22edad368571619ad062476deca8ee29f95c65d3",
+    "source_url": "https://www.ti.com/lit/gpn/lm317"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "ADJUST",
+      "function": "feedback",
+      "requirement": "required",
+      "note": "Adjust pin, 1.25 V below the output; R1 from OUTPUT to ADJUST and R2 from ADJUST to ground. Up to 100 uA flows out through R2.",
+      "locator": "SLVS044Z p5 Figure 5-1 and pin table (SOT-223 pin 1); p8 adjustment pin current; p15 R1 and R2"
+    },
+    {
+      "number": "2",
+      "name": "OUTPUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "Output, also the tab. The datasheet drawing numbers the SOT-223 tab 4, KiCad numbers it 2.",
+      "locator": "SLVS044Z p5 Figure 5-1 and pin table (SOT-223 pin 2, TAB)"
+    },
+    {
+      "number": "3",
+      "name": "INPUT",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input, 3 to 40 V above the output.",
+      "locator": "SLVS044Z p5 Figure 5-1 and pin table (SOT-223 pin 3); p6 Recommended Operating Conditions"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "feedback_divider",
+      "note": "R1 and R2 are required to set the output: VOUT = 1.25 V x (1 + R2/R1) + IADJ x R2. The divider or the load must draw the 10 mA minimum load current.",
+      "locator": "SLVS044Z p15 section 8.2.1; p8 minimum load current; p14 section 7.4.3",
+      "matches": [
+        "feedback_divider"
+      ]
+    },
+    {
+      "role": "input_capacitor",
+      "note": "At least 0.1 uF of any type if the regulator is more than six inches from the input filter capacitors; recommended otherwise. An output capacitor improves transients but is not needed for stability.",
+      "locator": "SLVS044Z p23 section 8.4; p15 section 8.2.1",
+      "matches": [
+        "ldo_input_capacitor",
+        "input_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_min_v": 4.25,
+    "vin_max_v": 40.0,
+    "vref_v": 1.25,
+    "vref_out_adj_v": 1.25,
+    "iadj_max_a": 0.0001,
+    "iload_min_a": 0.01,
+    "dropout_v": 3.0,
+    "iout_max_a": 1.5,
+    "theta_ja_c_per_w": 66.8,
+    "tj_max_c": 125.0
+  },
+  "limit_sources": {
+    "vin_min_v": "SLVS044Z p4 Device Comparison Table, input voltage range 4.25 to 40 V",
+    "vin_max_v": "SLVS044Z p4 Device Comparison Table, input voltage range 4.25 to 40 V; p6 input-to-output differential also 40 V max",
+    "vref_v": "SLVS044Z p8 reference voltage (1.2-1.3 V over line, load and temperature)",
+    "vref_out_adj_v": "SLVS044Z p8 reference voltage, between OUTPUT and ADJUST (p14 section 7.4.1)",
+    "iadj_max_a": "SLVS044Z p8 adjustment pin current max over temperature",
+    "iload_min_a": "SLVS044Z p8 minimum load current max 10 mA at VIN - VOUT = 40 V, over temperature",
+    "dropout_v": "SLVS044Z p6 Recommended Operating Conditions, VI - VO 3 V min; p14 up to 3V headroom",
+    "iout_max_a": "SLVS044Z p6 Recommended Operating Conditions, output current; only while VIN - VOUT <= 15 V (p8 current limit)",
+    "theta_ja_c_per_w": "SLVS044Z p7 Thermal Information, DCY (SOT-223), legacy chip (new chip 59.6)",
+    "tj_max_c": "SLVS044Z p6 Recommended Operating Conditions, operating virtual junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "LM317DCYR?(G3)?(\\.[AB])?",
+      "packages": [
+        "SOT-223"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVS044Z p30 orderable addendum, SOT-223 (DCY)"
+    },
+    {
+      "pattern": "LM317KCS(E3)?(\\.A)?",
+      "packages": [
+        "TO-220"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVS044Z p30 orderable addendum, TO-220 (KCS); p5 same pin numbers"
+    },
+    {
+      "pattern": "LM317KTTR(G3)?(\\.[AB])?",
+      "packages": [
+        "TO-263"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVS044Z p30 orderable addendum, TO-263 (KTT); p5 same pin numbers"
+    },
+    {
+      "pattern": "LM317(_SOT-223|_TO-220|_TO-263)?",
+      "packages": [
+        "SOT-223",
+        "TO-220",
+        "TO-263"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLVS044Z p5 pin table, same pin numbers in SOT-223, TO-220 and TO-263 (suffixes are KiCad symbol names)"
+    }
+  ]
+}

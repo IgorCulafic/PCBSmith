@@ -28,6 +28,7 @@ def concept(tmp_path, monkeypatch):
     (assets / "Test__LED.kicad_mod").write_text(
         """
 (footprint "LED" (layer "F.Cu")
+ (property "Reference" "D?" (at 0 -2) (layer "F.SilkS"))
  (fp_rect (start -1 -1) (end 3.5 1)
   (stroke (width 0.1) (type default)) (fill none) (layer "F.CrtYd"))
  (pad "1" thru_hole rect (at 0 0) (size 1.6 1.6) (drill 0.8) (layers "*.Cu" "*.Mask"))
@@ -219,3 +220,59 @@ def test_concept_replay_uses_retained_source_before_shared_lookup(concept, tmp_p
     monkeypatch.setattr(library, "VENDORED_DIR", tmp_path / "absent-shared")
     monkeypatch.setattr(library, "INSTALLED_SHARE_DIRS", ())
     _require_concept_replay(concept, 0.5)
+
+
+def test_dual_panel_concave_outline_native_roundtrip(tmp_path, concept):
+    from xml.etree import ElementTree as ET
+
+    from pcbsmith.kicad.board import BoardComponent, BoardNetlist, render_board_from_layout
+    from pcbsmith.kicad.floorplan import require_native_floorplan_text
+    from pcbsmith.kicad.layout_input import ReviewedLayoutInput
+
+    items = tuple(result.item for result in concept.items)
+    back = items[0].model_copy(update={"side": "back"})
+    outline = ((0, 0), (60, 0), (60, 45), (30, 45), (30, 20), (20, 20), (20, 45), (0, 45))
+    two = examine_concept("fixture", outline, (back, *items[1:]))
+    assert min(x for x, y in two.items[0].envelope) == pytest.approx(1.5, abs=0.1)
+    root = tmp_path / "plan"
+    layout = require_floorplan(package(two, root), root)
+    assert layout["part_flip"] == ["D1"]
+    bottom = ET.parse(root / "floorplan.svg").find(".//*[@data-side='back']")
+    assert bottom is not None
+    assert "bottom view" in "".join(bottom.itertext())
+    assert float(bottom.findall("{*}circle")[1].get("cx")) == pytest.approx(57.54)
+    circuit = BoardNetlist(
+        tuple(BoardComponent(p.item_id, "LED", "Test:LED", "/" + p.item_id) for p in items), ()
+    )
+    native_layout = ReviewedLayoutInput.model_validate(layout).bind(circuit)
+    text = render_board_from_layout(circuit, native_layout)
+    require_native_floorplan_text(text, layout, origin_mm=20)
+    with pytest.raises(ValueError, match="placement differs"):
+        require_native_floorplan_text(text, {**layout, "part_flip": []}, origin_mm=20)
+    with pytest.raises(ValueError, match="outline"):
+        require_native_floorplan_text(text, {**layout, "outline": outline[:4]}, origin_mm=20)
+
+
+def test_display_identity_and_stale_preview(concept, tmp_path, monkeypatch):
+    from pcbsmith.floorplan_preview import handoff
+
+    root = tmp_path / "plan"
+    package(concept, root)
+    monkeypatch.setenv("PCBSMITH_PREVIEW", "browser")
+    opened = []
+    monkeypatch.setattr("webbrowser.open", lambda uri, new: opened.append(uri) or True)
+    result = handoff(root, tmp_path)
+    assert opened == [(tmp_path / "floorplan-preview.html").as_uri()]
+    page = (tmp_path / "floorplan-preview.html").read_text(encoding="utf-8")
+    assert result["png_sha256"] in page and "img.decode()" in page
+    review = json.loads((root / FILES[3]).read_bytes())
+    review["presentation_reference"] = "display-v1/" + "/".join(
+        result[key + "_sha256"] for key in ("manifest", "svg", "png")
+    )
+    review_floorplan(root, concept, review)
+    review["presentation_reference"] += "invalid"
+    with pytest.raises(ValueError, match="display reference"):
+        review_floorplan(root, concept, review)
+    (root / "floorplan.png").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="inputs changed"):
+        handoff(root, tmp_path)

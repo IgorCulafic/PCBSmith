@@ -4,7 +4,7 @@ PCBSmith is an open-source tool for designing printed circuit boards. The long-t
 
 It is under active development. The current tools support supervised engineering work: component choices, design decisions and physical testing still need a person.
 
-[Board gallery](docs/showcase/README.md) · [Concept to board](docs/showcase/development-process.md) · [Get started](#get-started) · [Design workflow](docs/production-usage.md) · [Development](docs/development.md)
+[Board gallery](docs/showcase/README.md) · [Concept to board](docs/showcase/development-process.md) · [Get started](#get-started) · [How to design a PCB](docs/how-to-design-a-pcb.md) · [Design workflow](docs/production-usage.md) · [Development](docs/development.md)
 
 ## Boards made with PCBSmith
 

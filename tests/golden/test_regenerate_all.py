@@ -7,11 +7,18 @@ the bundle at needs_human_review. Protects routers, calculators, the
 footprint library, and the virtual DRC from silent cross-topology
 breakage (hardening plan 4.1).
 
-Slow (~10 min) and environment-dependent; opt in with:
+Slow (about 5 min for the first nine topologies, about 15 more for the
+thermometer) and environment-dependent; opt in with:
 
     PCBSMITH_GOLDEN=1 pytest tests/golden
 
 Run it before any commit touching kicad/ or calculators/.
+
+Every command here is a legacy ``design-*`` handler, which the CLI refuses
+without ``--research`` (roadmap phase 1, workflow integrity). The suite opts
+in because it reproduces the legacy generators on purpose, as a regression
+vehicle for the shared machinery; a clean result here is NOT production
+acceptance and must never be cited as an ordinary production proof.
 """
 
 from __future__ import annotations
@@ -93,6 +100,18 @@ TOPOLOGIES: tuple[tuple[str, str, list[str]], ...] = (
             "tester with forward and reverse buttons",
         ],
     ),
+    # Automation-routed, 63 parts: about 14 minutes on its own. Clean under
+    # KiCad 10.0.6 only with the scoped USB-C rule in its .kicad_dru
+    # (kicad/project_rules.py); the ESP32 antenna keepout must stay empty.
+    (
+        "thermometer",
+        "design-thermometer-authority",
+        [
+            "--request",
+            "A thermometer shaped board with an ESP32-C3, an SHT31 temperature "
+            "and humidity sensor and a 16 LED mercury column",
+        ],
+    ),
 )
 
 
@@ -119,6 +138,7 @@ def test_topology_regenerates_clean(
     exit_code = cli_main(
         [
             command,
+            "--research",
             str(output_dir),
             "--name",
             f"Golden {name}",

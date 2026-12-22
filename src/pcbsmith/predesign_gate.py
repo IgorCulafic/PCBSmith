@@ -17,7 +17,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from pcbsmith.kicad.concept_review import ConceptReview
-from pcbsmith.project_brief import NormalizedProjectBrief
+from pcbsmith.project_brief import PROJECT_ID_PATTERN, NormalizedProjectBrief
 
 _HISTORICAL_R002_PROJECT_ID = "retro-pad"
 _HISTORICAL_R002_BRIEF_SHA256 = (
@@ -35,7 +35,7 @@ class ConceptApproval(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
     schema_id: Literal["pcbsmith-concept-approval-v1"] = "pcbsmith-concept-approval-v1"
-    project_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
+    project_id: str = Field(pattern=PROJECT_ID_PATTERN)
     approved: bool = False
     approved_by: str | None = Field(default=None, min_length=1)
     approved_at: datetime | None = None

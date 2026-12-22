@@ -2,9 +2,9 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "UCC28881",
   "manufacturer": "Texas Instruments",
-  "description": "700 V, 225 mA low-side offline flyback/buck switcher IC, SOIC-7",
+  "description": "700 V, 225 mA low-side offline flyback/buck switcher IC, SOIC-7 (D0007A). SLUSC36B, revised January 2016.",
   "symbol": "PCBSmith:UCC28881",
-  "footprint": "Package_SO:SOIC-8_5.3x6.2mm_P1.27mm",
+  "footprint": "Package_SO:SOIC-8-N7_3.9x4.9mm_P1.27mm",
   "datasheet": {
     "local_path": "ai_assets/datasheets/ucc28881.pdf",
     "sha256": "1fba7780301ae99da68f6a9175f797a910132c2ab3624118b45b6ea189bdcc53",
@@ -15,34 +15,34 @@
     {
       "number": "1",
       "name": "GND",
-      "function": "power_in",
+      "function": "gnd",
       "requirement": "required",
       "note": "IC ground, tied to the rectified-bus return (HVM).",
-      "locator": "SLUSC05 section 5, pin functions table"
+      "locator": "SLUSC36B p3 section 6, Pin Functions"
     },
     {
       "number": "2",
       "name": "GND",
-      "function": "power_in",
+      "function": "gnd",
       "requirement": "required",
       "note": "Second ground pin; tie to pin 1.",
-      "locator": "SLUSC05 section 5, pin functions table"
+      "locator": "SLUSC36B p3 section 6, Pin Functions"
     },
     {
       "number": "3",
       "name": "FB",
-      "function": "analog_in",
+      "function": "feedback",
       "requirement": "required",
       "note": "Feedback input, ~1.03 V threshold; driven by the optocoupler transistor.",
-      "locator": "SLUSC05 section 6.5 (VFB_TH)"
+      "locator": "SLUSC36B p3 section 6, Pin Functions; p6 VFB_TH; p12 section 8.4.2"
     },
     {
       "number": "4",
       "name": "VDD",
-      "function": "power_in",
+      "function": "power_out",
       "requirement": "required",
-      "note": "Supply bypass; >= 100 nF ceramic to GND. Self-supplied from HVIN startup.",
-      "locator": "SLUSC05 section 7.3.1"
+      "note": "Output of the internal 5 V regulator, fed from HVIN; 100 nF ceramic to GND.",
+      "locator": "SLUSC36B p3 section 6, Pin Functions; p12 section 8.4.1; p18 section 9.2.1.2.2"
     },
     {
       "number": "5",
@@ -50,22 +50,22 @@
       "function": "power_in",
       "requirement": "required",
       "note": "High-voltage startup input from the rectified bus.",
-      "locator": "SLUSC05 section 5, pin functions table"
+      "locator": "SLUSC36B p3 section 6, Pin Functions"
     },
     {
       "number": "8",
       "name": "DRAIN",
-      "function": "power_out",
+      "function": "drain",
       "requirement": "required",
-      "note": "700 V internal MOSFET drain; leads 6/7 are physically absent from the SOIC-7 package for drain creepage (SOIC-8 footprint pads 6/7 stay unconnected).",
-      "locator": "SLUSC05 section 5, pin functions table"
+      "note": "700 V internal MOSFET drain. Lead 7 is absent from the package; pin 6 exists and is NC (not internally connected). Neither is on this symbol; their pads stay unconnected.",
+      "locator": "SLUSC36B p3 section 6, Pin Functions; p30 D0007A outline"
     }
   ],
   "required_support": [
     {
       "role": "vdd_bypass",
-      "note": "Ceramic bypass at VDD, 100 nF or larger.",
-      "locator": "SLUSC05 section 7.3.1",
+      "note": "Ceramic bypass from VDD to GND; 100 nF, 10 V is enough.",
+      "locator": "SLUSC36B p18 section 9.2.1.2.2",
       "matches": [
         "vdd_bypass"
       ]
@@ -73,7 +73,7 @@
     {
       "role": "clamp_network",
       "note": "RCD or TVS clamp on the drain limits the leakage-inductance spike below 700 V.",
-      "locator": "SLUSC05 section 8.2.2",
+      "locator": "SLUSC36B p25 Figure 25 (RCD clamp drawn, not described in text); p4 DRAIN 700 V absolute maximum",
       "matches": [
         "clamp_resistor",
         "clamp_capacitor",
@@ -83,7 +83,7 @@
     {
       "role": "feedback_network",
       "note": "FB needs a defined current path (optocoupler plus pull-up/startup resistor) - never floating.",
-      "locator": "SLUSC05 section 7.3.4",
+      "locator": "SLUSC36B p25 Figure 25 (optocoupler from VDD to FB with RFB to GND); p12 section 8.4.2",
       "matches": [
         "opto_feedback"
       ]
@@ -91,11 +91,42 @@
   ],
   "limits": {
     "drain_v_max": 700.0,
-    "ilimit_min_a": 0.33,
-    "ilimit_max_a": 0.57,
+    "ilimit_min_a": 0.315,
+    "ilimit_max_a": 0.63,
     "fsw_min_hz": 52000.0,
     "fsw_max_hz": 75000.0,
     "ton_max_s": 6.5e-06,
     "vfb_th_v": 1.03
-  }
+  },
+  "limit_sources": {
+    "drain_v_max": "SLUSC36B p4 Absolute Maximum Ratings, DRAIN 700 V at 25 C; p6 BV 700 V min",
+    "ilimit_min_a": "SLUSC36B p6 ILIMIT min 315 mA at 125 C (330 mA at 25 C); p19 calls 315 mA the worst case",
+    "ilimit_max_a": "SLUSC36B p6 ILIMIT max 630 mA at -40 C (570 mA at 25 C)",
+    "fsw_min_hz": "SLUSC36B p6 section 7.6 fSW(max) min 52 kHz",
+    "fsw_max_hz": "SLUSC36B p6 section 7.6 fSW(max) max 75 kHz",
+    "ton_max_s": "SLUSC36B p6 section 7.6 tON_MAX min 6.5 us (typ 8.3, max 9.7): the on-time every part can deliver",
+    "vfb_th_v": "SLUSC36B p6 VFB_TH 1.03 V typ (0.96-1.105 V)"
+  },
+  "part_names": [
+    {
+      "pattern": "UCC28881",
+      "packages": [
+        "SOIC-8-N7",
+        "SOIC-8"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLUSC36B p1 Device Information, SOIC (7); p30 outline: 3.9 mm body, SOIC-8 without lead 7"
+    },
+    {
+      "pattern": "UCC28881D(R|RG4)?(\\.B)?",
+      "packages": [
+        "SOIC-8-N7",
+        "SOIC-8"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLUSC36B p28 orderable addendum, SOIC (D) 7 pins; p30 outline: 3.9 mm body, SOIC-8 without lead 7"
+    }
+  ]
 }

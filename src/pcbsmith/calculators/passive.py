@@ -96,16 +96,64 @@ def led_current_limit_bounds(
     }
 
 
+_SCALE = {
+    "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "m": 1e-3,
+    "": 1.0, "R": 1.0, "r": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9,
+}
+
+
+def scaled_nominal(number: str, prefix: str, fraction: str | None) -> float:
+    """Shared SI and embedded decimal semantics for layout, rules and calculations."""
+    if fraction is not None:
+        if "." in number or not prefix:
+            raise ValueError("Ambiguous embedded decimal")
+        number = f"{number}.{fraction}"
+    result = float(number) * _SCALE[prefix]
+    if not math.isfinite(result):
+        raise ValueError("Non-finite component value")
+    return result
+
+
+_READABLE = re.compile(
+    r"\s*(\d+(?:[.,]\d+)?|(?=[Rr]\d))\s*"
+    # Upper-case P, N and U only without an infix: 1N4148 is a diode, not 1.4 n.
+    r"(?:(MEG|Meg|meg|[PNU](?!\d)|[pnu\u00b5\u03bcmkKMGRr])(\d+)?)?"
+    r"\s?(?:[Ff]|H|\u03a9|\u2126|[Oo]hms?|OHMS?|R)?"
+    r"(?=$|[\s;/(\u00b1]|,(?!\d)|(?<=[Ff])\d+(?:[.,]\d+)?V)"
+)
+_ALIASES = {"P": "p", "N": "n", "U": "u", "MEG": "M", "Meg": "M", "meg": "M"}
+
+
+def read_quantity(value: str) -> float | None:
+    """The nominal of a value as people write it, or None when it is not certain.
+
+    Reads 4k7, 4.7k, 4,7k, R47, 10UF, 10MEG, 100nF50V and 10k\u00b11%. A comma followed by
+    three digits may be a thousands separator, so it is not read.
+    """
+    match = _READABLE.match(value)
+    if match is None or re.search(r",\d{3}", match[1]):
+        return None
+    prefix = _ALIASES.get(match[2] or "", match[2] or "")
+    try:
+        return scaled_nominal(match[1].replace(",", ".") or "0", prefix, match[3])
+    except ValueError:
+        return None
+
+
 def parse_resistance_value(value: str) -> tuple[float, float | None]:
-    """Simple schematic resistance, optionally followed by an explicit tolerance."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)([kKmMrR]?)(?:R|)?(?:\s+(\d+(?:\.\d+)?)%)?", value)
+    """Read 2k2 or 2.2k, preserving tolerance and distinguishing milli from mega."""
+    match = re.fullmatch(
+        r"(\d+(?:\.\d+)?)(?:([kKmMrR])(\d+)?)?(?:Ω|[Oo]hms?|R)?"
+        r"(?:[ \t]+(\d+(?:\.\d+)?)%)?",
+        value,
+    )
     if match is None:
         raise ValueError(f"Unparseable resistance {value!r}")
-    scale = {"": 1.0, "r": 1.0, "k": 1e3, "m": 1e6}[match.group(2).lower()]
-    tolerance = float(match.group(3)) / 100 if match.group(3) is not None else None
+    nominal = scaled_nominal(match[1], match[2] or "", match[3])
+    tolerance = float(match[4]) / 100 if match[4] is not None else None
     if tolerance is not None and not 0 <= tolerance < 1:
         raise ValueError("Invalid schematic resistance tolerance")
-    return float(match.group(1)) * scale, tolerance
+    return nominal, tolerance
 
 
 def parse_resistance_ohms(value: str) -> float:
@@ -113,12 +161,34 @@ def parse_resistance_ohms(value: str) -> float:
     return parse_resistance_value(value)[0]
 
 
-def parse_capacitance_farads(value: str) -> float:
-    """Parse explicit plain/F, pF, nF, uF/µF or mF schematic values."""
-    match = re.fullmatch(r"(\d+(?:\.\d+)?)([pnuµm]?)[Ff]?", value)
+def parse_capacitance_value(value: str) -> tuple[float, float | None]:
+    """Return nominal farads and optional printed voltage. Reject unknown suffixes.
+
+    Voltage, tolerance and dielectric may follow in any order, each at most once.
+    """
+    head, *rest = re.split(r"[ \t]+|/", value)
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)(?:([pnu\u00b5\u03bcm])(\d+)?)?[Ff]?", head)
     if match is None:
         raise ValueError(f"Unparseable capacitance {value!r}")
-    return (
-        float(match.group(1))
-        * {"": 1.0, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3}[match.group(2)]
-    )
+    nominal = scaled_nominal(match[1], match[2] or "", match[3])
+    voltage: float | None = None
+    seen: set[str] = set()
+    for word in rest:
+        volts = re.fullmatch(r"(\d+(?:\.\d+)?)V|(\d+)V(\d+)", word)
+        kind = (
+            "voltage" if volts else
+            "tolerance" if re.fullmatch(r"\u00b1?\d+(?:\.\d+)?%", word) else
+            "dielectric" if re.fullmatch(r"X[5678][RSTU]|Y5V|Z5U|C0G|NP0", word) else ""
+        )
+        if not kind or kind in seen:
+            raise ValueError(f"Unparseable capacitance {value!r}")
+        seen.add(kind)
+        if volts:
+            voltage = float(volts[1] or f"{volts[2]}.{volts[3]}")
+    if voltage is not None and (not math.isfinite(voltage) or voltage <= 0):
+        raise ValueError("Invalid schematic capacitor voltage")
+    return nominal, voltage
+
+
+def parse_capacitance_farads(value: str) -> float:
+    return parse_capacitance_value(value)[0]

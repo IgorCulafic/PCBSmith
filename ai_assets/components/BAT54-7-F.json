@@ -1,0 +1,75 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "BAT54-7-F",
+  "manufacturer": "Diodes Incorporated",
+  "description": "30 V 200 mA Schottky, single diode, SOT-23. DS11005 Rev. 35-2, October 2026.",
+  "symbol": "Diode:BAT54W",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/bat54.pdf",
+    "sha256": "60fc13d1c6e1086759bfbb91871c1a4648db7464461d3904a539d5c52a668bfa",
+    "source_url": "https://www.diodes.com/assets/Datasheets/ds11005.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "function": "anode",
+      "requirement": "required",
+      "note": "Anode.",
+      "locator": "DS11005 p1 BAT54 polarity diagram (Top View), lower left lead; the diagram has no numbers: 1 = lower left, 2 = lower right, 3 = top"
+    },
+    {
+      "number": "2",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Lead with no connection inside, as drawn.",
+      "locator": "DS11005 p1 BAT54 polarity diagram (Top View), lower right lead; the diagram has no numbers: 1 = lower left, 2 = lower right, 3 = top"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "function": "cathode",
+      "requirement": "required",
+      "note": "Cathode.",
+      "locator": "DS11005 p1 BAT54 polarity diagram (Top View), top lead; the diagram has no numbers: 1 = lower left, 2 = lower right, 3 = top"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vrrm_v": 30.0,
+    "if_avg_a": 0.2,
+    "vf_v": 0.8,
+    "theta_ja_c_per_w": 500.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vrrm_v": "DS11005 p2 Maximum Ratings, VRRM",
+    "if_avg_a": "DS11005 p2 Maximum Ratings, IO average rectified output current 200 mA, TA 25 C (Note 5)",
+    "vf_v": "DS11005 p2 VF max 800 mV at IF 100 mA, TA 25 C; not stated at the full 200 mA",
+    "theta_ja_c_per_w": "DS11005 p2 Thermal Characteristics, RthJA on FR-4, recommended pad (typical value; no maximum is given)",
+    "tj_max_c": "DS11005 p2 Operating and Storage Temperature Range TJ"
+  },
+  "part_names": [
+    {
+      "pattern": "BAT54",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "DS11005 p1 title, BAT54 polarity diagram, SOT23"
+    },
+    {
+      "pattern": "BAT54-(7|13)-F",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "DS11005 p1 Ordering Information (SOT23)"
+    }
+  ]
+}

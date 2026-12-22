@@ -1,91 +1,114 @@
 {
- "schema_id": "pcbsmith-component-card-v1",
- "mpn": "SHT31-DIS",
- "manufacturer": "Sensirion",
- "description": "Digital temperature/humidity sensor, I2C, 2.15-5.5V, DFN-8",
- "symbol": "Sensor_Humidity:SHT31-DIS",
- "footprint": "Sensor_Humidity:Sensirion_DFN-8-1EP_2.5x2.5mm_P0.5mm_EP1.1x1.7mm",
- "datasheet": {
-  "local_path": "ai_assets/datasheets/sht3x-dis.pdf",
-  "sha256": "095b1853e7f4328f5897c9ca6c392a7dd8b0202eda66b0a2629f9cb840dd496d",
-  "source_url": "https://sensirion.com/media/documents/213E6A3B/63A5A569/Datasheet_SHT3x_DIS.pdf"
- },
- "support_status": "reviewed",
- "pins": [
-  {
-   "number": "1",
-   "name": "SDA",
-   "function": "digital_io",
-   "requirement": "required",
-   "note": "Serial data.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8"
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "SHT31-DIS",
+  "manufacturer": "Sensirion",
+  "description": "Digital temperature/humidity sensor, I2C, 2.15-5.5V, DFN-8",
+  "symbol": "Sensor_Humidity:SHT31-DIS",
+  "footprint": "Sensor_Humidity:Sensirion_DFN-8-1EP_2.5x2.5mm_P0.5mm_EP1.1x1.7mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/sht3x-dis.pdf",
+    "sha256": "095b1853e7f4328f5897c9ca6c392a7dd8b0202eda66b0a2629f9cb840dd496d",
+    "source_url": "https://sensirion.com/media/documents/213E6A3B/63A5A569/Datasheet_SHT3x_DIS.pdf"
   },
-  {
-   "number": "2",
-   "name": "ADDR",
-   "function": "control_in",
-   "requirement": "must_tie",
-   "note": "Address select: low=0x44, high=0x45; DO NOT float.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8, p9",
-   "tie_class": "GND"
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "SDA",
+      "function": "digital_io",
+      "requirement": "required",
+      "note": "Serial data.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8"
+    },
+    {
+      "number": "2",
+      "name": "ADDR",
+      "function": "control_in",
+      "requirement": "must_tie",
+      "note": "Address select: low=0x44, high=0x45; DO NOT float.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8, p9",
+      "tie_class": "GND"
+    },
+    {
+      "number": "3",
+      "name": "ALERT",
+      "function": "digital_out",
+      "requirement": "optional",
+      "note": "Alarm output; MUST be left floating if unused.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8"
+    },
+    {
+      "number": "4",
+      "name": "SCL",
+      "function": "digital_io",
+      "requirement": "required",
+      "note": "Serial clock.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8"
+    },
+    {
+      "number": "5",
+      "name": "VDD",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "2.15-5.5V; decouple 100nF as close as possible (section 3.1).",
+      "locator": "p6 (range), p8 section 3.1 (decoupling)"
+    },
+    {
+      "number": "6",
+      "name": "nRESET",
+      "function": "control_in",
+      "requirement": "optional",
+      "note": "Active-low reset; leave floating if unused, or to VDD through >=2k.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8"
+    },
+    {
+      "number": "7",
+      "name": "R",
+      "function": "passive",
+      "requirement": "must_tie",
+      "note": "No electrical function; to be connected to VSS.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8",
+      "tie_class": "GND"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8"
+    },
+    {
+      "number": "9",
+      "name": "EP",
+      "function": "power_in",
+      "requirement": "must_tie",
+      "note": "Die pad, internally connected to VSS.",
+      "locator": "SHT3x-DIS datasheet Table 7 p8",
+      "tie_class": "GND"
+    }
+  ],
+  "limits": {
+    "icc_max_a": 0.0015,
+    "io_over_supply_v": 0.3,
+    "vdd_min_v": 2.15,
+    "vdd_max_v": 5.5
   },
-  {
-   "number": "3",
-   "name": "ALERT",
-   "function": "digital_out",
-   "requirement": "optional",
-   "note": "Alarm output; MUST be left floating if unused.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8"
+  "limit_sources": {
+    "icc_max_a": "Datasheet SHT3x-DIS v7 p6, Table 3 Supply current IDD, Measuring: typ 600 uA, max 1500 uA, T -40..125 C, VDD 2.15-5.5 V (idle single-shot max 2 uA at 25 C, 6 uA at 125 C)",
+    "io_over_supply_v": "Datasheet SHT3x-DIS v7 p7, Table 6 Absolute Min/Max Ratings: voltage on pins 1,2,3,4,6 -0.3 V to VDD+0.3 V (relative)",
+    "vdd_min_v": "Datasheet SHT3x-DIS v7 p6, Table 3 Supply voltage min 2.15 V",
+    "vdd_max_v": "Datasheet SHT3x-DIS v7 p6, Table 3 Supply voltage max 5.5 V (absolute maximum 6 V, p7)"
   },
-  {
-   "number": "4",
-   "name": "SCL",
-   "function": "digital_io",
-   "requirement": "required",
-   "note": "Serial clock.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8"
-  },
-  {
-   "number": "5",
-   "name": "VDD",
-   "function": "power_in",
-   "requirement": "required",
-   "note": "2.15-5.5V; decouple 100nF as close as possible (section 3.1).",
-   "locator": "p6 (range), p8 section 3.1 (decoupling)"
-  },
-  {
-   "number": "6",
-   "name": "nRESET",
-   "function": "control_in",
-   "requirement": "optional",
-   "note": "Active-low reset; leave floating if unused, or to VDD through >=2k.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8"
-  },
-  {
-   "number": "7",
-   "name": "R",
-   "function": "passive",
-   "requirement": "must_tie",
-   "note": "No electrical function; to be connected to VSS.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8",
-   "tie_class": "GND"
-  },
-  {
-   "number": "8",
-   "name": "VSS",
-   "function": "power_in",
-   "requirement": "required",
-   "note": "Ground.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8"
-  },
-  {
-   "number": "9",
-   "name": "EP",
-   "function": "power_in",
-   "requirement": "must_tie",
-   "note": "Die pad, internally connected to VSS.",
-   "locator": "SHT3x-DIS datasheet Table 7 p8",
-   "tie_class": "GND"
-  }
- ]
+  "part_names": [
+    {
+      "pattern": "SHT31-DIS(-B(2\\.5|10)KS)?",
+      "packages": [
+        "DFN-8-2.5x2.5"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SHT3x-DIS datasheet p19 ordering table"
+    }
+  ]
 }

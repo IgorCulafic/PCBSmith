@@ -6,6 +6,8 @@ import hashlib
 import json
 import math
 import shutil
+import subprocess
+import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from datetime import date
@@ -282,6 +284,7 @@ def generate_visual_review_package(
     source_revision: str | None = None,
     finder: Callable[[], KiCadInstall | None] = find_kicad_cli,
     runner: ProcessRunner = run_kicad_process,
+    camera_runner: ProcessRunner | None = None,
     rasterizer: Rasterizer | None = None,
     progress: ProgressReporter | None = None,
     deviations: tuple[WorkflowDeviation, ...] = (),
@@ -291,6 +294,8 @@ def generate_visual_review_package(
     report_progress = progress or (lambda _message: None)
     board = board_file.resolve()
     review_dir = output_dir.resolve() / "review"
+    if (review_dir / "manifest.json").exists() or (review_dir / "3d").exists():
+        raise ValueError("Visual output already contains review evidence. Use a fresh directory.")
     review_dir.mkdir(parents=True, exist_ok=True)
     install = finder()
     if install is None:
@@ -462,7 +467,7 @@ def generate_visual_review_package(
                 model_preflight=model_preflight,
                 review_dir=review_dir,
                 install=install,
-                runner=runner,
+                runner=camera_runner or runner,
                 profile=profile,
                 findings=package_findings,
                 progress=report_progress,
@@ -478,7 +483,7 @@ def generate_visual_review_package(
                 model_preflight=model_preflight,
                 review_dir=review_dir,
                 install=install,
-                runner=runner,
+                runner=camera_runner or runner,
                 profile=profile,
                 findings=package_findings,
                 progress=report_progress,
@@ -1298,6 +1303,17 @@ def _export_svg(
     return f"KiCad SVG export failed for {output.name}: {detail}"
 
 
+def _last_renderer_line(stream: str | bytes | None) -> str:
+    """Bound diagnostics and handle Windows text and partial byte output."""
+    if not stream:
+        return ""
+    tail = stream[-2048:]
+    if isinstance(tail, bytes):
+        tail = tail.decode("utf-8", errors="replace")
+    lines = tail.rstrip().splitlines()
+    return lines[-1].strip()[:240] if lines else ""
+
+
 def _render_three_d(
     *,
     board: Path,
@@ -1326,37 +1342,51 @@ def _render_three_d(
     bare_board.parent.mkdir(parents=True, exist_ok=True)
     bare_board.write_text(serialize_sexpr(_without_models(resolved_root)) + "\n", encoding="utf-8")
     source_by_population = {"populated": populated_board, "bare": bare_board}
+    timed_out: str | None = None
     for population in populations:
         source_board = source_by_population[population]
         for camera, camera_args in _CAMERAS:
-            progress(f"3D {population}/{camera}: rendering")
             width, height = _three_d_pixels(camera, profile.three_d_long_edge_px)
             # KiCad 10 on Windows can subtract viewport chrome from requested pixels.
             # Modest overscan keeps the target; actual PNG dimensions are recorded below.
             output = review_dir / "3d" / population / f"{camera}.png"
             output.parent.mkdir(parents=True, exist_ok=True)
-            result = runner(
-                (
-                    install.path,
-                    "pcb",
-                    "render",
-                    "--output",
-                    output,
-                    "--width",
-                    str(width + 64),
-                    "--height",
-                    str(height + 64),
-                    "--quality",
-                    "high",
-                    "--background",
-                    "opaque",
-                    *camera_args,
-                    source_board,
-                )
-            )
-            if result.returncode != 0 or not output.exists():
-                detail = result.stderr.strip() or result.stdout.strip() or "no output"
+            detail = ""
+            if timed_out:
+                detail = f"not attempted after timeout on {timed_out}"
+            else:
+                progress(f"3D {population}/{camera}: rendering {width}x{height} high")
+                started = time.monotonic()
+                try:
+                    result = runner(
+                        (
+                            install.path, "pcb", "render", "--output", output,
+                            "--width", str(width + 64), "--height", str(height + 64),
+                            "--quality", "high", "--background", "opaque",
+                            *camera_args, source_board,
+                        )
+                    )
+                except subprocess.TimeoutExpired as exc:
+                    timed_out = f"{population}/{camera}"
+                    detail = f"timed out after {exc.timeout} s at {width}x{height} target"
+                    stage = _last_renderer_line(exc.stdout)
+                    warning = _last_renderer_line(exc.stderr)
+                    detail += f". Last KiCad output: {stage or 'no progress captured'}"
+                    if warning:
+                        progress(f"3D {timed_out} last stderr: {warning}")
+                else:
+                    if result.returncode != 0 or not output.is_file():
+                        detail = result.stderr.strip() or result.stdout.strip() or "no output"
+                finally:
+                    elapsed = time.monotonic() - started
+                    progress(f"3D {population}/{camera}: process elapsed {elapsed:.2f} s")
+            if detail:
+                # A killed renderer can leave a PNG, even one that decodes successfully.
+                # Keep the bytes away from both the camera and diagnostic consumers.
+                if output.is_file():
+                    output.rename(output.with_suffix(".failed.png"))
                 findings.append(f"3D {population}/{camera} render failed: {detail}")
+                progress(findings[-1])
             artifacts.append(
                 _artifact_from_file(
                     review_dir=review_dir,
@@ -1368,6 +1398,7 @@ def _render_three_d(
                     side=("back" if camera in {"bottom", "rear-low"} else "front"),
                     camera=camera,
                     pixel_size=(width, height),
+                    findings=(detail,) if detail else (),
                 )
             )
             progress(f"3D {population}/{camera}: {'generated' if output.exists() else 'missing'}")

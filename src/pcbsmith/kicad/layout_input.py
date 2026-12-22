@@ -32,16 +32,40 @@ class BoardLabelInput(BaseModel):
         return self
 
 
+def validate_outline(
+    points: tuple[tuple[float, float], ...], width: float, height: float
+) -> None:
+    from shapely.geometry import Polygon
+
+    if len(set(points)) != len(points) or len(points) < 3:
+        raise ValueError("outline requires distinct vertices without the closing point")
+    if any(v != round(v, 3) for point in points for v in point):
+        raise ValueError("outline exceeds the 0.001 mm native board precision")
+    polygon = Polygon(points)
+    if not polygon.is_valid or polygon.area <= 0 or polygon.bounds != (0, 0, width, height):
+        raise ValueError("outline must be a simple polygon matching the zero-origin board bounds")
+
+
 class ReviewedLayoutInput(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     width_mm: float = Field(gt=0)
     height_mm: float = Field(gt=0)
     placements: dict[str, tuple[float, float, float]]
+    outline: tuple[tuple[float, float], ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    part_flip: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     reference_positions: dict[str, tuple[float, float, float]] = {}
     labels: tuple[BoardLabelInput, ...] = ()
 
     @model_validator(mode="after")
     def finite(self) -> Self:
+        if self.outline is not None:
+            validate_outline(self.outline, self.width_mm, self.height_mm)
+        if len(set(self.part_flip)) != len(self.part_flip) or not set(self.part_flip) <= set(
+            self.placements
+        ):
+            raise ValueError("back-side references must be unique placed parts")
         for pose in (*self.placements.values(), *self.reference_positions.values()):
             if any(not math.isfinite(v) for v in pose):
                 raise ValueError("Finite pose coordinates required")
@@ -74,6 +98,8 @@ class ReviewedLayoutInput(BaseModel):
             part_y_mm=tuple((r, p[1]) for r, p in self.placements.items()),
             part_rotation=tuple((r, p[2]) for r, p in self.placements.items()),
             part_reference_at=tuple(self.reference_positions.items()),
+            part_flip=self.part_flip,
+            outline=self.outline,
             graphics=tuple(graphics),
         )
 

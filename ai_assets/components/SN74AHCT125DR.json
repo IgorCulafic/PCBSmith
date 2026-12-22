@@ -1,0 +1,202 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "SN74AHCT125DR",
+  "manufacturer": "Texas Instruments",
+  "description": "Quad bus buffer with three-state outputs and TTL-level inputs, 4.5-5.5 V, SOIC-14. SCLS264R, February 2024.",
+  "symbol": "74xx:74AHCT125",
+  "footprint": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/sn74ahct125.pdf",
+    "sha256": "70f4346e34d9215ebe850d31cd53efe0e8cfda986b90b8219a889a8965898dc6",
+    "source_url": "https://www.ti.com/lit/gpn/sn74ahct125"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1OE",
+      "function": "enable",
+      "requirement": "required",
+      "note": "Active-low output enable of buffer 1; must not float. For a high-impedance output during power-up, pull it up to VCC.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p1 description"
+    },
+    {
+      "number": "2",
+      "name": "1A",
+      "function": "input",
+      "requirement": "required",
+      "note": "Input of buffer 1, high from 2 V, up to 5.5 V; must not float, unused to VCC or GND.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p11 section 8.2.1.2"
+    },
+    {
+      "number": "3",
+      "name": "1Y",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Three-state output of buffer 1; may stay open when unused.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p11 section 8.2.1.3"
+    },
+    {
+      "number": "4",
+      "name": "2OE",
+      "function": "enable",
+      "requirement": "required",
+      "note": "Active-low output enable of buffer 2; must not float. For a high-impedance output during power-up, pull it up to VCC.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p1 description"
+    },
+    {
+      "number": "5",
+      "name": "2A",
+      "function": "input",
+      "requirement": "required",
+      "note": "Input of buffer 2, high from 2 V, up to 5.5 V; must not float, unused to VCC or GND.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p11 section 8.2.1.2"
+    },
+    {
+      "number": "6",
+      "name": "2Y",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Three-state output of buffer 2; may stay open when unused.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p11 section 8.2.1.3"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1"
+    },
+    {
+      "number": "8",
+      "name": "3Y",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Three-state output of buffer 3; may stay open when unused.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p11 section 8.2.1.3"
+    },
+    {
+      "number": "9",
+      "name": "3A",
+      "function": "input",
+      "requirement": "required",
+      "note": "Input of buffer 3, high from 2 V, up to 5.5 V; must not float, unused to VCC or GND.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p11 section 8.2.1.2"
+    },
+    {
+      "number": "10",
+      "name": "3OE",
+      "function": "enable",
+      "requirement": "required",
+      "note": "Active-low output enable of buffer 3; must not float. For a high-impedance output during power-up, pull it up to VCC.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p1 description"
+    },
+    {
+      "number": "11",
+      "name": "4Y",
+      "function": "output",
+      "requirement": "optional",
+      "note": "Three-state output of buffer 4; may stay open when unused.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p11 section 8.2.1.3"
+    },
+    {
+      "number": "12",
+      "name": "4A",
+      "function": "input",
+      "requirement": "required",
+      "note": "Input of buffer 4, high from 2 V, up to 5.5 V; must not float, unused to VCC or GND.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p11 section 8.2.1.2"
+    },
+    {
+      "number": "13",
+      "name": "4OE",
+      "function": "enable",
+      "requirement": "required",
+      "note": "Active-low output enable of buffer 4; must not float. For a high-impedance output during power-up, pull it up to VCC.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2 note 1; p1 description"
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply, 4.5-5.5 V only; 0.1 uF bypass recommended.",
+      "locator": "SCLS264R p3 Figure 4-1; p4 Table 4-1; p5 section 5.2; p11 section 8.3"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 4.5,
+    "vcc_max_v": 5.5,
+    "input_high_min_v": 2.0,
+    "io_max_v": 7.0,
+    "iout_pin_max_a": 0.025,
+    "vcc_total_current_max_a": 0.05,
+    "icc_max_a": 2e-05,
+    "cload_max_f": 5e-11,
+    "theta_ja_c_per_w": 124.5
+  },
+  "limit_sources": {
+    "vcc_min_v": "SCLS264R p5 Recommended Operating Conditions, VCC min",
+    "vcc_max_v": "SCLS264R p5 Recommended Operating Conditions, VCC max (absolute maximum 7 V)",
+    "input_high_min_v": "SCLS264R p5 Recommended Operating Conditions, VIH min",
+    "io_max_v": "SCLS264R p5 Absolute Maximum Ratings, VI, not tied to VCC (recommended maximum 5.5 V)",
+    "iout_pin_max_a": "SCLS264R p5 Absolute Maximum Ratings, continuous output current (recommended 8 mA)",
+    "vcc_total_current_max_a": "SCLS264R p5 Absolute Maximum Ratings, continuous current through VCC or GND",
+    "icc_max_a": "SCLS264R p6 ICC max at VCC = 5.5 V, inputs at VCC or GND; add up to 1.5 mA per input held at a TTL high level (delta ICC)",
+    "cload_max_f": "SCLS264R p10 section 8.2.1.1: not recommended to exceed 50 pF",
+    "theta_ja_c_per_w": "SCLS264R p5 Thermal Information, D (SOIC)"
+  },
+  "part_names": [
+    {
+      "pattern": "SN74AHCT125",
+      "packages": [
+        "SOIC-14",
+        "TSSOP-14",
+        "DIP-14"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SCLS264R p3 Figure 4-1 (one pinout for D, N, PW); p14 orderable parts"
+    },
+    {
+      "pattern": "74AHCT125",
+      "packages": [
+        "SOIC-14",
+        "TSSOP-14",
+        "DIP-14"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SCLS264R p3 Figure 4-1; the number without SN is a generic name for other makers' parts with the pins of KiCad 74xx:74AHCT125"
+    },
+    {
+      "pattern": "SN74AHCT125DR?",
+      "packages": [
+        "SOIC-14"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SCLS264R p14 orderable parts, SOIC (D)"
+    },
+    {
+      "pattern": "SN74AHCT125PW(R(G4)?)?",
+      "packages": [
+        "TSSOP-14"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SCLS264R p14 orderable parts, TSSOP (PW)"
+    },
+    {
+      "pattern": "SN74AHCT125N",
+      "packages": [
+        "DIP-14"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SCLS264R p14 orderable parts, PDIP (N)"
+    }
+  ]
+}

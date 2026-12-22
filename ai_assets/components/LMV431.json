@@ -2,7 +2,7 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "LMV431",
   "manufacturer": "Texas Instruments",
-  "description": "1.24 V low-voltage adjustable precision shunt regulator, SOT-23",
+  "description": "1.24 V low-voltage adjustable precision shunt regulator, SOT-23 (DBZ, 3 pins). SNVS041G, revised September 2014.",
   "symbol": "PCBSmith:LMV431",
   "footprint": "Package_TO_SOT_SMD:SOT-23",
   "datasheet": {
@@ -14,42 +14,42 @@
   "pins": [
     {
       "number": "1",
-      "name": "K",
-      "function": "power_out",
+      "name": "REF",
+      "function": "reference",
       "requirement": "required",
-      "note": "Cathode; sinks the regulation current (optocoupler LED return in isolated feedback).",
-      "locator": "SNVS020 pin configuration (SOT-23 DBZ)"
+      "note": "Reference input, regulates at 1.24 V above the anode; fed by the output divider. LMV431 DBZ is numbered like TL432, not like TL431.",
+      "locator": "SNVS041G p3 drawing 'SOT-23 Top View' (3 leads, no numbers) with p33 DBZ0003A outline for the lead numbers"
     },
     {
       "number": "2",
-      "name": "REF",
-      "function": "analog_in",
+      "name": "CATHODE",
+      "function": "cathode",
       "requirement": "required",
-      "note": "Reference input, regulates at 1.24 V; fed by the output divider.",
-      "locator": "SNVS020 section 6.5 (VREF)"
+      "note": "Cathode; sinks the regulation current (optocoupler LED return in isolated feedback).",
+      "locator": "SNVS041G p3 drawing 'SOT-23 Top View' (3 leads, no numbers) with p33 DBZ0003A outline for the lead numbers"
     },
     {
       "number": "3",
-      "name": "A",
-      "function": "power_in",
+      "name": "ANODE",
+      "function": "anode",
       "requirement": "required",
       "note": "Anode; ties to the secondary ground.",
-      "locator": "SNVS020 pin configuration (SOT-23 DBZ)"
+      "locator": "SNVS041G p3 drawing 'SOT-23 Top View' (3 leads, no numbers) with p33 DBZ0003A outline for the lead numbers"
     }
   ],
   "required_support": [
     {
       "role": "reference_divider",
       "note": "Resistor divider from the regulated output to REF sets Vout = VREF * (1 + R1/R2).",
-      "locator": "SNVS020 section 8.2",
+      "locator": "SNVS041G p1 Description (two-resistor divider); p16 output equation",
       "matches": [
         "feedback_divider"
       ]
     },
     {
       "role": "cathode_bias",
-      "note": "Guarantee >= 80 uA cathode current at minimum load so regulation holds.",
-      "locator": "SNVS020 section 6.5 (IKA min)",
+      "note": "Guarantee at least 0.1 mA cathode current at minimum load (recommended minimum; 80 uA is the 25 C limit for regulation).",
+      "locator": "SNVS041G p4 Recommended Operating Conditions, cathode current; p5-6 IZ(MIN)",
       "matches": [
         "opto_series_resistor",
         "led_shunt_resistor"
@@ -59,7 +59,35 @@
   "limits": {
     "vref_v": 1.24,
     "vka_max_v": 30.0,
-    "ika_max_a": 0.03,
-    "ika_min_a": 8e-05
-  }
+    "ika_max_a": 0.015,
+    "ika_min_a": 0.0001,
+    "theta_ja_c_per_w": 455.0
+  },
+  "limit_sources": {
+    "vref_v": "SNVS041G p6 LMV431I VREF 1.24 V typ (1.202-1.278 V over temperature)",
+    "vka_max_v": "SNVS041G p4 Recommended Operating Conditions, cathode voltage (absolute maximum 35 V)",
+    "ika_max_a": "SNVS041G p4 Recommended Operating Conditions, cathode current 15 mA max (30 mA is the absolute maximum)",
+    "ika_min_a": "SNVS041G p4 Recommended Operating Conditions, cathode current 0.1 mA min (IZ(MIN) max 80 uA at 25 C, p5-6)",
+    "theta_ja_c_per_w": "SNVS041G p4 Thermal Information, SOT-23 3 pins"
+  },
+  "part_names": [
+    {
+      "pattern": "LMV431[AB]?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SNVS041G p1 Device Information, SOT-23 (3); p3 pinout"
+    },
+    {
+      "pattern": "LMV431[AB]IMFX?(/NOPB(\\.B)?)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNVS041G p20 orderable addendum, SOT-23 (DBZ) 3 pins"
+    }
+  ]
 }

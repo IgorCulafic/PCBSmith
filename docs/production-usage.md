@@ -79,6 +79,51 @@ The generic path is integrated and tested. DR7 remains open until two materially
 different new-board projects complete it with real engineering/review evidence.
 No CLI command automatically chooses or approves a paused board.
 
+## Bounded visual review
+
+For an explicitly stopped job with an approved, inspected placement and
+unused routing and final review operations, the shared continuation owner
+can bind `inspected_placement_pointer` to the placement transaction's
+`CURRENT.json`. This requires a new explicit decision, separate bounded
+estimates and the exact predecessor and stop assessment. No consumed
+placement or correction allowances are restored. On Windows the normal
+Freerouting supervisor first checks local loopback availability for Java.
+The one-off startup recovery requires a separate approval and proof of a
+failed version-checker launch without a session or any copper delta.
+
+For `routed-release-gate`, supply the committed inspected generation's
+board and verification report. Replay uses the retained paths in addition
+to file hashes. A separate copy of the PCB can produce a different
+report fingerprint even when its native bytes match.
+
+For `production-visual-inspect`, give `--generation-id` a fresh successor
+name such as `placement-r001-inspected`. Keep `--generation-sha256` bound
+to the board in the current generation. The supervisor checks for an
+existing destination before claiming the inspection operation. The
+transaction owner also checks at commit time.
+
+For resource-constrained visual review, the supervised `visual-review`
+command accepts `--three-d-long-edge-px 1920` or the default `3840`.
+Select it before starting the operation. This controls 3D only. All camera
+angles, populated and bare views, high quality and size checks still apply.
+Choose enough detail to inspect the smallest required subject and verify
+actual crop bounds. Use a fresh output directory. A camera timeout stops
+further cameras, retains failed output separately and leaves an incomplete
+manifest. It grants no retry or extension. Keep failed evidence and use
+the existing diagnostic and authorization process.
+
+The default per-camera limit remains 180 seconds. For a demonstrably slow
+renderer, `visual-review --guard-slow-cameras` samples KiCad's reported
+render percentage at 120 seconds and every 60 seconds thereafter. At 180,
+240 and 300 seconds the same process may continue only if its percentage
+has increased since the previous sample and reached at least 50, 67 and
+84 percent respectively. Missing or unrecognized progress cannot establish
+an increase. The absolute camera limit is 360 seconds. The enclosing job
+and worker limits always apply first if shorter. This option starts no
+retry, adds no job time and leaves the evidence requirements unchanged.
+The worker log records elapsed times. On timeout the manifest preserves a
+bounded excerpt of the last available KiCad output.
+
 ## Automatic routing default (2026-09-12)
 
 Use `pcbsmith board-job run ROOT --module pcbsmith.production_routing --args ...` after the approved engineering placement and existing entry checks. Omitting `--freerouting-config` now selects pinned Freerouting, not the native research router. Configuration resolution is explicit CLI path, then `PCBSMITH_FREEROUTING_CONFIG`, then the nearest ancestor `.pcbsmith/freerouting.json`, then this installation's `.pcbsmith/freerouting.json`. An explicit missing configuration fails closed. The configuration binds the downloaded JAR hashes, Java and KiCad Python paths, process timeout and pass cap. This installation uses Freerouting 2.3.0, 600 seconds and 30 passes; the shared job's execution/deadline limits still apply.
@@ -188,6 +233,32 @@ Run `python tools/audit_board_workflow.py` (also part of shared verification) be
 Predesign preparation emits floorplan.json, floorplan.svg and floorplan.png from design-spec placements. Inspect and present the preview before approval. Add floorplan_review to the existing reviewer assertion, containing floorplan_sha256 (hash of floorplan.json), inspected: true, presented: true, reviewer_id, rationale, presentation_reference and corridor_rationale. These values must describe an actual review. SVG existence alone is insufficient. Declare floorplan_corridors in the spec using name, references (two component references), purpose (signal/return/access), and width_mm; omitted corridors need an explicit applicability rationale.
 
 The new generic production placement gate consumes the derived layout_input and verifies native anchors/orientations/outline. Optional reference-text positions and labels may accompany it; alternate component geometry is rejected. Other generators require a validated adapter.
+
+The job supervisor returns the exact PNG, SVG and offline review page paths on successful
+preparation or refresh. Interactive terminals request a browser launch by default. Set
+`PCBSMITH_PREVIEW=browser` to request a browser explicitly or `PCBSMITH_PREVIEW=off` for
+headless operation. Inspect and present the correct image in either case. A browser opening
+or HTML file alone establishes no review. After inspecting the offline page use **Record
+display** and copy the complete `display-v1/...` into `presentation_reference`. Review
+checks this value against the exact manifest, SVG and PNG. Existing host references remain
+reviewer attestations and provide no machine evidence of a display. If the supervisor reports
+`preview_error`, preserve the worker result and inspect the original files before proceeding.
+
+The native project accepts a simple `outline` polygon in board millimetres with distinct
+vertices, implicit closure, 0.001 mm precision and bounds from (0, 0) to (width_mm, height_mm).
+Set a part's `side` to `back` for back mounting. Keep `board_at` in front-view board
+coordinates. The lower drawing mirrors X for viewing from below. The reviewed layout derives
+`part_flip` and the polygon and compares them against saved native layers and edges. Use the
+existing rectangular and front-side defaults when omitted. Arcs, internal cutouts and blind
+assumptions about package clearance remain outside this planning adapter. Routing feasibility
+still uses a coarse whole-width estimate, so review narrow necks explicitly. Component
+substitution and routing retain their own independent restrictions.
+
+Supervised component edits retain a proposal before invoking the edit worker and the
+candidate outcome afterwards under the attempt's evidence directory. Check for
+`placement_observation_error` and missing results on interruption. These observations never
+confer acceptance, apply a candidate, or change budgets. Use the placement study guide (record kept locally)
+for controlled, isolated trials.
 
 NativeProjectSpec accepts asset_pins entries with kind (symbol/footprint), library_id, sha256 and optional local_path. local_path is resolved from the invocation working directory; use an explicit absolute path for a reviewed external pin. Board packages retain their local dependency copies.
 

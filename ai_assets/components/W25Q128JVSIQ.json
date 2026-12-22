@@ -1,0 +1,140 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "W25Q128JVSIQ",
+  "manufacturer": "Winbond",
+  "description": "128 Mbit serial NOR flash, SPI/Dual/Quad, 2.7-3.6 V, SOIC-8 with the wide 208 mil (5.28 mm) body. The letter after JV is the package: S = SOIC-8 208 mil, F = SOIC-16 300 mil, P = WSON-8 6x5 mm, E = WSON-8 8x6 mm, B and C = TFBGA-24, Y = WLCSP-24. The datasheet lists no 150 mil (3.9 mm) version. Inputs need 0.7 x VCC for HIGH. W25Q128JV data sheet, Revision I, August 23, 2021.",
+  "symbol": "Memory_Flash:W25Q128JVS",
+  "footprint": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/w25q128.pdf",
+    "sha256": "c565fe744cf6f6d97e7aa510402e0d974b8d1c56bcadca78ed8d70304a95a03b",
+    "source_url": "https://www.winbond.com/resource-files/W25Q128JV%20RevI%2008232021%20Plus.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "/CS",
+      "function": "input",
+      "requirement": "required",
+      "note": "Chip select, active low. Must go from high to low after power-up before an instruction is accepted, and must track VCC at power-up and power-down; a pull-up resistor to VCC can do that.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description; p10 4.1 Chip Select"
+    },
+    {
+      "number": "2",
+      "name": "DO (IO1)",
+      "function": "output",
+      "requirement": "required",
+      "note": "Serial data output; IO1 in dual and quad mode.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description"
+    },
+    {
+      "number": "3",
+      "name": "/WP (IO2)",
+      "function": "input",
+      "requirement": "required",
+      "note": "Write protect input, active low; IO2 when QE = 1, which is fixed on the IQ, IN and JQ order codes. The datasheet does not say that this pin may stay open (it says so only for the dedicated /RESET pin of the SOIC-16 and TFBGA packages).",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description; p10 4.2-4.3; p17 7.1.4 QE"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description"
+    },
+    {
+      "number": "5",
+      "name": "DI (IO0)",
+      "function": "input",
+      "requirement": "required",
+      "note": "Serial data input; IO0 in dual and quad mode.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description"
+    },
+    {
+      "number": "6",
+      "name": "CLK",
+      "function": "input",
+      "requirement": "required",
+      "note": "Serial clock input.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description"
+    },
+    {
+      "number": "7",
+      "name": "/HOLD or /RESET (IO3)",
+      "function": "input",
+      "requirement": "required",
+      "note": "Hold or reset input, active low. IQ, IN and JQ codes: QE = 1 is fixed, /HOLD is disabled and the pin is IO3. IM and JM codes: QE = 0 from the factory and a LOW pauses the device. The datasheet does not say that this pin may stay open (it says so only for the dedicated /RESET pin of the SOIC-16 and TFBGA packages).",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description; p10 4.4; p17 7.1.4 QE"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply, 2.7-3.6 V; absolute maximum 4.6 V.",
+      "locator": "W25Q128JV Rev I p6 3.3 Pin Description; p61 9.1 and 9.2"
+    }
+  ],
+  "required_support": [],
+  "limits": {
+    "vcc_min_v": 2.7,
+    "vcc_max_v": 3.6,
+    "io_over_supply_v": 0.4,
+    "icc_max_a": 0.025
+  },
+  "limit_sources": {
+    "vcc_min_v": "W25Q128JV Rev I p61 9.2 Operating Ranges, VCC min 2.7 V (up to 104 MHz; 3.0 V for 133 MHz)",
+    "vcc_max_v": "W25Q128JV Rev I p61 9.2 Operating Ranges, VCC max 3.6 V",
+    "io_over_supply_v": "W25Q128JV Rev I p61 9.1 Absolute Maximum Ratings, any pin -0.6 V to VCC + 0.4 V; p63 VIH max VCC + 0.4 V",
+    "icc_max_a": "W25Q128JV Rev I p63 9.4 DC Characteristics, program, erase and status write current max 25 mA"
+  },
+  "part_names": [
+    {
+      "pattern": "W25Q128JVS(IQ|IN|IM|JQ|JM)",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "W25Q128JV Rev I p76-78 11.1 Valid Part Numbers, S = SOIC-8 208-mil"
+    },
+    {
+      "pattern": "W25Q128JVS",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "W25Q128JV Rev I p75 11 Ordering Information, S = 8-pin SOIC 208-mil"
+    },
+    {
+      "pattern": "W25Q128JV",
+      "packages": [
+        "SOIC-8-WIDE"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "W25Q128JV Rev I p6 3.1 Pin Configuration SOIC 208-mil"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "1",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "After power-up /CS must go from high to low before an instruction is accepted, so a grounded /CS leaves the flash unreachable.",
+      "locator": "W25Q128JV Rev I p10 4.1 Chip Select"
+    },
+    {
+      "pin": "1",
+      "kind": "not_tied",
+      "to": "supply",
+      "severity": "warning",
+      "reason": "The device is selected only while /CS is low; use a pull-up resistor and drive the pin.",
+      "locator": "W25Q128JV Rev I p10 4.1 Chip Select"
+    }
+  ]
+}

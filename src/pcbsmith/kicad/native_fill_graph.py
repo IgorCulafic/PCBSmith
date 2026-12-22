@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from pcbsmith.copper_layers import CopperLayer
-from pcbsmith.kicad.board import BOARD_SHEET_ORIGIN_MM, BoardLayout, BoardNetlist
+from pcbsmith.kicad.board import BOARD_SHEET_ORIGIN_MM, BoardLayout, BoardNetlist, _mm
 from pcbsmith.kicad.copper_layers import saved_copper_layers
 from pcbsmith.kicad.final_fill_adapter import KiCadFinalFillSnapshot, _parse_zone_intents
 from pcbsmith.kicad.final_fill_connectivity import (
@@ -89,6 +89,57 @@ def _net(node: Any, names: dict[str, str]) -> str:
     return value
 
 
+SavedPoint = tuple[Decimal, Decimal]
+SavedTrack = tuple[str, str, tuple[SavedPoint, ...], Decimal]
+SavedVia = tuple[str, SavedPoint, Decimal, Decimal]
+
+
+def _saved_mm(value: float) -> Decimal:
+    """A board-local layout coordinate exactly as the board serializer saves it.
+
+    The serializer writes millimetres with three decimals after adding the sheet
+    origin. An external router can return finer coordinates (Freerouting: 0.1 um),
+    so the saved board is the routed layout at serializer resolution. Comparing the
+    raw layout value against saved text would reject every such route.
+    """
+    return Decimal(_mm(value + BOARD_SHEET_ORIGIN_MM)) - ORIGIN
+
+
+def saved_conductor_inventory(
+    layout: BoardLayout,
+) -> tuple[dict[SavedTrack, dict[SavedPoint, NodeKey]], dict[SavedVia, tuple[float, float]]]:
+    """Expected saved tracks/vias, each mapped back to its exact routed-graph node.
+
+    Two routed objects that serialize to the same saved object are ambiguous and
+    are rejected rather than merged.
+    """
+    from pcbsmith.kicad.routed_copper_graph import _node_key
+
+    tracks: dict[SavedTrack, dict[SavedPoint, NodeKey]] = {}
+    for s in layout.segments:
+        a = (_saved_mm(s.x1), _saved_mm(s.y1))
+        b = (_saved_mm(s.x2), _saved_mm(s.y2))
+        key: SavedTrack = (s.net_name, s.layer, tuple(sorted((a, b))), Decimal(_mm(s.width_mm)))
+        if key in tracks:
+            raise ValueError("routed tracks collapse to one saved track at serializer resolution")
+        tracks[key] = {
+            a: _node_key(s.net_name, s.layer, s.x1, s.y1),
+            b: _node_key(s.net_name, s.layer, s.x2, s.y2),
+        }
+    vias: dict[SavedVia, tuple[float, float]] = {}
+    for v in layout.vias:
+        via_key: SavedVia = (
+            v.net_name,
+            (_saved_mm(v.x), _saved_mm(v.y)),
+            Decimal(_mm(v.size_mm)),
+            Decimal(_mm(v.drill_mm)),
+        )
+        if via_key in vias:
+            raise ValueError("routed vias collapse to one saved via at serializer resolution")
+        vias[via_key] = (v.x, v.y)
+    return tracks, vias
+
+
 def _item_points(
     text: str,
     layout: BoardLayout,
@@ -109,59 +160,44 @@ def _item_points(
     if _children(tree, "arc"):
         raise ValueError("native plane graph does not qualify arc path metrics")
     names = {_atom(n[1]): _atom(n[2]) for n in _children(tree, "net") if len(n) >= 3}
+    from pcbsmith.kicad.routed_copper_graph import _node_key
+
     items: dict[str, dict[str, NodeKey]] = {}
-    tracks = set()
+    expected_tracks, expected_vias = saved_conductor_inventory(layout)
+    tracks: set[SavedTrack] = set()
     for node in _children(tree, "segment"):
         net, layer = _net(node, names), _atom(_child(node, "layer")[1])
         a, b = _point(node, "start"), _point(node, "end")
         width = Decimal(_atom(_child(node, "width")[1]))
-        tracks.add((net, layer, tuple(sorted((a, b))), width))
-        items["PCB_TRACK:" + _atom(_child(node, "uuid")[1])] = {layer: (net, layer, *a)}
-    expected_tracks = {
-        (
-            s.net_name,
-            s.layer,
-            tuple(
-                sorted(
-                    (
-                        (Decimal(str(s.x1)), Decimal(str(s.y1))),
-                        (Decimal(str(s.x2)), Decimal(str(s.y2))),
-                    )
-                )
-            ),
-            Decimal(str(s.width_mm)),
-        )
-        for s in layout.segments
-    }
-    if tracks != expected_tracks or len(tracks) != len(_children(tree, "segment")):
+        track: SavedTrack = (net, layer, tuple(sorted((a, b))), width)
+        routed = expected_tracks.get(track)
+        if routed is None:
+            raise ValueError("native plane track inventory differs from routed layout")
+        tracks.add(track)
+        # Bind the saved item to the routed graph's own node, not to the
+        # serializer-rounded text, so plane contacts join the traced graph.
+        items["PCB_TRACK:" + _atom(_child(node, "uuid")[1])] = {layer: routed[a]}
+    if tracks != set(expected_tracks) or len(tracks) != len(_children(tree, "segment")):
         raise ValueError("native plane track inventory differs from routed layout")
-    vias = set()
+    vias: set[SavedVia] = set()
     for node in _children(tree, "via"):
         net = _net(node, names)
-        point = _point(node, "at")
-        vias.add(
-            (
-                net,
-                point,
-                Decimal(_atom(_child(node, "size")[1])),
-                Decimal(_atom(_child(node, "drill")[1])),
-            )
+        via: SavedVia = (
+            net,
+            _point(node, "at"),
+            Decimal(_atom(_child(node, "size")[1])),
+            Decimal(_atom(_child(node, "drill")[1])),
         )
+        exact = expected_vias.get(via)
+        if exact is None:
+            raise ValueError("native plane via inventory differs from routed layout")
+        vias.add(via)
         if tuple(_atom(v) for v in _child(node, "layers")[1:]) != ("F.Cu", "B.Cu"):
             raise ValueError("native plane graph supports ordinary through vias only")
         items["PCB_VIA:" + _atom(_child(node, "uuid")[1])] = {
-            layer: (net, layer, *point) for layer in layers
+            layer: _node_key(net, layer, *exact) for layer in layers
         }
-    expected_vias = {
-        (
-            v.net_name,
-            (Decimal(str(v.x)), Decimal(str(v.y))),
-            Decimal(str(v.size_mm)),
-            Decimal(str(v.drill_mm)),
-        )
-        for v in layout.vias
-    }
-    if vias != expected_vias or len(vias) != len(_children(tree, "via")):
+    if vias != set(expected_vias) or len(vias) != len(_children(tree, "via")):
         raise ValueError("native plane via inventory differs from routed layout")
     by_id = {a.anchor_id: a for a in anchors}
     counts: dict[tuple[str, str], int] = {}
@@ -258,4 +294,9 @@ def native_fill_graph_edges(
     return keys, edges
 
 
-__all__ = ["retain_native_fill", "read_native_fill", "native_fill_graph_edges"]
+__all__ = [
+    "retain_native_fill",
+    "read_native_fill",
+    "native_fill_graph_edges",
+    "saved_conductor_inventory",
+]

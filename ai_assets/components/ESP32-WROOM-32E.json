@@ -1,0 +1,430 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "ESP32-WROOM-32E",
+  "manufacturer": "Espressif",
+  "description": "ESP32 Wi-Fi/Bluetooth module with internal SPI flash (some variants with 2 MB PSRAM), 3.0-3.6 V. ESP32-WROOM-32E & ESP32-WROOM-32UE Datasheet v2.1.",
+  "symbol": "RF_Module:ESP32-WROOM-32E",
+  "footprint": "RF_Module:ESP32-WROOM-32E",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/esp32e.pdf",
+    "sha256": "4c7a345d1c1bfec34c38665639e39a7f43b79a35a12f6adcc2c7c0f83850f8b8",
+    "source_url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "2",
+      "name": "3V3",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Supply 3.0-3.6 V from a source of at least 0.5 A (p28).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "function": "enable",
+      "requirement": "required",
+      "note": "High enables, low shuts down; must not float. An RC delay is advised, usually 10 kohm to the supply and 1 uF to ground (p39).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "4",
+      "name": "SENSOR_VP",
+      "function": "input",
+      "requirement": "optional",
+      "note": "GPIO36/ADC1_CH0. Input only.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "5",
+      "name": "SENSOR_VN",
+      "function": "input",
+      "requirement": "optional",
+      "note": "GPIO39/ADC1_CH3. Input only.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "6",
+      "name": "IO34",
+      "function": "input",
+      "requirement": "optional",
+      "note": "GPIO34/ADC1_CH6. Input only.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "7",
+      "name": "IO35",
+      "function": "input",
+      "requirement": "optional",
+      "note": "GPIO35/ADC1_CH7. Input only.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "8",
+      "name": "IO32",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO32/ADC1_CH4/TOUCH9.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "9",
+      "name": "IO33",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO33/ADC1_CH5/TOUCH8.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "10",
+      "name": "IO25",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO25/DAC_1/ADC2_CH8.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "11",
+      "name": "IO26",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO26/DAC_2/ADC2_CH9.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "12",
+      "name": "IO27",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO27/ADC2_CH7/TOUCH7.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "13",
+      "name": "IO14",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO14/ADC2_CH6/TOUCH6/MTMS.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "14",
+      "name": "IO12",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO12/ADC2_CH5/TOUCH5/MTDI. Strapping pin MTDI, internal pull-down at reset (p13): must be low at power-up, high selects 1.8 V for the flash supply (p15, p39).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p13"
+    },
+    {
+      "number": "15",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "16",
+      "name": "IO13",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO13/ADC2_CH4/TOUCH4/MTCK.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "17",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "18",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "19",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "20",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "21",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "22",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected inside: GPIO6-GPIO11 serve the module's flash and are not led out.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12 note 2"
+    },
+    {
+      "number": "23",
+      "name": "IO15",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO15/ADC2_CH3/TOUCH3/MTDO. Strapping pin MTDO, internal pull-up at reset: controls the U0TXD boot messages and SDIO slave timing, not the boot mode.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p13"
+    },
+    {
+      "number": "24",
+      "name": "IO2",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO2/ADC2_CH2/TOUCH2. Strapping pin, internal pull-down at reset (p13): any level for a flash boot, must be low for a download boot (p14).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p13-14"
+    },
+    {
+      "number": "25",
+      "name": "IO0",
+      "function": "boot",
+      "requirement": "optional",
+      "note": "GPIO0/ADC2_CH1/TOUCH1. Strapping pin, internal pull-up at reset (p13): high boots from flash, low with IO2 low enters download (p14).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p13-14"
+    },
+    {
+      "number": "26",
+      "name": "IO4",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO4/ADC2_CH0/TOUCH0.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "number": "27",
+      "name": "IO16",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO16. On variants with PSRAM (-N4R2, -N8R2, -N16R2) it belongs to the PSRAM: not usable, and it should be pulled up (p12 note 3, p39).",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table; p12, p39"
+    },
+    {
+      "number": "28",
+      "name": "IO17",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO17.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "29",
+      "name": "IO5",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO5. Strapping pin, internal pull-up at reset: SDIO slave timing only.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table; p13"
+    },
+    {
+      "number": "30",
+      "name": "IO18",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO18.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "31",
+      "name": "IO19",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO19.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "32",
+      "name": "NC",
+      "function": "nc",
+      "requirement": "nc_allowed",
+      "note": "Not connected.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "33",
+      "name": "IO21",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO21.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "34",
+      "name": "RXD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO3/U0RXD. UART0 receive, used for download.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "35",
+      "name": "TXD0",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO1/U0TXD. UART0 transmit, used for download and boot messages.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "36",
+      "name": "IO22",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO22.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "37",
+      "name": "IO23",
+      "function": "gpio",
+      "requirement": "optional",
+      "note": "GPIO23.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "38",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p12 pin table"
+    },
+    {
+      "number": "39",
+      "name": "GND",
+      "function": "gnd",
+      "requirement": "optional",
+      "note": "Exposed pad (EPAD, P_GND). Soldering it to ground is not a must but improves cooling.",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p39 Figure 9 and first note; p10 pin layout"
+    }
+  ],
+  "limits": {
+    "vdd_min_v": 3.0,
+    "vdd_max_v": 3.6,
+    "io_over_supply_v": 0.3,
+    "icc_peak_a": 0.379,
+    "supply_min_a": 0.5
+  },
+  "limit_sources": {
+    "vdd_min_v": "ESP32-WROOM-32E datasheet v2.1 p28 Table 14: VDD33 min 3.0 V",
+    "vdd_max_v": "ESP32-WROOM-32E datasheet v2.1 p28 Tables 13 and 14: VDD33 max 3.6 V, recommended and absolute maximum",
+    "io_over_supply_v": "ESP32-WROOM-32E datasheet v2.1 p28 Table 15: VIH max VDD + 0.3 V; no absolute maximum is given for I/O pins",
+    "icc_peak_a": "ESP32-WROOM-32E datasheet v2.1 p29 Table 16: Wi-Fi TX 802.11b 1 Mbps at 19.5 dBm, peak 379 mA (average 239 mA, 100% duty cycle), 3.3 V, 25 C",
+    "supply_min_a": "ESP32-WROOM-32E datasheet v2.1 p28 Table 14: the external supply must deliver at least 0.5 A"
+  },
+  "part_names": [
+    {
+      "pattern": "ESP32-WROOM-32U?E",
+      "packages": [
+        "ESP32-WROOM-32E"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Tables 1 and 2; p10 same pin layout"
+    },
+    {
+      "pattern": "ESP32-WROOM-32U?E-(N4|N8|N16|H4|H8|N4R2|N8R2|N16R2)",
+      "packages": [
+        "ESP32-WROOM-32E"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Tables 1 and 2"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "3",
+      "kind": "not_tied",
+      "to": "ground",
+      "severity": "blocker",
+      "reason": "EN low shuts the chip down",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p11 pin table"
+    },
+    {
+      "pin": "25",
+      "kind": "boot_level",
+      "level": "high",
+      "severity": "blocker",
+      "reason": "GPIO0 must be high at reset to boot from flash",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p14 Table 6"
+    },
+    {
+      "pin": "14",
+      "kind": "boot_level",
+      "level": "low",
+      "severity": "blocker",
+      "reason": "MTDI (IO12) high at reset sets the flash supply to 1.8 V; IO12 should be kept low when the module is powered on",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p15 section 4.2; p39 Figure 9"
+    }
+  ],
+  "order_codes": [
+    {
+      "mpn": "ESP32-WROOM-32E-N4",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-N8",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-N16",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-H4",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-H8",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-N4R2",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-N8R2",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    },
+    {
+      "mpn": "ESP32-WROOM-32E-N16R2",
+      "symbol": "RF_Module:ESP32-WROOM-32E",
+      "locator": "ESP32-WROOM-32E datasheet v2.1 p3 Table 1"
+    }
+  ]
+}

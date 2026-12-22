@@ -49,6 +49,17 @@ def inspect_handover(request_file: Path) -> dict[str, Any]:
         )
         if native_input_hashes(board) != receipt.request.native_inputs:
             raise ValueError("handover native inputs differ from the released generation")
+        checks_path = generation / "review/engineering-checks.json"
+        if checks_path.is_file() or "electrical-review" in receipt.request.predesign.evidence_files:
+            from pcbsmith.production_readiness import project_checks
+
+            checks = project_checks(
+                receipt.request.predesign, generation / "review/readiness-inputs", board,
+            )
+            if checks != json.loads(checks_path.read_bytes()) or checks["geometry"]["blockers"]:
+                raise ValueError("Handover engineering checks are stale or blocked")
+            result["engineering_checks_sha256"] = file_sha256(checks_path)
+            result["electrical_review"] = checks["electrical"]
         result["board_sha256"] = file_sha256(board)
         result["release_sha256"] = file_sha256(release)
         erc_path = location("erc_report")

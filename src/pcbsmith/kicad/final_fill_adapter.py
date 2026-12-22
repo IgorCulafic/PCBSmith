@@ -10,7 +10,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, TypeAdapter, model_validator
 
 from pcbsmith.kicad.check_reports import drc_sections, validate_native_header
 from pcbsmith.kicad.cli import KiCadInstall, find_kicad_cli, run_kicad_process
@@ -29,6 +29,21 @@ class FillReachability(StrEnum):
 class ExactFillPoint(SemanticIrModel):
     x_mm: Decimal
     y_mm: Decimal
+
+
+def _validated_fields(model: type[SemanticIrModel], values: dict[str, Any]) -> dict[str, Any]:
+    """Coerce raw builder input to the declared field types before any identity is computed.
+
+    A fingerprint taken over ``model_construct`` output would hash unvalidated input:
+    nested mappings would be serialized as they arrived instead of as the typed value the
+    model later stores.  Unknown names are left for the model's extra-forbid validation.
+    """
+
+    validated = dict(values)
+    for name, info in model.model_fields.items():
+        if name in validated:
+            validated[name] = TypeAdapter(info.annotation).validate_python(validated[name])
+    return validated
 
 
 class KiCadZoneIntentRecord(SemanticIrModel):
@@ -63,6 +78,7 @@ class KiCadZoneIntentRecord(SemanticIrModel):
 
     @classmethod
     def build(cls, **values: Any) -> KiCadZoneIntentRecord:
+        values = _validated_fields(cls, values)
         provisional = cls.model_construct(**values, intent_fingerprint="0" * 64)
         return cls(
             **values,
@@ -109,6 +125,7 @@ class KiCadFilledCopperRegion(SemanticIrModel):
 
     @classmethod
     def build(cls, **values: Any) -> KiCadFilledCopperRegion:
+        values = _validated_fields(cls, values)
         provisional = cls.model_construct(**values, region_fingerprint="0" * 64)
         return cls(
             **values,

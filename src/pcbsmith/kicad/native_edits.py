@@ -10,7 +10,14 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import Field, model_validator
 
-from pcbsmith.kicad.library import QuotedString, SExpr, SList, parse_sexpr, serialize_sexpr
+from pcbsmith.kicad.library import (
+    QuotedString,
+    SExpr,
+    SList,
+    _place_footprint_zone,
+    parse_sexpr,
+    serialize_sexpr,
+)
 from pcbsmith.semantic_ir import SemanticIrModel
 
 
@@ -431,6 +438,16 @@ def apply_native_edits(
                         for member_at in children(member, "at"):
                             angle = float(atom(member_at[3])) if len(member_at) > 3 else 0.0
                             _set_position(member_at, _xy(member_at), angle + difference)
+            if edit.kind == "component" and (difference or _xy(at) != edit.position_mm):
+                for zone in children(node, "zone"):
+                    if not children(zone, "keepout") or children(zone, "filled_polygon"):
+                        raise ValueError("moving footprint copper zones requires verified refill")
+                    if children(zone, "locked") or "locked" in zone:
+                        raise ValueError("locked footprint zone cannot be moved")
+                    _place_footprint_zone(
+                        zone, *edit.position_mm, difference, old_origin=_xy(at),
+                        maximum_displacement_mm=maximum_displacement_mm,
+                    )
             _set_position(at, edit.position_mm, edit.rotation_deg)
             new_pads = (
                 _pad_centres(node)

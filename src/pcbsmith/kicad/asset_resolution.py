@@ -35,11 +35,20 @@ class AssetPin(BaseModel):
 def asset_lock(root: Path) -> Iterator[None]:
     """Reuse the OS-backed lock; contention has a finite ten-second allowance."""
     deadline = time.monotonic() + 10
+    transient_failures = 0
     with ExitStack() as stack:
         while True:
             try:
                 stack.enter_context(_project_lock(root))
                 break
+            except PermissionError as exc:
+                # On Windows two first users can race mkdir/open before locking.
+                # Retry lock acquisition only, never the acquisition/download body.
+                if (getattr(exc, "winerror", None) not in {5, 32, 33}
+                    or transient_failures >= 3 or time.monotonic() >= deadline):
+                    raise
+                transient_failures += 1
+                time.sleep(0.05)
             except FileTransactionError:
                 if time.monotonic() >= deadline:
                     raise

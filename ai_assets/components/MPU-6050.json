@@ -2,7 +2,7 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "MPU-6050",
   "manufacturer": "InvenSense/TDK",
-  "description": "6-axis IMU, I2C, QFN-24",
+  "description": "6-axis IMU, I2C, QFN-24 4x4 mm. PS-MPU-6000A-00 Revision 3.4, 08/19/2013.",
   "symbol": "Sensor_Motion:MPU-6050",
   "footprint": "Sensor_Motion:InvenSense_QFN-24_4x4mm_P0.5mm",
   "datasheet": {
@@ -25,64 +25,64 @@
       "number": "2",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "3",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "4",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "5",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "14",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "15",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "16",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
       "number": "17",
       "name": "NC",
       "function": "nc",
-      "requirement": "nc_reserved",
-      "note": "",
+      "requirement": "nc_allowed",
+      "note": "Not internally connected; may be used for trace routing.",
       "locator": "p21"
     },
     {
@@ -90,7 +90,7 @@
       "name": "AUX_DA",
       "function": "aux_i2c",
       "requirement": "nc_allowed",
-      "note": "Auxiliary I2C data; float when unused.",
+      "note": "Auxiliary I2C data for external sensors. The datasheet does not say how to leave it unused.",
       "locator": "p21"
     },
     {
@@ -98,7 +98,7 @@
       "name": "AUX_CL",
       "function": "aux_i2c",
       "requirement": "nc_allowed",
-      "note": "Auxiliary I2C clock; float when unused.",
+      "note": "Auxiliary I2C clock for external sensors. The datasheet does not say how to leave it unused.",
       "locator": "p21"
     },
     {
@@ -106,8 +106,10 @@
       "name": "VLOGIC",
       "function": "power_in",
       "requirement": "required",
-      "note": "Logic supply; 10 nF bypass.",
-      "locator": "p22 section 7.2"
+      "note": "Logic supply, 1.71 V to VDD and never above VDD (p14); 10 nF bypass.",
+      "locator": "p21; p14; p22 section 7.2",
+      "supply_min_v": 1.71,
+      "supply_max_v": 3.46
     },
     {
       "number": "9",
@@ -115,7 +117,7 @@
       "function": "address_select",
       "requirement": "required",
       "note": "I2C address select: GND=0x68, VDD=0x69 (direct or resistor).",
-      "locator": "p21"
+      "locator": "p21; p15"
     },
     {
       "number": "10",
@@ -123,7 +125,7 @@
       "function": "regulator_out",
       "requirement": "required",
       "note": "100 nF to GND.",
-      "locator": "p22 section 7.2"
+      "locator": "p21; p22 section 7.3"
     },
     {
       "number": "11",
@@ -148,7 +150,9 @@
       "function": "power_in",
       "requirement": "required",
       "note": "2.375-3.46 V; 100 nF bypass.",
-      "locator": "p12, p22"
+      "locator": "p21; p12, p14, p22",
+      "supply_min_v": 2.375,
+      "supply_max_v": 3.46
     },
     {
       "number": "18",
@@ -187,24 +191,24 @@
       "name": "CPOUT",
       "function": "charge_pump",
       "requirement": "required",
-      "note": "2.2 nF to GND.",
-      "locator": "p22 section 7.2"
+      "note": "2.2 nF to GND, rated 50 V (the pin may reach 30 V, p20).",
+      "locator": "p21; p22 section 7.3"
     },
     {
       "number": "23",
       "name": "SCL",
       "function": "i2c_scl",
       "requirement": "required",
-      "note": "",
-      "locator": "p21"
+      "note": "Open drain; typically needs a pull-up resistor to VDD (p33).",
+      "locator": "p21; p33"
     },
     {
       "number": "24",
       "name": "SDA",
       "function": "i2c_sda",
       "requirement": "required",
-      "note": "",
-      "locator": "p21"
+      "note": "Open drain; typically needs a pull-up resistor to VDD (p33).",
+      "locator": "p21; p33"
     }
   ],
   "required_support": [
@@ -244,6 +248,56 @@
   "limits": {
     "vdd_min_v": 2.375,
     "vdd_max_v": 3.46,
-    "gyro_current_ma": 3.6
-  }
+    "gyro_current_ma": 3.6,
+    "icc_typ_a": 0.0039,
+    "io_over_supply_v": 0.5,
+    "vlogic_min_v": 1.71
+  },
+  "limit_sources": {
+    "vdd_min_v": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3 VDD power supply, Operating Voltages min 2.375 V. VLOGIC has its own minimum, see vlogic_min_v",
+    "vdd_max_v": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3 VDD power supply, Operating Voltages max 3.46 V (absolute maximum 6 V, p20)",
+    "gyro_current_ma": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3, Normal Operating Current gyroscope only 3.6 mA typ (value in mA)",
+    "icc_typ_a": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3 VDD power supply, Normal Operating Current gyro+accel+DMP 3.9 mA typ (gyro+accel 3.8, gyro only 3.6), VDD 2.375-3.46 V, TA 25 C; typical only (no max given)",
+    "io_over_supply_v": "PS-MPU-6000A-00 p20, section 6.9 Absolute Maximum Ratings: input voltage level (CLKIN, AUX_DA, AD0, FSYNC, INT, SCL, SDA) -0.5 V to VDD+0.5 V (relative)",
+    "vlogic_min_v": "PS-MPU-6000A-00 rev 3.4 p14, section 6.3 VLOGIC reference voltage min 1.71 V, max VDD"
+  },
+  "demands": [
+    {
+      "pin": "10",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 1e-07,
+      "severity": "warning",
+      "reason": "The internal regulator needs its filter capacitor, 0.1 uF",
+      "locator": "p21 pin table: regulator filter capacitor connection; p22 section 7.3, C1"
+    },
+    {
+      "pin": "20",
+      "kind": "capacitor",
+      "to": "ground",
+      "min_value": 2.2e-09,
+      "severity": "warning",
+      "reason": "The charge pump needs its capacitor, 2.2 nF rated 50 V",
+      "locator": "p21 pin table: charge pump capacitor connection; p22 section 7.3, C3"
+    },
+    {
+      "pin": "8",
+      "kind": "not_above",
+      "to": "pin:13",
+      "severity": "blocker",
+      "reason": "VLOGIC must be at or below VDD at all times",
+      "locator": "p14 section 6.3, VLOGIC voltage range; p23 power-up sequencing"
+    }
+  ],
+  "part_names": [
+    {
+      "pattern": "MPU-?6050",
+      "packages": [
+        "QFN-24-4x4"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "PS-MPU-6000A-00 p21"
+    }
+  ]
 }

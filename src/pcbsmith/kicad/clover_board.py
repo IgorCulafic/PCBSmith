@@ -414,37 +414,53 @@ def compute_clover_board_layout(netlist: BoardNetlist, motto: str) -> BoardLayou
             exits[pin] = (escape_x, py)
 
     # CLKIN's ground escape sits in a cell walled by the INT loop; bridge it
-    # over the free front to the centre ground via.
+    # over the free front to the ground via north of the loop. The sensor's
+    # footprint forbids tracks, vias and pour under the package on its own
+    # (back) layer, so this run crosses under U1 on the front only and no via
+    # sits inside the pad ring (rulebook 14.16; live DRC items_not_allowed).
     e1 = exits["1"]
-    router.path("/GND", (e1, (16.8, e1[1])), layer="B.Cu", width=0.25)
-    router.via("/GND", 16.8, e1[1])
+    west_gnd_via = (16.8, e1[1])
+    trunk_x = 21.0
+    router.path("/GND", (e1, west_gnd_via), layer="B.Cu", width=0.25)
+    router.via("/GND", *west_gnd_via)
     router.path(
-        "/GND", ((16.8, e1[1]), (19.4, 16.4), (21.0, 15.6)), layer="F.Cu",
+        "/GND",
+        (west_gnd_via, (19.4, 16.4), (trunk_x, 15.6), (trunk_x, 12.2), (trunk_x, 7.4)),
+        layer="F.Cu",
         width=0.25,
     )
+    router.via("/GND", trunk_x, 7.4)
 
-    # AD0 (9) and FSYNC (11) tie to ground along the inside of the pad row,
-    # joining CLKIN's pad (pin 1) whose west escape reaches the open pour;
-    # their own north exits would be sealed inside the fanout comb.
+    # AD0 (9) and FSYNC (11) are ground straps in the north pad row. The pads
+    # end 0.2 mm short of the keepout, so the straps leave outward, between
+    # their neighbours' escapes (0.5 mm pitch: 0.2 mm track, 0.275 mm each side).
     pad9 = _back_pad(U1_AT, U1_ROT, _pad_offset(by_ref["U1"].footprint, "9"))
     pad11 = _back_pad(U1_AT, U1_ROT, _pad_offset(by_ref["U1"].footprint, "11"))
-    pad1 = _back_pad(U1_AT, U1_ROT, _pad_offset(by_ref["U1"].footprint, "1"))
+    # AD0 runs west in the channel between REGOUT (y 11.7) and VLOGIC's elbow
+    # (y 12.625), then down the open pour to CLKIN's ground via.
     router.path(
         "/GND",
-        (pad11, (pad11[0], 14.9), (pad9[0], 14.9)),
+        (
+            pad9,
+            (pad9[0], 12.175),
+            (17.3, 12.175),
+            (west_gnd_via[0], 12.675),
+            west_gnd_via,
+        ),
         layer="B.Cu",
         width=0.2,
     )
+    # FSYNC has a free cell between REGOUT and the INT loop: a via there joins
+    # the front ground run.
+    fsync_via = (22.5, 12.2)
     router.path(
         "/GND",
-        (pad9, (pad9[0], 14.9), (21.0, 14.9), (21.0, 15.6)),
+        (pad11, (pad11[0], 12.95), fsync_via),
         layer="B.Cu",
         width=0.2,
     )
-    router.via("/GND", 21.0, 15.6)
-    router.path("/GND", ((21.0, 15.6), (21.0, 7.4)), layer="F.Cu", width=0.25)
-    router.via("/GND", 21.0, 7.4)
-    del pad1  # pin 1 reaches the pour through its own west escape
+    router.via("/GND", *fsync_via)
+    router.path("/GND", (fsync_via, (trunk_x, fsync_via[1])), layer="F.Cu", width=0.25)
 
     # --- SDA: straight column into the MCU; the pullup taps the column. ---
     e24 = exits["24"]
@@ -509,7 +525,9 @@ def compute_clover_board_layout(netlist: BoardNetlist, motto: str) -> BoardLayou
 
     # --- VDD plane taps. ---
     e8 = exits["8"]
-    router.path("/VDD", (e8, (17.6, 13.3)), layer="B.Cu", width=POWER_W)
+    # VLOGIC's tap keeps the escape width: a 0.5 mm start here would close the
+    # channel AD0's ground strap shares with it under REGOUT (0.65 mm wide).
+    router.path("/VDD", (e8, (17.6, 13.3)), layer="B.Cu", width=0.25)
     router.via("/VDD", 17.6, 13.3)
     e13 = exits["13"]
     router.path("/VDD", (e13, (e13[0] + 0.9, e13[1])), layer="B.Cu", width=POWER_W)

@@ -46,3 +46,10 @@ def test_vendored_symbols_round_trip() -> None:
     for lib_id in ("Device:R", "Transistor_BJT:MMBT3904"):
         symbol = load_symbol(lib_id)
         assert symbol.pins  # loaded through whichever source; must measure
+
+
+def test_a_symbol_derived_twice_keeps_its_pins() -> None:
+    # THVD1400D extends MAX481E, which extends LTC2850xS8: one level gave zero pins, no error.
+    names = {pin.number: pin.name for pin in load_symbol("Interface_UART:THVD1400D").pins}
+    assert len(names) == 8
+    assert names["5"] == "GND"

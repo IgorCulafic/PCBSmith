@@ -1,0 +1,96 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "TL431IDBZR",
+  "manufacturer": "Texas Instruments",
+  "description": "Adjustable precision shunt regulator, 2.495 V reference, standard grade (2 %), -40 to 85 C, SOT-23 (DBZ). SLVS543S, revised May 2024.",
+  "symbol": "Reference_Voltage:TL431DBZ",
+  "footprint": "Package_TO_SOT_SMD:SOT-23",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/tl431.pdf",
+    "sha256": "8e21c20e724ba3c55eba4d17d585f6e394e616fb4624ae5944901f6b492147f0",
+    "source_url": "https://www.ti.com/lit/gpn/tl431"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CATHODE",
+      "function": "cathode",
+      "requirement": "required",
+      "note": "Shunt current input. TL431 DBZ has the cathode on pin 1 and REF on pin 2; TL432 DBZ has these two pins exchanged.",
+      "locator": "SLVS543S p4 drawing 'TL431, TL431A, TL431B ... DBZ (SOT-23-3)' and Table 5-1 column TL431x DBZ"
+    },
+    {
+      "number": "2",
+      "name": "REF",
+      "function": "reference",
+      "requirement": "required",
+      "note": "Threshold input, 2.495 V above the anode. Must not float: it needs up to 4 uA of reference current.",
+      "locator": "SLVS543S p4 drawing and Table 5-1 column TL431x DBZ; p22 section 8.3; p6 Iref"
+    },
+    {
+      "number": "3",
+      "name": "ANODE",
+      "function": "anode",
+      "requirement": "required",
+      "note": "Common pin, normally ground.",
+      "locator": "SLVS543S p4 drawing and Table 5-1 column TL431x DBZ"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "cathode_bias",
+      "note": "Series resistor or other source that supplies at least 1 mA into the cathode while regulating. No output capacitor is needed; if one is used, choose it inside the stable region of Figure 6-18.",
+      "locator": "SLVS543S p5 IKA 1-100 mA; p22 section 8.3",
+      "matches": [
+        "cathode_bias",
+        "series_resistor"
+      ]
+    }
+  ],
+  "limits": {
+    "vref_v": 2.495,
+    "vka_max_v": 36.0,
+    "ika_min_a": 0.001,
+    "ika_max_a": 0.1,
+    "theta_ja_c_per_w": 206.0,
+    "tj_max_c": 150.0
+  },
+  "limit_sources": {
+    "vref_v": "SLVS543S p7 TL431I Vref typ 2495 mV (standard grade 2440-2550 mV at 25 C)",
+    "vka_max_v": "SLVS543S p5 Recommended Operating Conditions, VKA (absolute maximum 37 V)",
+    "ika_min_a": "SLVS543S p5 Recommended Operating Conditions, IKA 1 mA min; p7 Imin max 1 mA",
+    "ika_max_a": "SLVS543S p5 Recommended Operating Conditions, IKA 100 mA max (absolute maximum 150 mA)",
+    "theta_ja_c_per_w": "SLVS543S p5 Thermal Information, DBZ",
+    "tj_max_c": "SLVS543S p5 Absolute Maximum Ratings, operating junction temperature"
+  },
+  "part_names": [
+    {
+      "pattern": "TL431[AB]?[CIQ]DBZ[RT](G4)?(\\.A)?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SLVS543S p34-43 orderable addendum, SOT-23 (DBZ); p4 pinout"
+    },
+    {
+      "pattern": "TL431[AB]?DBZ",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SLVS543S p4 DBZ pinout (KiCad symbol name)"
+    },
+    {
+      "pattern": "TL431[AB]?",
+      "packages": [
+        "SOT-23"
+      ],
+      "orderable": false,
+      "same_limits": false,
+      "locator": "SLVS543S p4 DBZ pinout; a name without order code may be another maker's part, so no limits"
+    }
+  ]
+}

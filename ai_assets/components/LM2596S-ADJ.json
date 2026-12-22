@@ -2,13 +2,13 @@
   "schema_id": "pcbsmith-component-card-v1",
   "mpn": "LM2596S-ADJ",
   "manufacturer": "Texas Instruments",
-  "description": "150 kHz 3 A step-down regulator, adjustable, TO-263-5",
+  "description": "150 kHz 3 A step-down regulator, adjustable, TO-263-5 (KTT). SNVS124G, revised March 2023.",
   "symbol": "Regulator_Switching:LM2596S-ADJ",
   "footprint": "Package_TO_SOT_SMD:TO-263-5_TabPin3",
   "datasheet": {
-    "local_path": "ai_assets/datasheets/lm2596.pdf",
+    "local_path": "ai_assets/datasheets/ti-lm2596.pdf",
     "sha256": "c4cd25b7f4de7b1c98f117c47de28ae5e596a84fc54b1f6d24f9f5adde6fe8ae",
-    "source_url": ""
+    "source_url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf"
   },
   "support_status": "reviewed",
   "pins": [
@@ -17,48 +17,47 @@
       "name": "VIN",
       "function": "power_in",
       "requirement": "required",
-      "note": "Input supply; bulk + HF bypass close to the pin.",
-      "locator": "SNVS124G section 9.4.1 p31"
+      "note": "Input supply 4.5-40 V; bulk + HF bypass close to the pin.",
+      "locator": "SNVS124G p4 Table 6-1; p31 section 9.4.1 layout"
     },
     {
       "number": "2",
-      "name": "OUT",
+      "name": "Output",
       "function": "power_out",
       "requirement": "required",
       "note": "Switch node to the catch diode and inductor; keep the loop tight.",
-      "locator": "SNVS124G section 9.4.1 p31"
+      "locator": "SNVS124G p4 Table 6-1; p31 section 9.4.1 layout"
     },
     {
       "number": "3",
-      "name": "GND",
+      "name": "Ground",
       "function": "gnd",
       "requirement": "required",
       "note": "Also the TO-263 tab; thermal pour.",
-      "locator": "SNVS124G p5"
+      "locator": "SNVS124G p4 Table 6-1 and Figure 6-2 (metal tab GND)"
     },
     {
       "number": "4",
-      "name": "FB",
+      "name": "Feedback",
       "function": "feedback",
       "requirement": "required",
       "note": "Feedback divider midpoint; route away from the inductor.",
-      "locator": "SNVS124G section 8.3 (Vref 1.23 V p6)"
+      "locator": "SNVS124G p4 Table 6-1; p6 VFB 1.23 V; p31 section 9.4.1 layout"
     },
     {
       "number": "5",
-      "name": "~{ON}/OFF",
+      "name": "ON/OFF",
       "function": "enable",
-      "requirement": "must_tie",
-      "note": "Active-low enable: tie to GND for always-on operation.",
-      "locator": "SNVS124G section 8.4",
-      "tie_class": "GND"
+      "requirement": "optional",
+      "note": "Active-low enable: wired to ground or left open the regulator is on; above 1.3 V (up to 25 V) it is off. Grounding is the usual choice. Never tie it to VIN.",
+      "locator": "SNVS124G p4 Table 6-1; p7 VIH, VIL"
     }
   ],
   "required_support": [
     {
       "role": "catch_diode",
       "note": "Schottky rated above the load current (e.g. SS34).",
-      "locator": "SNVS124G section 9.2",
+      "locator": "SNVS124G p18 section 9.1.4; p30 section 9.2.2.2.5 (current rating at least 1.3 x the load)",
       "matches": [
         "catch_diode"
       ]
@@ -66,7 +65,7 @@
     {
       "role": "output_inductor",
       "note": "Sized by the ripple design equations.",
-      "locator": "SNVS124G section 9.2.2",
+      "locator": "SNVS124G p18 section 9.1.5; p28-29 section 9.2.2.2.2",
       "matches": [
         "power_inductor"
       ]
@@ -74,7 +73,7 @@
     {
       "role": "output_capacitor",
       "note": "Bulk electrolytic plus HF ceramic.",
-      "locator": "SNVS124G section 9.2.4",
+      "locator": "SNVS124G p17 section 9.1.3; p29 section 9.2.2.2.3 (82-820 uF low ESR)",
       "matches": [
         "output_capacitor"
       ]
@@ -82,7 +81,7 @@
     {
       "role": "input_capacitor",
       "note": "Bulk electrolytic plus HF ceramic at VIN.",
-      "locator": "SNVS124G section 9.2.5",
+      "locator": "SNVS124G p16 section 9.1.1; p30 section 9.2.2.2.6",
       "matches": [
         "input_capacitor"
       ]
@@ -92,6 +91,51 @@
     "vin_max_v": 40.0,
     "vref_v": 1.23,
     "fsw_hz": 150000.0,
-    "iout_max_a": 3.0
-  }
+    "iout_max_a": 3.0,
+    "icc_max_a": 0.01,
+    "vin_min_v": 4.5,
+    "vsat_v": 1.5
+  },
+  "limit_sources": {
+    "icc_max_a": "SNVS124G p7, section 7.9 Electrical Characteristics, IQ operating quiescent current, typ 5 mA, max 10 mA, TJ 25 C, measured with FB pulled to 12 V (switch off) so excludes switching/load-related input current; standby ISTBY 80 uA typ, 200 uA max",
+    "vin_min_v": "SNVS124G p5, section 7.3 Operating Conditions: supply voltage 4.5 V min, 40 V max",
+    "vsat_v": "SNVS124G p6-7, section 7.9 Electrical Characteristics, VSAT switch saturation voltage IOUT=3 A: max 1.5 V over -40..125 C (1.4 V max, 1.16 V typ at TJ 25 C)",
+    "vin_max_v": "SNVS124G p5 section 7.3 Operating Conditions, supply voltage 40 V max (absolute maximum 45 V)",
+    "vref_v": "SNVS124G p6 section 7.8 VFB 1.23 V typ (1.18-1.28 V over temperature)",
+    "fsw_hz": "SNVS124G p7 section 7.9 oscillator frequency 150 kHz typ (110-173 kHz over temperature)",
+    "iout_max_a": "SNVS124G p5-6 section 7.3 and 7.8, specified for ILOAD up to 3 A; p1"
+  },
+  "order_codes": [
+    {
+      "mpn": "LM2596S-ADJ/NOPB",
+      "symbol": "Regulator_Switching:LM2596S-ADJ",
+      "locator": "LM2596 datasheet p37 orderable addendum: same TO-263 (KTT) package"
+    },
+    {
+      "mpn": "LM2596SX-ADJ/NOPB",
+      "symbol": "Regulator_Switching:LM2596S-ADJ",
+      "locator": "LM2596 datasheet p37 orderable addendum: same TO-263 (KTT) package"
+    }
+  ],
+  "demands": [
+    {
+      "pin": "5",
+      "kind": "not_tied",
+      "to": "supply",
+      "severity": "blocker",
+      "reason": "Above 1.3 V the ON/OFF pin shuts the regulator down, and it takes at most 25 V.",
+      "locator": "SNVS124G p4 Table 6-1, ON/OFF"
+    }
+  ],
+  "part_names": [
+    {
+      "pattern": "LM2596SX?-ADJ(/NOPB)?",
+      "packages": [
+        "TO-263-5"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNVS124G p37"
+    }
+  ]
 }

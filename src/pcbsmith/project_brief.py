@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Resolution = Literal["explicit", "derived", "assumed", "decision_required", "conflict"]
 RequirementSource = Literal["user", "source", "engineering", "tool"]
 BriefOutcome = Literal["blocked", "needs_user_decision", "ready_for_concept"]
+PROJECT_ID_PATTERN = r"^[a-z0-9][a-z0-9-]*$"
 
 
 class RequirementValue(BaseModel):
@@ -113,7 +114,7 @@ class ProjectBriefDraft(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    project_id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
+    project_id: str = Field(pattern=PROJECT_ID_PATTERN)
     title: str
     original_text: str = Field(min_length=1)
     functional_requirements: tuple[RequirementValue, ...]

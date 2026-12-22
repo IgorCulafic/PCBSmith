@@ -70,8 +70,8 @@ def _lmv_evidence() -> tuple[EvidenceRef, ...]:
         EvidenceRef(
             kind="datasheet_fact",
             title="LMV431 1.24V reference, IZ(MIN) 80uA, SOT-23 pinout",
-            locator="ai_assets/datasheets/lmv431.pdf p1, p3 (pins: 1=K "
-            "2=REF 3=A, cross-checked vs TI DBZ family), p5",
+            locator="ai_assets/datasheets/lmv431.pdf p1, p3 and p33 (pins: "
+            "1=REF 2=CATHODE 3=ANODE), p5",
         ),
     )
 
@@ -373,7 +373,7 @@ def compose_flyback(
             reference="U1", role="flyback_switcher",
             symbol_id="stdlib:UCC28881", value="UCC28881",
             support_status="supported",
-            footprint="Package_SO:SOIC-8_5.3x6.2mm_P1.27mm",
+            footprint="Package_SO:SOIC-8-N7_3.9x4.9mm_P1.27mm",
             evidence=_ucc_evidence(),
         ),
         capacitor(
@@ -564,7 +564,7 @@ def flyback_test_steps(outputs: dict[str, object]) -> tuple[TestStep, ...]:
         ),
         TestStep(
             name="Feedback reference",
-            procedure="Measure LMV431 REF (U3 pin 2) against TP2.",
+            procedure="Measure LMV431 REF (U3 pin 1) against TP2.",
             expected="1.24 V +/- 2%",
             safety=mains_safety,
         ),

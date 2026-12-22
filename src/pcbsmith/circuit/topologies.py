@@ -207,7 +207,7 @@ def _clover_topology() -> TopologySelection:
             EvidenceRef(
                 kind="datasheet_fact",
                 title="ATtiny84A supply range and I/O drive",
-                locator="ai_assets/datasheets/attiny84a.pdf p1, p174",
+                locator="ai_assets/datasheets/attiny84a-ds40002269a.pdf p2, p179",
             ),
             EvidenceRef(
                 kind="textbook_formula",

@@ -1,0 +1,159 @@
+{
+  "schema_id": "pcbsmith-component-card-v1",
+  "mpn": "LM1117MP-3.3/NOPB",
+  "manufacturer": "Texas Instruments",
+  "description": "800 mA low-dropout linear regulator, fixed 3.3 V, 0 to 125 C junction, SOT-223 (DCY). SNOS412Q, revised January 2023.",
+  "symbol": "Regulator_Linear:LM1117MP-3.3",
+  "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+  "datasheet": {
+    "local_path": "ai_assets/datasheets/lm1117.pdf",
+    "sha256": "c117f5dd97fd15e62c0dee3adbf1af60480a128a10a0f9a9c28aafb8220ec3aa",
+    "source_url": "https://www.ti.com/lit/gpn/lm1117"
+  },
+  "support_status": "reviewed",
+  "pins": [
+    {
+      "number": "1",
+      "name": "ADJ/GND",
+      "function": "gnd",
+      "requirement": "required",
+      "note": "Ground pin of the fixed version.",
+      "locator": "SNOS412Q p3 Table 6-1 (SOT-223 pin 1)"
+    },
+    {
+      "number": "2",
+      "name": "VOUT",
+      "function": "power_out",
+      "requirement": "required",
+      "note": "Output, also the tab. The datasheet numbers the SOT-223 tab 4, KiCad numbers it 2.",
+      "locator": "SNOS412Q p3 Figure 6-1 and Table 6-1 (SOT-223 pins 2, 4)"
+    },
+    {
+      "number": "3",
+      "name": "VIN",
+      "function": "power_in",
+      "requirement": "required",
+      "note": "Input, up to 15 V. Regulation is specified from 4.75 V.",
+      "locator": "SNOS412Q p3 Table 6-1 (SOT-223 pin 3); p4 Recommended Operating Conditions; p5 output voltage conditions"
+    }
+  ],
+  "required_support": [
+    {
+      "role": "input_capacitor",
+      "note": "Recommended, not required: 10 uF tantalum suits almost all applications.",
+      "locator": "SNOS412Q p14 section 9.2.2.1.1",
+      "matches": [
+        "ldo_input_capacitor",
+        "input_capacitor"
+      ]
+    },
+    {
+      "role": "output_capacitor",
+      "note": "Required for stability: at least 10 uF tantalum with ESR between 0.3 and 22 Ohm. A plain ceramic capacitor is below that ESR range.",
+      "locator": "SNOS412Q p15 section 9.2.2.1.3",
+      "matches": [
+        "ldo_output_capacitor",
+        "output_capacitor"
+      ]
+    }
+  ],
+  "limits": {
+    "vin_max_v": 15.0,
+    "vin_abs_max_v": 20.0,
+    "vout_v": 3.3,
+    "icc_max_a": 0.01,
+    "dropout_v": 1.3,
+    "iout_max_a": 0.8,
+    "theta_ja_c_per_w": 61.6,
+    "tj_max_c": 125.0,
+    "cout_min_f": 1e-05
+  },
+  "limit_sources": {
+    "vin_max_v": "SNOS412Q p4 Recommended Operating Conditions, input voltage",
+    "vin_abs_max_v": "SNOS412Q p4 Absolute Maximum Ratings, input voltage",
+    "vout_v": "SNOS412Q p5 output voltage LM1117-3.3 (3.235-3.365 V over temperature)",
+    "icc_max_a": "SNOS412Q p6 quiescent current LM1117-3.3 max over temperature",
+    "dropout_v": "SNOS412Q p6 dropout voltage max at 800 mA over temperature",
+    "iout_max_a": "SNOS412Q p6 current limit 800 mA min; p1 output current 800 mA",
+    "theta_ja_c_per_w": "SNOS412Q p4 Thermal Information, DCY (SOT-223)",
+    "tj_max_c": "SNOS412Q p4 Recommended Operating Conditions, junction temperature (absolute maximum 150 C)",
+    "cout_min_f": "SNOS412Q p15 section 9.2.2.1.3, 10 uF minimum with a tantalum capacitor, ESR 0.3-22 Ohm"
+  },
+  "part_names": [
+    {
+      "pattern": "LM1117MPX?-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "SOT-223"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNOS412Q p25-26 orderable addendum, SOT-223 (DCY)"
+    },
+    {
+      "pattern": "LM1117IMPX?-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "SOT-223"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SNOS412Q p24-25 orderable addendum, LM1117I in SOT-223; p7-8 its own limits"
+    },
+    {
+      "pattern": "LM1117DTX?-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "TO-252"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNOS412Q p23-24 orderable addendum, TO-252 (NDP); p3 same pin numbers"
+    },
+    {
+      "pattern": "LM1117IDTX?-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "TO-252"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SNOS412Q p24 orderable addendum, LM1117I in TO-252; p3 same pin numbers"
+    },
+    {
+      "pattern": "LM1117SX?-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "TO-263"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNOS412Q p26 orderable addendum, TO-263 (KTT); p3 same pin numbers"
+    },
+    {
+      "pattern": "LM1117T-3\\.3(/NOPB(\\.B)?)?",
+      "packages": [
+        "TO-220"
+      ],
+      "orderable": true,
+      "same_limits": true,
+      "locator": "SNOS412Q p26 orderable addendum, TO-220 (NDE); p3 same pin numbers"
+    },
+    {
+      "pattern": "LM1117-3\\.3",
+      "packages": [
+        "SOT-223",
+        "TO-252",
+        "TO-263",
+        "TO-220"
+      ],
+      "orderable": false,
+      "same_limits": true,
+      "locator": "SNOS412Q p3 Table 6-1, same pin numbers in these packages; p5 version names"
+    },
+    {
+      "pattern": "LM1117I?MPX?-(1\\.8|2\\.5|5\\.0)(/NOPB(\\.B)?)?",
+      "packages": [
+        "SOT-223"
+      ],
+      "orderable": true,
+      "same_limits": false,
+      "locator": "SNOS412Q p24-26 orderable addendum, other fixed voltages in SOT-223; p3 same pinout"
+    }
+  ]
+}

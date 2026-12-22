@@ -84,6 +84,31 @@ def test_concurrent_miss_fetches_once(tmp_path, monkeypatch):
     assert {r["status"] for r in results} == {"installed", "local_hit"}
 
 
+@pytest.mark.parametrize("failures", [1, 9])
+def test_windows_first_use_lock_race_is_bounded(tmp_path, monkeypatch, failures):
+    from pcbsmith.kicad import asset_resolution as owner
+
+    acquire = owner._project_lock
+    calls = []
+
+    def flaky(root):
+        calls.append(root)
+        if len(calls) <= failures:
+            exc = PermissionError("mkdir collision")
+            exc.winerror = 5
+            raise exc
+        return acquire(root)
+
+    monkeypatch.setattr(owner, "_project_lock", flaky)
+    if failures == 1:
+        with owner.asset_lock(tmp_path):
+            assert len(calls) == 2
+    else:
+        with pytest.raises(PermissionError), owner.asset_lock(tmp_path):
+            pytest.fail("permanent permission failure must not proceed")
+        assert len(calls) == 4
+
+
 def test_conflicting_revision_and_corruption_never_fetch(tmp_path, monkeypatch):
     pin, args, calls = fixture(tmp_path, monkeypatch)
     result = resolve_or_acquire_asset(pin, **args)

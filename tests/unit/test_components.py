@@ -19,7 +19,10 @@ def test_shipped_cards_census_clean() -> None:
 
 def test_must_tie_contract_flags_a_floating_enable() -> None:
     card = load_card("LM2596S-ADJ")
-    # ON/OFF (pin 5) wired to VIN instead of GND: a running-but-wrong board.
+    # The real pin may also stay open (SNVS124G p4); here a card that insists on GND.
+    card = card.model_copy(update={"pins": tuple(
+        pin.model_copy(update={"requirement": "must_tie", "tie_class": "GND"})
+        if pin.number == "5" else pin for pin in card.pins)})
     netlist = BoardNetlist(
         components=(),
         nets=(
