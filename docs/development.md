@@ -46,7 +46,8 @@ visual parity remains a separate verification task.
 ## Faster runs and measuring the checks
 
 - `tools/parallel_tests.py --output NEWDIR [--shards 8] [paths...]` runs the ordinary tests as
-  parallel processes and fails if any file reports nothing. Use it while working;
+  parallel processes and fails if any file reports nothing. Files that draw KiCad pictures
+  on every core run after the others. Use it while working;
   `tools/verify.py` stays the authority.
 - `tools/fault_injection.py --output X.json` breaks good circuits on purpose and reports which
   mistakes the electrical checks catch. Run it after changing a circuit rule: the correct

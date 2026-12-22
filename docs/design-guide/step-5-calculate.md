@@ -25,4 +25,12 @@ Do these with numbers, for the worst case. State the formula and the result.
 to 4 µF at 5 V. [R] Use a higher voltage rating, a larger case, or two parts. Use C0G/NP0 for timing,
 filters and crystals. [C]
 
+**A capacitor has more than a capacitance.** Two things were missing in nearly every AI-made design. [M]
+- *Electrolytic and tantalum at a switching regulator:* name a type with a stated **ripple current**
+  rating and **ESR**. The input capacitor carries about half the load current (at half duty). At the
+  output, `ripple voltage = ΔI × ESR`; the regulator's datasheet may also want a *lowest* ESR.
+- *Timing longer than about a second:* state tolerance and **leakage**. The current that still charges
+  the capacitor at the end must be at least ten times the leakage [R]; otherwise film, a smaller
+  capacitor with a counter chip, or a controller.
+
 **Write down:** every calculation, with units.

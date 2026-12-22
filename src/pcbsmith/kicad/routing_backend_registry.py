@@ -174,6 +174,7 @@ def run_registered_freerouting_candidate(
     java_executable: str = "java",
     executor: ExternalProcessExecutor = run_external_process,
     completion_verifier: Callable[[], bool] | None = None,
+    pin_escapes: bool = False,
 ) -> RouteCandidateResult:
     spec = _production_external_spec(registration_id)
     if spec.family is not ExternalRouterFamily.FREEROUTING:
@@ -189,6 +190,7 @@ def run_registered_freerouting_candidate(
         java_executable=java_executable,
         executor=executor,
         completion_verifier=completion_verifier,
+        pin_escapes=pin_escapes,
     )
 
 

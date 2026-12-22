@@ -230,3 +230,33 @@ why the checks exist and where the next mistakes will come from. For designing a
 14. **A form that cannot express the truth changes the design.** A model added four needless pull-ups because there was no
    field for the ones on the other board. FIX: watch a small model use each new form or check, and ask what it had to write
    against its belief.
+
+## Trial boards, December 22, 2026
+
+Nine boards built only to find faults ([record](implementation/trial-boards-2026-12-22.md)).
+
+1. **Every part on the back stated its angle 180 degrees wrong.** The copper was right, so DRC passed; assembly machines
+   read the angle. Files made before this date with parts on the back must be written again before machine assembly.
+2. **A router's "0 unrouted" can be false.** Freerouting 2.3.0 with pin escapes dropped two nets from its result and
+   reported success. FIX: count open connections with KiCad.
+3. **Outlines with inward corners** as one boundary polygon made the router leave easy connections open. FIX: rectangle
+   plus blocked areas.
+4. **An unroutable chip was a placement fault**, not a router fault: parts stood in front of its pins.
+5. **KiCad does not report** empty ground pockets, tracks through a ground layer, long thin pieces in a power track or a
+   hidden chip name. Only the pictures showed them.
+6. **KiCad moves rotated pads by a nanometre when saving.** Our "nothing else changed" check then threw a finished
+   routing away. Tolerate rounding inside a part, never at its position.
+7. **A chip at the wrong angle looks like a router problem.** The motor driver's outputs left on the side away from the
+   motor plugs; 20 mm of motor track stayed at a third of its width, whatever the router was told. FIX: `turn_advice`
+   compares the four angles.
+8. **Heat pads had no vias and nothing complained**, neither KiCad nor our rules. FIX: `heat_pad_vias` and rule 14.23.
+   The first version of the fix placed none, because openings for solder paste were taken for copper: the new rule
+   showed that at once. Write the check together with the fix.
+9. **When a router gives up, look at the unfinished board before turning its settings.** Eleven router runs with other
+   widths did not help the motor board. One look showed two motor wires crossing (they may be swapped) and a pull-up
+   standing in front of the outputs. FIX: input corrected; `finish_connections` draws the last lines.
+10. **Our own count of open connections was wrong once more.** The finishing step took a round pad for a rectangle and
+   ended a track in its empty corner. KiCad reported two loose ends. Growing a pad is right for keeping away from it,
+   never for touching it.
+11. **A shape handled twice is handled never.** Rectangles were expanded to four corners, and the later branch waited for
+   two, so printed rectangles were invisible to our checks.

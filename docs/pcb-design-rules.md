@@ -1006,6 +1006,13 @@ on one that was already rejected.
   must be wrong at the same connector, and neither may correctly name a neighbour's pin.
 - **14.22 Both ends of a power coil have similar track width.** At most 0.3 mm at one end and at
   least three times that at the other warns; a pour at the other end is style.
+- **14.23 The heat pad in the middle of a chip is joined to the ground of the other layers**
+  (warning). Asked when the pad is on ground, at least 1.5 mm wide, sits between six or more pins,
+  and ground copper lies on another layer, but no via is in the pad or within 0.5 mm. Tabs at one
+  end, switch mounts and the ESP32 module's side pad are left alone. Found by looking at our own
+  [trial boards](implementation/trial-boards-2026-12-22.md): KiCad reported nothing. On 112 board
+  files of 40 public projects it reports 13 pads on 7 files; whether each of those chips needs the
+  vias depends on its power. ENFORCED: `check_heat_pad_is_joined` in `board_geometry_rules.py`.
 
 Not implemented from the corpus list: switching input/output current paths
 through capacitor pads and switch-node copper area (need pin-role knowledge on

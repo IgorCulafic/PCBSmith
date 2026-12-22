@@ -164,8 +164,13 @@ def synchronize_native_placement(
             return values[0], values[1], values[2] if len(values) == 3 else 0.0
 
         x, y, angle = pose(at[0])
-        poses[reference] = (x - BOARD_SHEET_ORIGIN_MM, y - BOARD_SHEET_ORIGIN_MM, angle)
         references[reference] = pose(text_at[0])
+        if _atom(_children(footprint, "layer")[0][1]) == "B.Cu":
+            # KiCad states back parts half a turn further on, see render_embedded_footprint.
+            angle = (angle + 180) % 360
+            text_x, text_y, text_angle = references[reference]
+            references[reference] = (0.0 - text_x, 0.0 - text_y, text_angle)
+        poses[reference] = (x - BOARD_SHEET_ORIGIN_MM, y - BOARD_SHEET_ORIGIN_MM, angle)
     expected = {component.reference for component in netlist.components}
     if set(poses) != expected or {c.reference for c, _ in base_layout.placements} != expected:
         raise ValueError("native, base layout and netlist component sets differ")

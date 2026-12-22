@@ -350,6 +350,8 @@ def require_native_floorplan_text(
         coords = [float(_atom(x)) for x in child(fp, "at")[1:]]
         wanted = layout["placements"][ref]
         angle = coords[2] if len(coords) == 3 else 0
+        if _atom(child(fp, "layer")[1]) == "B.Cu":
+            angle += 180  # KiCad states back parts half a turn further on.
         if (
             len(coords) not in (2, 3)
             or not all(math.isfinite(v) for v in (*coords, *wanted))

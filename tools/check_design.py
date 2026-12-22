@@ -60,6 +60,11 @@ PULL_HINT = (" (is there a pull-up inside a chip or on a connected module? Write
 FAR_MM = 6.0  # a capacitor farther than this from its chip does not serve it
 NEAR_MM = 3.0
 CLOSE_MM = 0.2
+LOOP_FAR_MM = 10.0  # the diode of a switching regulator belongs beside its chip
+LOOP_NEAR_MM = 5.0
+BULK_LOAD_A = 0.1  # below this all loads together, small capacitors do
+BULK_F = 4.5e-6  # less than this on an incoming supply stores nothing worth mentioning
+CAPACITY = re.compile(r"(\d+(?:\.\d+)?)\s*([pnuµμm])\s*F?(?![a-z0-9])", re.IGNORECASE)
 
 BLANK: dict[str, Any] = {
     "form": FORM,
@@ -388,6 +393,16 @@ class Form:
         return named | {n for n, pins in self.nets.items()
                         if sum(self.kind(p) == "ground" for p in pins) > 1}
 
+    def refs_on(self, net: str) -> set[str]:
+        return {p.partition(".")[0] for p in self.nets.get(net, [])}
+
+    def farads(self, ref: str) -> float | None:
+        part = self.parts[ref]
+        for key in ("value", "part"):
+            if hit := CAPACITY.search(str(part.get(key, ""))):
+                return float(hit[1]) * {"p": 1e-12, "n": 1e-9, "m": 1e-3}.get(hit[2].lower(), 1e-6)
+        return None
+
 
 class Box:
     """A part's body on the board: a rectangle, turned counter-clockwise by ``turn`` degrees."""
@@ -614,7 +629,9 @@ def check_levels(form: Form, out: Report) -> None:
             out.ask(4, net, "is driven by more than one output: " + ", ".join(strong)
                     + ". Allowed only when each one lets go of the line while it is not selected")
         refs = {p.partition(".")[0] for p in pins}
-        held = net in grounds or net in form.volts or bool(
+        # A name with GND in it holds nothing by itself: a ground pin or a plug must be on the net.
+        real = net in grounds and ("ground" in kinds or any(CONNECTOR.match(r) for r in refs))
+        held = real or net in form.volts or bool(
             set(kinds) & {"output", "power_in", "power_out", "ground"}) or any(
             re.match(r"^R[A-Z]*[_\d]", r) for r in refs) or any(
             filled(form.pins(p.partition(".")[0]).get(p.partition(".")[2], {}).get("pull"))
@@ -652,9 +669,46 @@ def check_levels(form: Form, out: Report) -> None:
                 out.fix(4, f"{ref}.{num}", f"gets up to {volts[1]:g} V, allowed is {high:g} V")
             if low is not None and volts[0] < low - 1e-9:
                 out.fix(4, f"{ref}.{num}", f"gets only {volts[0]:g} V, it needs {low:g} V")
+    check_grounds(form, grounds, out)
+    check_bulk(form, out)
     check_logic(form, out)
     check_regulators(form, out)
     check_capacitor_ratings(form, out)
+
+
+def check_grounds(form: Form, grounds: set[str], out: Report) -> None:
+    """Every ground net must meet the main one in some part, or be separate on purpose."""
+    if len(grounds) < 2:
+        return
+    joined = {max(sorted(grounds), key=lambda n: len(form.nets[n]))}
+    main = next(iter(joined))
+    while more := {n for n in grounds - joined
+                   if any(form.refs_on(n) & form.refs_on(m) for m in joined)}:
+        joined |= more
+    apart = table(form.data.get("step4_separate_grounds"))
+    for net in sorted(grounds - joined, key=natural):
+        if not filled(apart.get(net)):
+            out.fix(4, net, f"is called a ground but no part joins it to {main}, so its "
+                            f"current cannot return. Put its pins on {main}, or write the reason "
+                            "in step4_separate_grounds if it must stay isolated")
+
+
+def check_bulk(form: Form, out: Report) -> None:
+    grounds = form.grounds()
+    if sum(number(x.get("peak_a")) or 0 for x in rows(form.request.get("loads"))) < BULK_LOAD_A:
+        return
+    for net in {str(s.get("net")) for s in rows(form.request.get("supplies"))} & set(form.nets):
+        refs = form.refs_on(net)
+        if net in grounds or not any(CONNECTOR.match(r) for r in refs):
+            continue
+        # Behind a fuse, a diode or a switch the storage may sit on the next net.
+        for ref in [r for r in refs if re.match(r"^(F|D|Q|L|FB|SW)[_\d]", r)]:
+            for pin in pins_named(form, ref):
+                refs = refs | form.refs_on(form.net_of.get(f"{ref}.{pin}", ""))
+        sizes = [form.farads(r) for r in refs if CAPACITOR.match(r) and r in form.parts]
+        if None not in sizes and max((s for s in sizes if s), default=0.0) < BULK_F:
+            out.ask(4, net, "comes in through a plug and has no storage capacitor of 10 uF or "
+                            "more; loads that switch will pull it down")
 
 
 def check_regulators(form: Form, out: Report) -> None:
@@ -798,7 +852,63 @@ def check_placement(form: Form, out: Report) -> None:
         elif depth > 0.05 and (form.through_hole(a) or form.through_hole(b)):
             out.ask(6, f"{a} and {b}", "are on opposite sides of one place; do pins come through?")
     check_capacitors(form, boxes, out)
+    check_pin_places(form, boxes, out)
+    check_switching_loop(form, boxes, out)
     check_plug_on(form, out)
+
+
+def check_pin_places(form: Form, boxes: dict[str, Box], out: Report) -> None:
+    """The outline and the stated pin positions must fit the part's own pin spacing."""
+    for ref, box in boxes.items():
+        fact, pitch = form.fact(ref), number(form.fact(ref).get("pitch_mm"))
+        if not pitch:
+            continue
+        sides = {"dual": 2, "quad": 4}.get(str(fact.get("numbering")))
+        each = sum(k.isdigit() for k in form.pins(ref)) // sides if sides else 0
+        row, room = (each - 1) * pitch, box.h if sides == 2 else min(box.w, box.h)
+        if each > 2 and row > room + 0.3:
+            turned = sides == 2 and row <= box.w + 0.3
+            out.fix(6, ref, f"has rows of pins {row:.1f} mm long on the left and right at rotation "
+                            f"0, but body_mm is only {room:g} mm high" + (
+                                f"; write body_mm as [{box.h:g}, {box.w:g}]" if turned else ""))
+        at = {n: p for n, v in table(form.places[ref].get("pins_at_mm")).items() if (p := pair(v))}
+        near = min(((math.dist(p, q), a, b) for a, p in at.items() for b, q in at.items() if a < b),
+                   default=None)
+        if near and near[0] < pitch - 0.05:
+            out.fix(6, ref, f"pins_at_mm puts pins {near[1]} and {near[2]} {near[0]:.2f} mm apart, "
+                            f"but the pitch is {pitch:g} mm")
+        room = 0.8 if form.through_hole(ref) else 0.3
+        for num, spot in at.items():
+            for other, body in boxes.items():
+                same = form.places[other]["side"] == form.places[ref]["side"]
+                if other != ref and (same or form.through_hole(ref)) and body.reach(spot) < room:
+                    out.fix(6, f"{ref}.{num}", f"lies {body.reach(spot):.1f} mm from the body of "
+                                               f"{other}; its solder pad needs {room:g} mm")
+
+
+def check_switching_loop(form: Form, boxes: dict[str, Box], out: Report) -> None:
+    """Chip, diode and coil of a switching regulator share the net that jumps: keep it small."""
+    for pins in form.nets.values():
+        refs = {p.partition(".")[0] for p in pins} & boxes.keys()
+        coils = {r for r in refs if re.match(r"^L[_\d]", r)}
+        chips = {r for r in refs if form.is_chip(r) and not CONNECTOR.match(r)
+                 and not any(form.kind(p) in ("power_in", "power_out") for p in pins
+                             if p.partition(".")[0] == r)}
+        diodes = {r for r in refs if re.match(r"^D[_\d]", r)}
+        if not coils:
+            continue
+        for chip in chips:
+            # The output side of the coil also meets the chip, at its feedback pin.
+            if all(form.kind(p) == "input" for p in pins if p.partition(".")[0] == chip):
+                continue
+            for ref in sorted(diodes, key=natural):
+                gap = boxes[ref].gap(boxes[chip])
+                text = (f"the diode at the coil is {gap:.0f} mm away from {chip}; this path "
+                        "switches the full current and belongs directly beside the chip")
+                if gap > LOOP_FAR_MM:
+                    out.fix(6, ref, text)
+                elif gap > LOOP_NEAR_MM:
+                    out.ask(6, ref, text)
 
 
 def _pairs(boxes: dict[str, Box]) -> Iterator[tuple[tuple[str, Box], tuple[str, Box]]]:

@@ -32,6 +32,7 @@ from pcbsmith.kicad.saved_board import (
     SavedPad,
     SavedVia,
     SavedZone,
+    board_to_local,
     net_name,
     point_in_polygon,
     point_inside_outline,
@@ -44,6 +45,9 @@ EXPOSED_PAD_AREA_RATIO = 3.0  # an SMD pad this many times its siblings' median 
 EXPOSED_PAD_MIN_AREA_MM2 = 1.0
 EP_VIA_DRILL_MAX_MM = 0.30  # #128 [105:13], #93 [16:38]: open vias under paste
 EP_VIA_DRILL_TARGET_MM = 0.25  # #144 [22:08], #105 [24:49]
+HEAT_PAD_MIN_MM = 1.5  # smaller pads have no room for a via that keeps the solder
+HEAT_PAD_MIN_LEGS = 6
+HEAT_PAD_VIA_REACH_MM = 0.5
 GND_VIA_MAX_MM = 1.5  # "very close to that pad" (#166 [81:10]); no video gives a figure
 FIDUCIALS_PER_SIDE = 3  # #128 [93:39], #165 [112:15]
 ANTENNA_EDGE_MAX_MM = 1.0
@@ -282,6 +286,45 @@ def check_exposed_pad_vias(board: SavedBoard, ctx: BoardRuleContext) -> list[Rev
                     f"Prefer {EP_VIA_DRILL_TARGET_MM} mm if the fab allows it.",
                     refs=[footprint.reference], nets=[pad.net],
                 ))
+    return findings
+
+
+def check_heat_pad_is_joined(board: SavedBoard, ctx: BoardRuleContext) -> list[ReviewFinding]:
+    """14.23: the heat pad in the middle of a chip reaches the ground copper of other layers."""
+    if not ctx.plated_vias:
+        return []
+    findings = []
+    for footprint in board.footprints:
+        for pad in exposed_pads(footprint):
+            legs = [p for p in footprint.pads if p.number and p.number != pad.number]
+            if min(pad.width, pad.height) < HEAT_PAD_MIN_MM or not is_ground(pad.net) or len(
+                {p.number for p in legs}) < HEAT_PAD_MIN_LEGS:
+                continue
+            # Tabs at one end and the mounting pads of switches are another matter: only a pad
+            # in the middle of the legs has no way out on its own side.
+            around = [board_to_local((pad.x, pad.y), pad.angle, (p.x, p.y)) for p in legs]
+            middle = all(abs(min(v[i] for v in around) + max(v[i] for v in around)) / 2 < 0.6
+                         for i in (0, 1))
+            side = "B.Cu" if pad.on_layer("B.Cu") else "F.Cu"
+            others = [z for z in board.all_zones() if not z.is_keepout and z.net == pad.net
+                      and any(layer.endswith(".Cu") and layer != side for layer in z.layers)]
+            if not middle or not others:
+                continue
+            holes = [(v.x, v.y) for v in board.vias if v.net == pad.net]
+            holes += [(p.x, p.y) for p in footprint.pads
+                      if p.kind == "thru_hole" and p.net == pad.net]
+            if any(pad.distance_to(h) <= HEAT_PAD_VIA_REACH_MM for h in holes):
+                continue
+            where = f"{footprint.reference}.{pad.number}"
+            findings.append(_finding(
+                "14.23", "warning", where,
+                f"The heat pad {where} ({pad.width:g} x {pad.height:g} mm) has no via, although "
+                "ground copper lies on another layer. Its heat stays in the copper of one side, "
+                "and the pins around it leave little room there.",
+                f"Put vias of at most {EP_VIA_DRILL_MAX_MM} mm drill into the pad, about 1.2 mm "
+                "apart, or follow the land pattern in the datasheet.",
+                refs=[footprint.reference], nets=[pad.net],
+            ))
     return findings
 
 
@@ -807,7 +850,8 @@ def check_footprint_zone_placement(board: SavedBoard, ctx: BoardRuleContext
 
 
 RULES = (
-    check_via_in_pad, check_exposed_pad_vias, check_ground_pad_vias, check_fiducials,
+    check_via_in_pad, check_exposed_pad_vias, check_heat_pad_is_joined, check_ground_pad_vias,
+    check_fiducials,
     check_silk_text, check_zone_connections, check_antenna_keepouts, check_screw_heads,
     check_switcher_reference, check_crystal_stubs, check_two_layer_ground,
     check_unused_inner_pads, check_footprint_zone_placement, check_solder_paste,

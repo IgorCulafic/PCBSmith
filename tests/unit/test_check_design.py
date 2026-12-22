@@ -379,3 +379,92 @@ def test_facts_come_from_our_cards():
         for pin in tool.facts_from_card(card)["pins"].values():
             assert pin["kind"] in tool.KINDS
             assert (pin["kind"] == "ground") or "GND" != pin["name"]
+
+
+def test_ground_that_never_reaches_ground_is_named():
+    """Blind test 3: printers without a return path on 'OUT1_GND' passed as ready."""
+    def split(form: dict[str, Any]) -> None:
+        form["step4_nets"]["GND"].remove("J2.6")
+        form["step4_nets"]["GND"].remove("TP1.1")
+        form["step4_nets"]["ISP_GND"] = ["J2.6", "TP1.1"]
+
+    assert any(f[0] == "FIX" and f[2] == "ISP_GND" and "no part joins it" in f[3]
+               for f in found(split))
+
+    def on_purpose(form: dict[str, Any]) -> None:
+        split(form)
+        form["step4_separate_grounds"] = {"ISP_GND": "the programmer brings its own supply"}
+
+    assert not any("no part joins it" in f[3] for f in found(on_purpose))
+
+    def joined(form: dict[str, Any]) -> None:
+        split(form)
+        form["step4_nets"]["ISP_GND"].append("R5.1")
+        form["step4_nets"]["GND"].append("R5.2")
+
+    assert not any("no part joins it" in f[3] for f in found(joined))
+
+
+def test_a_net_name_is_no_level():
+    """Blind test 3: three enable pins alone on 'U2_OE_GND' were floating."""
+    def rename(form: dict[str, Any]) -> None:
+        form["step4_nets"]["GND"].remove("U2.14")
+        form["step4_nets"]["EN_GND"] = ["U2.14"]
+        form["step2_facts"]["ATtiny84A-SSU"]["pins"]["14"]["kind"] = "input"
+        form["step4_nets"]["EN_GND"].append(form["step4_nets"]["BUTTON"].pop(0))
+        form["step2_facts"]["ATtiny84A-SSU"]["pins"]["5"]["kind"] = "input"
+
+    assert any(f[2] == "EN_GND" and "nothing gives this input a level" in f[3]
+               for f in found(rename))
+
+
+def test_outline_and_pins_must_fit_the_pitch():
+    def lying(form: dict[str, Any]) -> None:
+        form["step2_facts"]["ATtiny84A-SSU"]["body_mm"] = [8.7, 6.0]
+
+    assert any(f[2] == "U2" and "write body_mm as [6, 8.7]" in f[3] for f in found(lying))
+
+    def crowded(form: dict[str, Any]) -> None:
+        form["step2_facts"]["Pin header 2x3, 2.54 mm"]["pitch_mm"] = 2.54
+        form["step6_placement"]["J2"]["pins_at_mm"] = {"1": [34.7, 10], "2": [34.7, 11.5]}
+
+    assert any(f[2] == "J2" and "1.50 mm apart" in f[3] for f in found(crowded))
+
+    def covered(form: dict[str, Any]) -> None:
+        form["step2_facts"]["Pin header 2x3, 2.54 mm"]["pitch_mm"] = 2.54
+        form["step6_placement"]["J2"]["pins_at_mm"] = {"1": [29, 12.5], "2": [36, 12.5]}
+
+    assert [f[2] for f in found(covered) if "solder pad needs" in f[3]] == ["J2.1"]
+
+
+def test_diode_of_a_switching_regulator_belongs_beside_it():
+    def converter(form: dict[str, Any], x: float) -> None:
+        form["step2_parts"] += [
+            {"ref": "L1", "part": "Coil", "value": "33 uH", "package": "", "body_mm": [6, 6],
+             "purpose": "coil"},
+            {"ref": "D2", "part": "Schottky", "value": "3 A", "package": "", "body_mm": [2, 2],
+             "purpose": "catch diode"}]
+        form["step2_facts"]["AP2112K-3.3TRG1"]["pins"]["4"] = {"name": "SW", "kind": "passive"}
+        form["step4_no_connect"].pop("U1.4", None)
+        form["step4_nets"]["SW"] = ["U1.4", "L1.1", "D2.1"]
+        form["step6_placement"]["D2"] = {"x_mm": x, "y_mm": 12.5, "rotation": 0, "side": "bottom"}
+        form["step6_placement"]["L1"] = {"x_mm": 17, "y_mm": 12.5, "rotation": 0,
+                                         "side": "bottom"}
+
+    def level(x: float) -> list[str]:
+        return [f[0] for f in found(lambda form: converter(form, x)) if "the diode at" in f[3]]
+
+    assert level(35) == ["FIX"] and level(26) == ["CHECK"] and level(20) == []
+
+
+def test_heavy_load_behind_a_plug_wants_storage():
+    def heavy(form: dict[str, Any]) -> None:
+        form["step1_request"]["loads"][0]["peak_a"] = 0.4
+
+    assert any("storage capacitor" in f[3] for f in found(heavy))
+
+    def stored(form: dict[str, Any]) -> None:
+        heavy(form)
+        _part(form, "C1")["value"] = "22 uF"
+
+    assert not any("storage capacitor" in f[3] for f in found(stored))

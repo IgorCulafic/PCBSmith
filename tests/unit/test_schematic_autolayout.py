@@ -214,3 +214,17 @@ def test_blocks_must_cover_exactly_the_circuit() -> None:
             ground_nets=("GND",),
             blocks=(FunctionalBlock(id="a", title="A", explanation="a", members=("R1",)),),
         )
+
+
+def test_neighbouring_supply_pins_have_readable_names_and_one_mark_per_rail():
+    """Trial board 2026-12-22: VINT lay over VM, and GND was written twice on one spot."""
+    from pcbsmith.schematic_autolayout import _clear_of_names, _label_cells
+
+    marks = [("VINT", (10, 5), "supply", 4.0)]
+    path = _clear_of_names([(12, 5)], "VM", "supply", marks, {})
+    assert path[0] == (12, 5) and len(path) > 1
+    assert not _label_cells("VM", path[-1], "left") & _label_cells("VINT", (10, 5), "left")
+    # Boxed in: the name stays where it was rather than crossing foreign wire.
+    assert _clear_of_names([(12, 5)], "VM", "supply", marks, {(12, 4): "SCL"}) == [(12, 5)]
+    # A ground mark does not land on the next ground pin.
+    assert _clear_of_names([(3, 7)], "GND", "ground", [], {(3, 7): "GND"}) == [(3, 7), (3, 8)]

@@ -5,10 +5,17 @@
 Placement decides whether the board can work. Routing only follows. Place in this order:
 
 1. **Fixed things.** Connectors at the board edge with the opening facing out. [C] Mounting holes.
-   Antenna. Displays, buttons and LEDs where the user needs them.
+   Antenna. Displays, buttons and LEDs where the user needs them. Turn the customer's measures into the
+   form's first: y counts *down* from the top edge. "20 mm above the plug edge" on a 30 mm board with
+   the plugs at the bottom is y = 10, not 20. All six AI-made designs of one test had this wrong. [M]
 2. **The switching regulator as one tight group** (see [buck layout](block-regulators.md)).
 3. **The microcontroller**, turned so that its busiest side faces what it talks to. Then its capacitors
-   directly at their pins, then the crystal.
+   directly at their pins, then the crystal. Do this for *every* chip: add up the straight distances from
+   its pins to the plugs and chips they go to, at 0, 90, 180 and 270 degrees, wide tracks counted more.
+   A motor driver with its outputs on the far side could not be routed well by any setting. [M]
+   If two lines cross right at a plug, ask whether they may change places: a motor's two wires, the
+   channels of a driver and most controller pins may. [C] Pull-ups go anywhere on their net, not in
+   front of the pins of others. [M]
 4. **Power outputs** near their connector, so that the heavy current runs a short way from input to load
    and back, not across the board.
 5. **Sensitive parts** (ADC inputs, sensors, feedback, crystal) away from inductors, switch nodes,
@@ -40,6 +47,9 @@ Rules:
   other first. [R]
 - **Large ceramic capacitors (1206 and up)** 5 mm away from break lines and screws, long side parallel
   to the break line: they crack. [R]
+- **Leave every chip pin a way out.** Keep a lane of about 1.2 mm free in front of the pins: room for a
+  via with its gaps. A capacitor may stand before the pin it serves, but a large part (shunt, inductor)
+  0.7 mm in front of six fine pins locks in the four that go elsewhere. Then no router can finish. [M]
 - **Room to work:** 0.5 mm between part outlines for machine assembly, 1 mm for hand soldering, 2 mm
   beside tall parts. Plugs, cables and screwdrivers need room too. [R]
 - **Polarity and pin 1 visible** beside the part, not under it.

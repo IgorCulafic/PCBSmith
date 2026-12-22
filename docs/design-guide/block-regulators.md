@@ -14,7 +14,8 @@
   `BST`/`BOOT` pin needs its capacitor to the switch node.
 - **The critical loop** is input capacitor, switch, diode (or low-side switch), ground, back to the
   capacitor. Its current jumps. Put the ceramic input capacitor right at the VIN and GND pins, all on
-  one layer. [S] For a boost converter the critical loop is on the *output* side.
+  one layer. [S] The catch diode comes within 5 mm of the chip too; 8 to 19 mm were seen in AI-made
+  designs. [M] For a boost converter the critical loop is on the *output* side.
 - Switch node copper: short, only as wide as current and heat need. No sensitive tracks near it.
 - Feedback divider at the FB pin, taking the voltage at the output capacitor. Fixed-voltage versions
   have no divider. [C]

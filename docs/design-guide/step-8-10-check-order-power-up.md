@@ -8,10 +8,15 @@
    polarity of each diode, LED and electrolytic.
 3. Follow each supply from the plug to the last load with a finger, and the ground back.
 4. Look at the picture of the board, top, bottom and 3D: connector directions, polarity, text, overlaps.
+   Then each copper layer alone: empty ground pockets, tracks cut through a ground layer, thin pieces in
+   power tracks, a chip without its name. No check reports these. [M]
 5. Print it 1:1 and lay the real parts on it.
 6. Simulate what can be simulated and name what was not.
 7. **Make sure the check really ran.** "No errors" may mean "nothing was tested": look at the number of
-   things checked. This has fooled us. [M]
+   things checked. This has fooled us. [M] Do not believe the autorouter's own count either: one
+   reported "0 open" with two whole nets missing. Let the DRC count. [M]
+8. **Parts on the back:** compare one part's angle and pin 1 in the assembly file with the board picture.
+   Tools mirror differently, and a wrong angle turns a part by 180° while all checks pass. [M]
 
 Tools are wrong in both directions. On other people's boards 215 of 251 of our own software's "stop"
 messages were false, and a frozen version found only 4 of 68 known mistakes. [M] So explain each finding

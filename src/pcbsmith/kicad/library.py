@@ -308,6 +308,9 @@ class FootprintSpec:
     # Rule areas the footprint file draws (antenna and no-copper keepouts).
     # KiCad enforces them as items_not_allowed; rulebook 14.16.
     keepouts: tuple[KeepoutSpec, ...] = ()
+    # Every shape printed on F.SilkS as sampled points, curves and filled marks
+    # included. ``silk_marks`` holds straight lines only.
+    silk_shapes: tuple[tuple[tuple[float, float], ...], ...] = ()
 
     def pads_named(self, name: str) -> tuple[PadSpec, ...]:
         matches = tuple(pad for pad in self.pads if pad.name == name)
@@ -487,6 +490,7 @@ load_footprint = FootprintLoader()
 def _measure(tree: SList, library_id: str) -> FootprintSpec:
     pads: list[PadSpec] = []
     silk_lines: list[SilkLine] = []
+    silk_shapes: list[tuple[tuple[float, float], ...]] = []
     courtyard: list[tuple[float, float]] = []
     fab_points: list[tuple[float, float]] = []
     attr = "smd"
@@ -611,6 +615,14 @@ def _measure(tree: SList, library_id: str) -> FootprintSpec:
                 # four corners.
                 (x1, y1), (x2, y2) = points
                 points = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+            if layer == "F.SilkS":
+                if shape_name == "fp_circle":
+                    ring = _circle_extent_points(shape, _shape_points(shape), 24)
+                    silk_shapes.append(tuple(ring))
+                elif shape_name == "fp_arc" and len(points) == 3:
+                    silk_shapes.append(_arc_points(shape))
+                else:
+                    silk_shapes.append(tuple(points))
             if layer == "F.CrtYd":
                 courtyard.extend(points)
             elif layer == "F.Fab":
@@ -619,8 +631,9 @@ def _measure(tree: SList, library_id: str) -> FootprintSpec:
                 if shape_name == "fp_line" and len(points) == 2:
                     (x1, y1), (x2, y2) = points
                     silk_lines.append(SilkLine(x1=x1, y1=y1, x2=x2, y2=y2))
-                elif shape_name == "fp_rect" and len(points) == 2:
-                    (x1, y1), (x2, y2) = points
+                elif shape_name == "fp_rect" and len(points) == 4:
+                    # Already expanded to four corners above.
+                    (x1, y1), (x2, y2) = points[0], points[2]
                     silk_lines.extend(
                         (
                             SilkLine(x1=x1, y1=y1, x2=x2, y2=y1),
@@ -697,7 +710,30 @@ def _measure(tree: SList, library_id: str) -> FootprintSpec:
         fab_hull=fab_hull,
         reference_label=reference_label,
         keepouts=_keepout_specs(tree),
+        silk_shapes=tuple(silk_shapes),
     )
+
+
+def _arc_points(arc: SList) -> tuple[tuple[float, float], ...]:
+    """Sample the circular arc a footprint gives as start, middle and end."""
+    (ax, ay), (bx, by), (cx, cy) = (
+        (float(_atom(node[1])), float(_atom(node[2])))
+        for node in (_children(arc, name)[0] for name in ("start", "mid", "end"))
+    )
+    turn = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(turn) < 1e-9:
+        return ((ax, ay), (bx, by), (cx, cy))
+    a2, b2, c2 = ax * ax + ay * ay, bx * bx + by * by, cx * cx + cy * cy
+    ox = (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / turn
+    oy = (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / turn
+    radius = math.hypot(ax - ox, ay - oy)
+    first = math.atan2(ay - oy, ax - ox)
+    to_mid = (math.atan2(by - oy, bx - ox) - first) % math.tau
+    sweep = (math.atan2(cy - oy, cx - ox) - first) % math.tau
+    if to_mid > sweep:
+        sweep -= math.tau
+    angles = [first + sweep * i / 12 for i in range(13)]
+    return tuple((ox + radius * math.cos(a), oy + radius * math.sin(a)) for a in angles)
 
 
 def _keepout_specs(tree: SList) -> tuple[KeepoutSpec, ...]:
@@ -896,6 +932,7 @@ def render_embedded_footprint(
     hide_reference: bool = False,
     reference_at: tuple[float, float, float] | None = None,
     identity_occurrence: int = 0,
+    copper_layers: tuple[str, ...] | None = None,
 ) -> str:
     tree = _as_list(_deep_copy(imported.tree))
     tree[1] = QuotedString(imported.library_id)
@@ -906,6 +943,15 @@ def render_embedded_footprint(
         str(identity_occurrence),
     )
     if flip:
+        # Callers turn a back part by ``rotation`` after mirroring it left to right.
+        # KiCad mirrors top to bottom, which is the same place half a turn further on.
+        # The stated angle matters: assembly machines read it (trial boards, 2026-12-22).
+        rotation = (rotation + 180) % 360
+        if reference_at is not None:
+            reference_at = (0.0 - reference_at[0], 0.0 - reference_at[1], reference_at[2])
+        extra_silk_texts = tuple(
+            (text, 0.0 - x, 0.0 - y, angle) for text, x, y, angle in extra_silk_texts
+        )
         _flip_tree(tree)
     body = [
         child
@@ -956,6 +1002,8 @@ def render_embedded_footprint(
             # board files, unlike pads and texts; written local, KiCad places them
             # away from the part and never enforces them (rulebook 14.16).
             _place_footprint_zone(child, x_mm, y_mm, rotation)
+            if copper_layers is not None:
+                _keep_board_copper_layers(child, copper_layers)
         if isinstance(child, list) and _safe_head(child) == "pad":
             pad_name = _atom(child[1])
             pad_occurrence = pad_occurrences.get(pad_name, 0)
@@ -1201,6 +1249,20 @@ def _stable_schematic_path(uuid_path: str, footprint_uuid: str) -> str:
     return "/" + "/".join(stable_atoms)
 
 
+def _keep_board_copper_layers(zone: SList, copper_layers: tuple[str, ...]) -> None:
+    """Drop inner layers this board does not have from a footprint zone.
+
+    Module footprints list up to 30 inner layers. KiCad removes the absent ones on its
+    first save, so writing them made our own file differ from the saved one.
+    """
+    for layers in _children(zone, "layers"):
+        layers[1:] = [
+            name
+            for name in layers[1:]
+            if not _atom(name).startswith("In") or _atom(name) in copper_layers
+        ]
+
+
 def _place_footprint_zone(
     zone: SList, x_mm: float, y_mm: float, rotation: float, *,
     old_origin: tuple[float, float] = (0.0, 0.0),
@@ -1232,7 +1294,9 @@ def _place_footprint_zone(
                     math.hypot(x - px, y - py) > maximum_displacement_mm + 1e-9
                 ):
                     raise ValueError("footprint zone exceeds displacement budget")
-                child[1], child[2] = _fmt(x), _fmt(y)
+                child[1], child[2] = (
+                    f"{value:.6f}".rstrip("0").rstrip(".") for value in (x + 0.0, y + 0.0)
+                )
             else:
                 visit(child)
 
@@ -1248,13 +1312,12 @@ def _add_rotation(node: SList, rotation: float) -> None:
         at[3] = _fmt((float(_atom(at[3])) + rotation) % 360)
 
 
-_COORD_HEADS = ("at", "start", "end", "center", "mid", "xy")
+_COORD_HEADS = ("at", "start", "end", "center", "mid", "xy", "offset")
 
 
 def _flip_tree(tree: SList) -> None:
-    """Mirror a footprint tree onto the back side, KiCad-file style: negate
-    x coordinates and angles, swap F./B. layer names, and mark text mirrored.
-    Board files store BACK footprints in this flipped representation."""
+    """Mirror a footprint tree onto the back side as KiCad board files store it:
+    top to bottom (y and angles change sign), F./B. layers swapped, text mirrored."""
     head = _safe_head(tree)
     if head == "layer" and len(tree) >= 2:
         tree[1] = QuotedString(_swap_layer(_atom(tree[1])))
@@ -1264,10 +1327,21 @@ def _flip_tree(tree: SList) -> None:
             if not isinstance(tree[index], list):
                 tree[index] = QuotedString(_swap_layer(_atom(tree[index])))
         return
+    if head == "chamfer":
+        swap = {"top": "bottom", "bottom": "top"}
+        for index in range(1, len(tree)):
+            side, _, rest = _atom(tree[index]).partition("_")
+            tree[index] = f"{swap[side]}_{rest}"
+        return
+    if head == "model":
+        return  # KiCad turns the 3D model with the part.
     if head in _COORD_HEADS and len(tree) >= 3:
-        x_atom = tree[1]
-        if not isinstance(x_atom, list):
-            tree[1] = _fmt(-float(_atom(x_atom)))
+        y_atom = tree[2]
+        if not isinstance(tree[1], list) and not isinstance(y_atom, list):
+            # Keep every digit: rounding to 0.001 mm made KiCad call the part changed.
+            text = _atom(y_atom)
+            if float(text) != 0:
+                tree[2] = text[1:] if text.startswith("-") else f"-{text}"
         if head == "at" and len(tree) >= 4 and not isinstance(tree[3], list):
             tree[3] = _fmt((-float(_atom(tree[3]))) % 360)
         return
@@ -1276,9 +1350,17 @@ def _flip_tree(tree: SList) -> None:
             if isinstance(child, list) and _safe_head(child) == "effects":
                 child.append(["justify", "mirror"])
                 break
+    if head == "fp_arc":
+        # A mirrored arc runs the other way round, so KiCad swaps its ends. Without
+        # this the curve differs by half a micron and DRC reports a changed footprint.
+        ends = {str(_safe_head(child)): child for child in tree if isinstance(child, list)}
+        if "start" in ends and "end" in ends:
+            ends["start"][1:], ends["end"][1:] = ends["end"][1:], ends["start"][1:]
     for child in tree:
         if isinstance(child, list):
             _flip_tree(child)
+    if head in ("property", "fp_text"):
+        _add_rotation(tree, 180)  # Mirrored text would otherwise stand on its head.
 
 
 def _swap_layer(name: str) -> str:

@@ -93,7 +93,8 @@ def test_virtual_keepout_sits_where_the_board_file_puts_it(
     for (x, y), (saved_x, saved_y) in zip(polygon, saved_zone.outline, strict=True):
         assert x == pytest.approx(saved_x - BOARD_SHEET_ORIGIN_MM, abs=1e-3)
         assert y == pytest.approx(saved_y - BOARD_SHEET_ORIGIN_MM, abs=1e-3)
-    assert set(keepout.placed_layers(flipped)) == set(saved_zone.layers)
+    # The file names only copper layers this two-layer board has; KiCad drops the others.
+    assert set(keepout.placed_layers(flipped)) & {"F.Cu", "B.Cu"} == set(saved_zone.layers)
 
 
 def test_rerouted_clover_has_no_keepout_finding() -> None:

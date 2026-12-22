@@ -415,10 +415,11 @@
     "src/pcbsmith/kicad/freerouting_production.py:route_freerouting_production.importer": {
       "calls": [
         "native-context-file-write",
+        "native-context-file-write",
         "native-context-file-write"
       ],
       "classification": "supported_boundary",
-      "rationale": "Live-worker Freerouting importer preserves native dependencies, validates declared net/layer/width and through-via rules, and records serialized-edge normalization. Only collapsed edges whose serialized copper is fully covered by retained same-net/layer tracks are omitted; all other microedges block. Actual import and final native checks remain mandatory; no independent publication."
+      "rationale": "Live-worker Freerouting importer preserves native dependencies, validates declared net/layer/width and through-via rules, and records serialized-edge normalization. Only collapsed edges whose serialized copper is fully covered by retained same-net/layer tracks are omitted; all other microedges block. Actual import and final native checks remain mandatory; no independent publication. Tracks narrower than asked are accepted only near a pad of their own net, never below the fabrication minimum, and are listed in neck-downs.json next to the import."
     },
     "src/pcbsmith/kicad/freerouting_production.py:route_freerouting_production.native": {
       "calls": [
@@ -1627,6 +1628,25 @@
       ],
       "classification": "research_or_compatibility",
       "rationale": "Retained research, diagnostic or compatibility caller; no independent production acceptance authority. Ordinary requested work uses shared production entry points."
+    },
+    "tools/trial_board.py:build": {
+      "calls": [
+        "native-context-file-write",
+        "native-context-file-write",
+        "native-context-file-write",
+        "native-context-file-write",
+        "pcbsmith.kicad.board.render_board_from_layout",
+        "pcbsmith.kicad.board.render_board_from_layout"
+      ],
+      "classification": "research_or_compatibility",
+      "rationale": "Trial-board bench: builds deliberately difficult boards in a scratch folder to find faults of the tools. It switches the job supervision off, so its boards have no production acceptance authority. Ordinary requested work uses shared production entry points."
+    },
+    "tools/trial_board.py:pictures.png": {
+      "calls": [
+        "native-context-file-write"
+      ],
+      "classification": "research_or_compatibility",
+      "rationale": "Trial-board bench: builds deliberately difficult boards in a scratch folder to find faults of the tools. It switches the job supervision off, so its boards have no production acceptance authority. Ordinary requested work uses shared production entry points."
     },
     "tools/validate_w10_upstream.py:main": {
       "calls": [

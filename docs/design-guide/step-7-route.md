@@ -27,6 +27,12 @@ crystal, USB and other sensitive nets, the rest. Fill the ground areas last.
   Signals 0.2 to 0.25 mm. Power 0.5 mm or more. The *narrowest* place counts, also inside a pour. The
   ground return carries the same current as the supply. Inner layers often have half the copper (17.5
   µm): twice the resistance, plan with half the current.
+- **A wide track does not fit between fine pins.** Leave the pin at pad width and widen as soon as the
+  neighbours allow, within about 3 mm. Then look at the *length* of what stayed thin: 1 mm is normal,
+  20 mm is a fault. [M]
+- **Join the ground of both sides everywhere.** Tracks fence off pockets of the ground area. A pocket
+  without a ground pad stays empty, and no check reports it. Put one ground via in each pocket and one
+  about every 12 mm over the whole board. [M]
 - **Vias for current:** at most 1 A per 0.3 mm via and never fewer than two: 4 A needs at least four.
   [R]
 - **Feedback track** starts at the output capacitor, runs away from inductor and switch node. The
@@ -39,7 +45,8 @@ crystal, USB and other sensitive nets, the rest. Fill the ground areas last.
 - **Crystal:** as near as possible, short tracks, no other signals nearby or below. Ground below it is
   fine. [S]
 - **Solder joints on ground pours:** thermal spokes for parts soldered by hand; enough spoke width or a
-  solid joint where amps flow. [C]
+  solid joint where amps flow. [C] Fine-pitch chips from the oven: solid joint, spokes find no room
+  between the pins. [M]
 - **No open vias in small solder pads.** They suck the solder away. [C]
 
 **Default sizes that nearly every factory can make** (check your factory): track and gap 0.2 mm, via 0.3

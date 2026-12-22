@@ -20,10 +20,14 @@ import time
 import xml.etree.ElementTree as ElementTree
 from collections import defaultdict
 from pathlib import Path
+from typing import TextIO
 
 ROOT = Path(__file__).resolve().parents[1]
 DURATIONS = ROOT / ".tmp" / "test-durations.json"
 DEFAULT_FILE_SECONDS = 2.0
+# KiCad draws its pictures on every core. Beside eight shards one picture took more than
+# its 180 s limit instead of 7 s (2026-12-22), so these files run after the others.
+ALONE = ("tests/integration/test_divider_highpass_led_authority_cli.py",)
 
 
 def discover(paths: list[str]) -> list[str]:
@@ -77,10 +81,17 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=False)
     files = discover(args.paths)
     weights = json.loads(DURATIONS.read_text("utf-8")) if DURATIONS.is_file() else {}
-    shards = plan_shards(files, weights, args.shards)
+    alone = [name for name in files if name in ALONE]
+    others = [name for name in files if name not in ALONE]
+    shards = plan_shards(others, weights, args.shards) if others else []
+    beside = len(shards)
+    shards += [alone] if alone else []
     started = time.monotonic()
-    running = []
+    running: list[tuple[subprocess.Popen[bytes], TextIO]] = []
     for index, shard in enumerate(shards):
+        if index == beside:
+            for process, _ in running:
+                process.wait()
         environment = dict(os.environ)
         environment.update(
             PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",

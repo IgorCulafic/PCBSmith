@@ -679,15 +679,24 @@ class GridRouter:
         targets: set[tuple[str, int, int]],
     ) -> list[tuple[str, int, int]]:
         target_cells = {(ix, iy) for _l, ix, iy in targets}
+        # A cell comes up from many directions and on both layers; its distance to
+        # the nearest target never changes during one search.
+        distances: dict[tuple[int, int], float] = {}
+        slant = math.sqrt(2) - 1.0
 
         def heuristic(node: tuple[str, int, int]) -> float:
             # Octile distance: admissible with diagonal moves.
             _layer, ix, iy = node
+            known = distances.get((ix, iy))
+            if known is not None:
+                return known
             best = math.inf
             for tx, ty in target_cells:
                 dx, dy = abs(ix - tx), abs(iy - ty)
-                lo, hi = (dx, dy) if dx < dy else (dy, dx)
-                best = min(best, hi + (math.sqrt(2) - 1.0) * lo)
+                far = dy + slant * dx if dx < dy else dx + slant * dy
+                if far < best:
+                    best = far
+            distances[(ix, iy)] = self.grid * best
             return self.grid * best
 
         # Search states carry the incoming direction: a small turn

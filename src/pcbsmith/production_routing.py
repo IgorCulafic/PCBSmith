@@ -186,8 +186,9 @@ def native_save_readback_matches(
 
     All geometry/electrics and every pre-existing UUID with its owning object
     must match. Newly assigned IDs may fill previously anonymous native items.
-    Native rotated annotation coordinates use 10nm quantization; copper and
-    component/pad coordinates remain exact.
+    Native rotated annotation coordinates use 10nm quantization; tracks, vias and
+    component positions remain exact. What belongs to a part at an odd angle (pads,
+    drawings, blocked areas) comes back moved by up to two nanometres; accepted.
     """
 
     def normalized(node: Any, *, annotation: bool = False) -> Any:
@@ -225,9 +226,9 @@ def native_save_readback_matches(
 
     def inspect(
         snapshot: KiCadBoardReadbackSnapshot,
-    ) -> tuple[dict[str, list[str]], dict[str, str]]:
-        semantics: dict[str, list[str]] = {}
-        identities: dict[str, str] = {}
+    ) -> tuple[dict[str, list[Any]], dict[str, Any]]:
+        semantics: dict[str, list[Any]] = {}
+        identities: dict[str, Any] = {}
 
         def visit(node: Any) -> None:
             if not isinstance(node, list):
@@ -240,7 +241,7 @@ def native_save_readback_matches(
             for identity in ids:
                 if identity in identities:
                     raise ValueError("duplicate native object identity")
-                identities[identity] = json.dumps(normalized(node), sort_keys=True)
+                identities[identity] = normalized(node)
             for child in node:
                 visit(child)
 
@@ -248,14 +249,89 @@ def native_save_readback_matches(
             if key in {"schema_id", "schema_version"}:
                 continue
             values = [json.loads(row) for row in rows]
-            semantics[key] = sorted(json.dumps(normalized(v), sort_keys=True) for v in values)
+            semantics[key] = [normalized(v) for v in values]
             for value in values:
                 visit(value)
         return semantics, identities
 
     old_semantics, old_ids = inspect(before)
     new_semantics, new_ids = inspect(after)
-    return old_semantics == new_semantics and all(new_ids.get(k) == v for k, v in old_ids.items())
+    return (
+        set(old_semantics) == set(new_semantics)
+        and all(_same_children(rows, new_semantics[key]) for key, rows in old_semantics.items())
+        and all(k in new_ids and _same_native(v, new_ids[k]) for k, v in old_ids.items())
+    )
+
+
+_PART_ITEM_HEADS = frozenset(
+    {
+        "fp_line",
+        "fp_arc",
+        "fp_circle",
+        "fp_poly",
+        "fp_rect",
+        "fp_curve",
+        "fp_text",
+        "pad",
+        "property",
+        "zone",
+    }
+)
+_PART_ITEM_TOLERANCE_MM = 2.5e-6
+
+
+def _slanted_pad(pad: list[Any]) -> bool:
+    """KiCad recomputes pad positions only for parts that stand at an odd angle."""
+    for child in pad:
+        if isinstance(child, list) and len(child) == 4 and child[0] == {"atom": "at"}:
+            return float(child[3]["atom"]) % 90 != 0
+    return False
+
+
+def _same_native(before: Any, after: Any, *, drawing: bool = False) -> bool:
+    """Equal native nodes; only coordinates inside a part may differ by rounding."""
+    if before == after:
+        return True
+    if not isinstance(before, list) or not isinstance(after, list):
+        if not drawing or not isinstance(before, dict) or not isinstance(after, dict):
+            return False
+        try:
+            gap = abs(float(before["atom"]) - float(after["atom"]))
+        except (KeyError, ValueError):
+            return False
+        return gap <= _PART_ITEM_TOLERANCE_MM
+    if len(before) != len(after):
+        return False
+    head = before[0].get("atom") if before and isinstance(before[0], dict) else None
+    drawing = drawing or (
+        head in _PART_ITEM_HEADS and (head != "pad" or _slanted_pad(before))
+    )
+    if head == "pts":  # The order of corner points is part of the shape.
+        return all(_same_native(a, b, drawing=drawing) for a, b in zip(before, after, strict=True))
+    plain = [n for n in before if not isinstance(n, list)]
+    other = [n for n in after if not isinstance(n, list)]
+    if len(plain) != len(other) or not all(
+        _same_native(a, b, drawing=drawing) for a, b in zip(plain, other, strict=True)
+    ):
+        return False
+    old_children = [n for n in before if isinstance(n, list)]
+    new_children = [n for n in after if isinstance(n, list)]
+    return _same_children(old_children, new_children, drawing=drawing)
+
+
+def _same_children(before: list[Any], after: list[Any], *, drawing: bool = False) -> bool:
+    """Match as sets: rounding can change the order the canonical form sorts into."""
+    if len(before) != len(after):
+        return False
+    open_items = list(after)
+    for node in before:
+        for index, candidate in enumerate(open_items):
+            if _same_native(node, candidate, drawing=drawing):
+                del open_items[index]
+                break
+        else:
+            return False
+    return True
 
 
 def _request(

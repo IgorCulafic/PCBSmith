@@ -236,6 +236,8 @@ def _annotate(placed: _Placed, rails: dict[str, str]) -> None:
             ((x1 + 0.9 + half_r, y0 + 1.0), (x1 + 0.9 + half_v, y0 + 2.8)),
             ((x0 + half_r, y0 - 3.1), (x0 + half_v, y0 - 1.3)),
             ((x0 + half_r, y1 + 1.3), (x0 + half_v, y1 + 3.1)),
+            ((x1 - half_r, y0 - 3.1), (x1 - half_v, y0 - 1.3)),
+            ((x1 + 0.9 + half_r, y1 + 1.3), (x1 + 0.9 + half_v, y1 + 3.1)),
         ]
 
         def clear(option: tuple[tuple[float, float], tuple[float, float]]) -> bool:
@@ -300,6 +302,30 @@ def _marker_path(pin: _Pin, kind: str, side: int = 1) -> list[Cell]:
         path += [(end[0] + side, end[1]), (end[0] + 2 * side, end[1])]
     last = path[-1]
     path += [(last[0], last[1] + want[1]), (last[0], last[1] + 2 * want[1])]
+    return path
+
+
+def _clear_of_names(
+    path: list[Cell],
+    net: str,
+    kind: str,
+    marks: list[tuple[str, Cell, str, float]],
+    occupied: dict[Cell, str],
+) -> list[Cell]:
+    """Lengthen the wire to a rail mark until its name covers no other rail's name."""
+    names = {
+        c for other, at, _k, _w in marks if other != net for c in _label_cells(other, at, "left")
+    }
+    step = -1 if kind == "supply" else 1
+    for longer in range(5):
+        x, y = path[-1]
+        added = [(x, y + step * i) for i in range(1, longer + 1)]
+        if any(occupied.get(cell) not in (None, net) for cell in added):
+            break
+        end = (x, y + step * longer)
+        # On this rail's next pin the mark would cover that pin's number.
+        if occupied.get(end) != net and not _label_cells(net, end, "left") & names:
+            return path + added
     return path
 
 
@@ -489,6 +515,7 @@ def _layout_block(
             edges[net].add((min(a, b), max(a, b)))
 
     marker_cells: list[tuple[str, Cell, str, float]] = []
+    carried: set[tuple[str, Cell]] = set()  # wire that already leads to a rail mark
     for item in placed:
         for number, pin in item.pins.items():
             if pin.net is None:
@@ -519,7 +546,16 @@ def _layout_block(
             for side in (1, -1):
                 path = _marker_path(pin, kind, side)
                 if all(occupied.get(cell) in (None, pin.net) for cell in path):
+                    # Pins of one rail above each other: the wire of the first already
+                    # carries the mark, a second one would be written over it.
+                    met = next((i for i, c in enumerate(path) if (pin.net, c) in carried), None)
+                    if met is not None:
+                        run(pin.net, path[: met + 1])
+                        carried.update((pin.net, c) for c in path[: met + 1])
+                        break
+                    path = _clear_of_names(path, pin.net, kind, marker_cells, occupied)
                     run(pin.net, path)
+                    carried.update((pin.net, c) for c in path)
                     mx, my = path[-1]
                     width = len(pin.net) * CHAR_MM / G + 1
                     # Two pins of one rail side by side (VCC and AVCC) are joined and
@@ -606,7 +642,9 @@ def _layout_block(
                         end = tail[-1]
                 labels.append((net, end, "right" if pin.out == LEFT else "left"))
             else:
-                labels.append((net, _quiet_point(edges[net], component, occupied), "left"))
+                names = {c for n, at, side in labels for c in _label_cells(n, at, side)}
+                point = _quiet_point(edges[net], component, occupied, net, names)
+                labels.append((net, point, "left"))
 
     boxes = [box for item in placed for box in item.boxes]
     for net, (lx, ly), justify in labels:
@@ -711,13 +749,18 @@ def _components(net_edges: set[tuple[Cell, Cell]]) -> list[set[Cell]]:
 
 
 def _quiet_point(
-    net_edges: set[tuple[Cell, Cell]], component: set[Cell], occupied: dict[Cell, str]
+    net_edges: set[tuple[Cell, Cell]],
+    component: set[Cell],
+    occupied: dict[Cell, str],
+    net: str,
+    names: set[Cell],
 ) -> Cell:
     """The point on this net's wiring with the most free room for its name.
 
-    Label text is written to the right of and above its anchor.
+    Label text is written to the right of and above its anchor. ``names`` are the
+    cells other net names already cover; two names on one spot cannot be read.
     """
-    best, best_room = min(component), -1.0
+    best, best_room = min(component), -1000.0
     for cell in sorted(component):
         if _degree(net_edges, cell) != 2:
             continue
@@ -728,6 +771,8 @@ def _quiet_point(
             for j in (0, 1, 2)
         ):
             room += 1
+        if _label_cells(net, cell, "left") & names:
+            room -= 100
         if room > best_room:
             best, best_room = cell, room
     return best
@@ -887,7 +932,9 @@ def layout_sheet(
 
     def pack(page_w: float, page_h: float, by_rank: bool) -> list[tuple[float, float]] | None:
         """Columns from left to right in signal order; each column is filled top-down."""
-        x, y, column_w = 12.0, 12.0, 0.0
+        # KiCad draws the page frame at 12 mm; titles printed on it were hard to read.
+        edge = 15.0
+        x, y, column_w = edge, edge, 0.0
         origins: dict[int, tuple[float, float]] = {}
         previous = None
         for index in sequence:
@@ -898,8 +945,8 @@ def layout_sheet(
                 return page_h - (TITLE_BLOCK[1] if beside_title_block else 12.0)
 
             fresh = by_rank and previous is not None and frame_rank[index] != previous
-            if y > 12.0 and (fresh or y + height > floor(x)):
-                x, y, column_w = x + column_w + gap, 12.0, 0.0
+            if y > edge and (fresh or y + height > floor(x)):
+                x, y, column_w = x + column_w + gap, edge, 0.0
             if x + width > page_w - 12 or y + height > floor(x):
                 return None
             origins[index] = (x, y)
@@ -1394,7 +1441,10 @@ def _listed(names: list[str], limit: int = 3) -> str:
 
 
 def _computed_facts(
-    members: list[str], parts: dict[str, CircuitPart], supply: set[str], ground: set[str],
+    members: list[str],
+    parts: dict[str, CircuitPart],
+    supply: set[str],
+    ground: set[str],
     net_voltages: dict[str, float] | None = None,
 ) -> list[str]:
     """Sentences worked out from the circuit itself; each states that it is nominal."""
@@ -1676,8 +1726,9 @@ def derive_sheet(
     for index, (block_id, heading, members) in enumerate(groups):
         paragraphs = [
             _sentences(members, parts, roles),
-            *_computed_facts([r for r in members if r in fitted], fitted, supply, ground,
-                             net_voltages),
+            *_computed_facts(
+                [r for r in members if r in fitted], fitted, supply, ground, net_voltages
+            ),
             connections(index),
         ]
         blocks.append(

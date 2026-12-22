@@ -1,5 +1,7 @@
 # Design form, checker and short guide (December 22, 2026)
 
+> **Tested blind the same day:** no measurable gain for a weaker model. [Result, and the checks added after it](blind-test-3-2026-12-22.md).
+
 The [blind test of the long guide](design-guide-test-2026-12-22.md) showed no gain from text alone.
 Three things were built in answer, all usable by an AI model that does not have PCBSmith.
 

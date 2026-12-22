@@ -26,6 +26,7 @@ such as `J1.A5`.
 | `step2_parts` | `ref`, `part`, `value`, `package`, `purpose`. Capacitors also `rated_v`. `body_mm` when there are no facts and the package is not a plain size like 0603. `plugs_onto` for a board that plugs onto another |
 | `step4_nets` | net name and its pins. Every pin is here once or in `step4_no_connect` |
 | `step4_no_connect` | pin and the reason |
+| `step4_separate_grounds` | only for isolated circuits: ground net and why it never meets the main ground. A net is not grounded because its name says GND |
 | `step4_voltages` | lowest and highest voltage of every supply net; other nets if you like |
 | `step5_calculations` | `what`, `for` (references or nets), `expression` with numbers only (`+ - * / ** ( )`, `sqrt`, `ln`, `pi`), `result`, `unit`, `limit` like `<= 0.6` or `4.9 .. 5.1`. The limit comes from a datasheet or this guide, not from the result |
 | `step6_board` | `width_mm`, `height_mm`, `layers` |
